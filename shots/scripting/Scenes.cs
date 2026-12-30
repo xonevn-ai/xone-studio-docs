@@ -430,9 +430,9 @@ public sealed class Scenes
         // few hints that name the project it is based on) is left out of the picture rather than reworded, and
         // reported on stderr so the scene can be reviewed.
         foreach (var tb in window.GetVisualDescendants().OfType<TextBlock>().ToList())
-            if (tb.IsEffectivelyVisible && tb.Text?.Contains("Nota", StringComparison.OrdinalIgnoreCase) == true)
+            if (tb.IsEffectivelyVisible && System.Text.RegularExpressions.Regex.IsMatch(tb.Text ?? tb.Inlines?.Text ?? "", @"(?<![A-Za-z])[Nn]ota(?![A-Za-z])"))
             {
-                Console.Error.WriteLine($"UPSTREAM-TEXT {id}: {tb.Text}");
+                Console.Error.WriteLine($"UPSTREAM-TEXT {id}: {tb.Text ?? tb.Inlines?.Text}");
                 tb.Opacity = 0;
             }
         Pump();

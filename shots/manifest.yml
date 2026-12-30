@@ -24,7 +24,7 @@
 #                           step (text of a group tab to go to, e.g. "Session"), hearing (a message arrives))
 #   controllers (main, prefs): "X-TOUCH MINI,KL Essential 61 mk3 MCU/HUI" — virtual ports with those
 #                 names, recognised by their profiles as if plugged in (the knob markers, Settings ▸ MIDI)
-#   scene: start · whatsnew · export · unsaved   (about: not used — the About box names the upstream project)
+#   scene: start · export · unsaved   (about, whatsnew: not used — the About box and the 0.1.0 notes name the upstream project)
 # source: remote — the XONE Studio Remote phone page on the app repo's stand-in app (src/web/remote/mock),
 #   390 × 844 at 2×, Studio Dark / Studio Light. args: track (name), screen (tab: Pads, Keys, XY,
 #   Mixer, Macros, Scenes), menu (⋯ open), transport (big transport open), theme {dark, light}
@@ -44,7 +44,6 @@ shots:
   - { id: start-here/start-window, source: app, scene: start }
   - { id: start-here/main-window, source: app, scene: main, args: {view: "arrangement"} }
   - { id: start-here/main-window-devices, source: app, scene: main, args: {view: "arrangement", select: "Keys"} }
-  - { id: start-here/whats-new, source: app, scene: whatsnew }
   - { id: start-here/update-notice, source: app, scene: main, args: {view: "arrangement", update: "available", element: "UpdateHost"} }
   - { id: basics/unsaved-dialog, source: app, scene: unsaved }
   - { id: basics/dsp-monitor, source: app, scene: main, args: {dspMonitor: true} }
@@ -61,7 +60,7 @@ shots:
   - { id: devices/custom-devices/patch, source: app, scene: customeditor, args: {view: patch} }
   - { id: devices/custom-devices/card, source: app, scene: customeditor, args: {view: card} }
   - { id: devices/custom-devices/library, source: app, scene: customeditor, args: {view: library} }
-  - { id: basics/assistant-show-me, source: app, scene: assistant, args: {query: "how do I add an effect to my track", select: "Keys", showme: true, section: "first-track"} }
+  - { id: basics/assistant-show-me, source: app, scene: assistant, args: {query: "how do I record several takes", select: "Texture", showme: true, section: "recording"} }
   - { id: basics/history-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 7, height: 640} }
   - { id: start-here/clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Lead", element: "DetailPanel", width: 1200, detailHeight: 420} }
   - { id: start-here/browser-instruments, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 0, height: 640} }
