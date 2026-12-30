@@ -20,7 +20,7 @@ using Nota.Presentation;
 using SkiaSharp;
 using Track = Nota.Engine.Track;
 
-namespace NotaDocsShots;
+namespace XoneDocsShots;
 
 /// <summary>
 /// Every scene the manifest can ask for. A scene builds a window, renders it at 2× and saves
@@ -53,7 +53,7 @@ namespace NotaDocsShots;
 ///             check (Updates: run a check against the local feed first), update (as main),
 ///             themes (Appearance: user themes from shots/app/themes in the themes folder, one broken),
 ///             scrollTo (a text on the page: scroll its page so that text sits near the top)
-///   connect   the Connect phone popup, with Nota Remote switched on
+///   connect   the Connect phone popup, with the Remote switched on
 ///   start · about · whatsnew · export · unsaved
 /// </summary>
 public sealed class Scenes
@@ -77,11 +77,11 @@ public sealed class Scenes
         var data = Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!;
         // The sample and project folders default to the real ~/Music and ~/Documents, which
         // NOTA_DATA_DIR doesn't cover — point them into the scratch folder.
-        settings.Current.SamplesFolder = Path.Combine(data, "Nota Samples");
-        settings.Current.ProjectsFolder = Path.Combine(data, "Nota Projects");
+        settings.Current.SamplesFolder = Path.Combine(data, "XONE Studio Samples");
+        settings.Current.ProjectsFolder = Path.Combine(data, "XONE Studio Projects");
         settings.Current.Theme = theme;
         settings.Current.AssistantShown = false;   // a run that stopped in an assistant scene leaves it open
-        // The manual shows Nota as on a Mac, whatever machine takes the pictures: no ☰ key in the
+        // The manual shows the app as on a Mac, whatever machine takes the pictures: no ☰ key in the
         // transport bar (and the window named after the project alone, see MainWindow below).
         typeof(MainWindow).GetProperty("HasMenuKey", BindingFlags.NonPublic | BindingFlags.Static)?.SetValue(null, false);
         SetTheme(theme);
@@ -94,7 +94,7 @@ public sealed class Scenes
         // scene runs reads a local release feed that says this very version is the latest.
         if (typeof(Settings).GetProperty("CheckForUpdates") is { } auto) auto.SetValue(settings.Current, false);
         _feed = Path.Combine(data, "release.json");
-        File.WriteAllText(_feed, $"{{\"tag_name\": \"v{AppInfo.Version}\", \"html_url\": \"https://github.com/nota-daw/nota/releases\", \"assets\": []}}");
+        File.WriteAllText(_feed, $"{{\"tag_name\": \"v{AppInfo.Version}\", \"html_url\": \"https://github.com/xonevn-ai/Xone-Studio-Desktop/releases\", \"assets\": []}}");
         Environment.SetEnvironmentVariable("NOTA_UPDATE_API", _feed);
     }
 
@@ -140,6 +140,34 @@ public sealed class Scenes
         Pump(10);
     }
 
+    // The phone page wears the desktop's theme as worn, accent included (MainWindow.Remote.cs
+    // RemoteThemeOf(NotaThemeService.Worn(…))). The stand-in app shoot.mjs runs for the remote
+    // shots reads raw theme files, so this writes the built-in themes with the shots' accent, in
+    // the theme-file format, into <out>/<id>/ for it.
+    private static void RemoteThemes(Shot shot)
+    {
+        var asm = typeof(App).Assembly;
+        var themes = (System.Collections.IEnumerable)asm.GetType("Nota.App.NotaThemes")!.GetProperty("BuiltIn")!.GetValue(null)!;
+        var worn = asm.GetType("Nota.App.NotaThemeService")!.GetMethod("Worn")!;
+        var dir = Path.Combine(Environment.GetEnvironmentVariable("XONE_REMOTE_THEMES_OUT")!);
+        Directory.CreateDirectory(dir);
+        foreach (var t in themes)
+        {
+            var w = worn.Invoke(null, new[] { t })!;
+            var type = w.GetType();
+            var colors = (IReadOnlyDictionary<string, Color>)type.GetProperty("Colors")!.GetValue(w)!;
+            var json = new Dictionary<string, object>
+            {
+                ["formatVersion"] = 1,
+                ["id"] = (string)type.GetProperty("Id")!.GetValue(w)!,
+                ["name"] = (string)type.GetProperty("Name")!.GetValue(w)!,
+                ["kind"] = (bool)type.GetProperty("IsDark")!.GetValue(w)! ? "dark" : "light",
+                ["colors"] = colors.ToDictionary(c => c.Key, c => c.Value.A == 255 ? $"#{c.Value.R:X2}{c.Value.G:X2}{c.Value.B:X2}" : $"#{c.Value.A:X2}{c.Value.R:X2}{c.Value.G:X2}{c.Value.B:X2}"),
+            };
+            File.WriteAllText(Path.Combine(dir, json["id"] + ".json"), System.Text.Json.JsonSerializer.Serialize(json));
+        }
+    }
+
     private static void SetTheme(AppTheme theme)
     {
         var set = typeof(App).Assembly.GetType("Nota.App.NotaThemeService")!.GetMethod("Set")!;
@@ -148,11 +176,17 @@ public sealed class Scenes
             ? theme
             : Activator.CreateInstance(param, false, theme == AppTheme.Light ? "studio-light" : "studio-dark", "studio-dark", "studio-light")!;
         set.Invoke(null, new[] { arg });
+        // XONE Studio's violet (the app icon's colour) instead of the themes' own orange: a choice
+        // every user has in Settings ▸ Appearance ▸ Accent. XONE_SHOTS_ACCENT=orange keeps the theme's.
+        var accent = Environment.GetEnvironmentVariable("XONE_SHOTS_ACCENT") is { Length: > 0 } a ? a : "violet";
+        var settings = (ISettingsService)App.Services!.GetService(typeof(ISettingsService))!;
+        settings.Current.Accent = accent;
+        typeof(App).Assembly.GetType("Nota.App.NotaThemeService")!.GetMethod("SetAccent")!.Invoke(null, new object[] { new AccentChoice(accent) });
     }
 
     public void Run(Shot shot)
     {
-        // Session grid orientation (Nota specs/108): `sessionGrid: "across"` turns the grid for
+        // Session grid orientation (specs/108): `sessionGrid: "across"` turns the grid for
         // one shot; every other shot sees the default, so a turned shot never leaks into the next.
         if (App.Services!.GetService(typeof(ISettingsService)) is ISettingsService gridSettings)
         {
@@ -169,6 +203,7 @@ public sealed class Scenes
             case "prefs": Prefs(shot); break;
             case "start": Start(shot); break;
             case "about": Simple(shot, new AboutWindow()); break;
+            case "remotethemes": RemoteThemes(shot); break;
             case "whatsnew": WhatsNew(shot); break;
             case "export": Simple(shot, new ExportWindow(128, 32, 124)); break;
             case "connect": Connect(shot); break;
@@ -247,7 +282,7 @@ public sealed class Scenes
             if (shot.Int("midi") is int midi) deviceIndex = track.Devices.AddMidiEffect(midi);
         }
         // `rack: demo` fills a rack with chains, zones, devices and macros (frames 1a–1f of the
-        // "Nota Racks" design), so its card shows what the rack does.
+        // "Racks" design), so its card shows what the rack does.
         if (shot.Str("rack") == "demo") FurnishRack(track, deviceIndex, shot.Int("instrument") == 3 ? 3 : shot.Int("effect") ?? shot.Int("midi") ?? -1);
         if (shot.Str("preset") is string preset)
         {
@@ -257,7 +292,7 @@ public sealed class Scenes
                 ? _presets.ApplyInPlace(track, _engine.History, _provenance, preset, deviceIndex)
                 : _presets.Apply(_engine.Tracks, _engine.History, _provenance, preset, track);
             if (!string.IsNullOrEmpty(result) && result.StartsWith("Unknown")) throw new ArgumentException($"{result} ({preset})");
-            // A Nota Mosaic preset carries its multisample; load it the way PresetService does and
+            // A Mosaic preset carries its multisample; load it the way PresetService does and
             // wait for the samples, so the zone map has something to draw.
             if (_presets.Document(preset) is { MosaicSource.Length: > 0 } mdoc
                 && Nota.Infrastructure.Mosaic.MosaicSourceLibrary.Program(mdoc.MosaicSource) is { } prog)
@@ -271,8 +306,7 @@ public sealed class Scenes
                 }
             }
         }
-        // `wt1` / `wt2`: a demo sample imported as Aurora Osc 1 / Osc 2's wavetable (nota
-        // specs/053).
+        // `wt1` / `wt2`: a demo sample imported as Aurora Osc 1 / Osc 2's wavetable (specs/053).
         foreach (var (key, osc) in new[] { ("wt1", 0), ("wt2", 1) })
             if (shot.Str(key) is string wt)
             {
@@ -468,7 +502,8 @@ public sealed class Scenes
                 },
                 tempo: bpm => { vm.Transport.Bpm = (decimal)bpm; Pump(2); });
             foreach (var bar in mw.GetVisualDescendants().OfType<NativeMenuBar>()) bar.IsVisible = false;
-            if (mw.FindControl<TextBlock>("DocTitleText") is { } title) title.Text = "Night Drive";   // Windows: "Nota — Night Drive"
+            vm.StatusText = "";   // not the "Saved …" message: the status line names the file
+            if (mw.FindControl<TextBlock>("DocTitleText") is { } title) title.Text = "Night Drive";   // Windows: "XONE Studio — Night Drive"
             mw.FindControl<ArrangementView>("Timeline")!.Refresh();
             Pump(20);
             Scale2(mw);
@@ -604,8 +639,8 @@ public sealed class Scenes
     }
 
     // The Files and Projects tabs (spec 092): `places: true` adds a second sample folder
-    // ("Splice Packs"), `browse: "<folder under Nota Samples>"` switches Files to the browse
-    // view there, `locate: "<file under Nota Samples>"` marks that file as the selected clip's,
+    // ("Splice Packs"), `browse: "<folder under the samples folder>"` switches Files to the browse
+    // view there, `locate: "<file under the samples folder>"` marks that file as the selected clip's,
     // `projects: true` fills the projects folder with three saved projects. Returns what puts
     // the shared state back after the shot.
     private Action? FilesScene(Shot shot, BrowserView browser, BrowserViewModel vm)
@@ -656,7 +691,7 @@ public sealed class Scenes
         if (shot.Str("browse") is string rel)
         {
             var dir = Path.Combine(samples, rel);
-            // A folder with every kind of file: the ones Nota can't add show faded.
+            // A folder with every kind of file: the ones the app can't add show faded.
             File.WriteAllText(Path.Combine(dir, "Read me.txt"), "Pack notes.\n");
             File.WriteAllBytes(Path.Combine(dir, "Cover.png"), new byte[] { 0x89, 0x50, 0x4E, 0x47 }.Concat(new byte[96_000]).ToArray());
             File.WriteAllBytes(Path.Combine(dir, "Groove.mid"), new byte[] { 0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 0x60, 0x4D, 0x54, 0x72, 0x6B, 0, 0, 0, 4, 0, 0xFF, 0x2F, 0 });
@@ -759,7 +794,7 @@ public sealed class Scenes
         Pump(5);
     }
 
-    // The Assistant panel (nota#606, specs/098): args query (asked in the panel), select (a demo
+    // The Assistant panel (specs/098): args query (asked in the panel), select (a demo
     // track), showme (start a Show me of the reply; its first step is shown), section (part of the
     // id of the section whose Show me to start), crop
     // (true: just the panel). The panel is closed and cleared again afterwards.
@@ -824,7 +859,7 @@ public sealed class Scenes
         view.Refresh();
         Pump(20);
         if (shot.Bool("fold") && fold is not null && groupId > 0) { foldType!.GetMethod("Toggle")!.Invoke(fold, new object[] { groupId }); Pump(10); }
-        // routes: true opens the MIDI routes panel beside the strips (nota specs/115, app 0.61+).
+        // routes: true opens the MIDI routes panel beside the strips (specs/115).
         if (shot.Bool("routes")) { typeof(MixerView).GetProperty("MidiRoutesVisible")?.SetValue(view, true); Pump(20); }
         if (shot.Str("select") is string sel)
         {
@@ -879,7 +914,7 @@ public sealed class Scenes
         cue?.Invoke();
     }
 
-    // ---- Settings ▸ Shortcuts editor (nota#61, specs/096), by reflection so the harness builds
+    // ---- Settings ▸ Shortcuts editor (specs/096), by reflection so the harness builds
     // against app versions that predate it -----------------------------------------------------
 
     private static object? KeyBindings() =>
@@ -932,7 +967,7 @@ public sealed class Scenes
                  ?? throw new ArgumentException($"'{text}' does not scroll");
         if (sv.Content is not Visual content || tb.TranslatePoint(new Point(0, 0), content) is not { } at) return;
         sv.Offset = new Vector(sv.Offset.X, Math.Max(0, at.Y - 40));
-        if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null)
+        if (Environment.GetEnvironmentVariable("XONE_SHOTS_DEBUG") != null)
             Console.WriteLine($"scroll {text}: y {at.Y}, extent {sv.Extent.Height}, viewport {sv.Viewport.Height}, offset {sv.Offset.Y}");
     }
 
@@ -1004,7 +1039,7 @@ public sealed class Scenes
     private static void MakeInstallable()
     {
         var updater = App.Services!.GetService(typeof(IAppUpdater))!;
-        var target = Path.Combine(Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!, "install", "Nota.AppImage");
+        var target = Path.Combine(Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!, "install", "XONE-Studio.AppImage");
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         File.WriteAllText(target, "");
         updater.GetType().GetField("_target", Private)!.SetValue(updater, target);
@@ -1017,13 +1052,13 @@ public sealed class Scenes
         MakeInstallable();
         var v = AppInfo.Version.Split('.');
         var next = $"{v[0]}.{int.Parse(v[1]) + 1}.1";
-        var release = new AppRelease(next, $"https://github.com/nota-daw/nota/releases/tag/v{next}",
-            new AppReleaseAsset($"Nota-{next}-x86_64.AppImage", "https://example.invalid/nota", 182_000_000, null));
+        var release = new AppRelease(next, $"https://github.com/xonevn-ai/Xone-Studio-Desktop/releases/tag/v{next}",
+            new AppReleaseAsset($"XONE-Studio-{next}-x86_64.AppImage", "https://example.invalid/xone-studio", 182_000_000, null));
         var stages = Updates!.GetNestedType("Stage")!;
         Updates.GetProperty("Release")!.SetValue(u, release);
         Updates.GetProperty("State")!.SetValue(u, Enum.Parse(stages, stage, ignoreCase: true));
         Updates.GetProperty("Dismissed")!.SetValue(u, false);
-        Updates.GetProperty("Progress")!.SetValue(u, new StoreProgress(0.66, $"Downloading Nota {next}…"));
+        Updates.GetProperty("Progress")!.SetValue(u, new StoreProgress(0.66, Loc.F("common.downloading_nota", next)));
         RaiseUpdatesChanged(u);
     }
 
@@ -1045,10 +1080,10 @@ public sealed class Scenes
     {
         var recent = new List<RecentProjectItem>
         {
-            new("Night Drive", "/Users/you/Documents/Nota Projects/Night Drive.nota", "Today, 14:20"),
-            new("Glass Garden", "/Users/you/Documents/Nota Projects/Glass Garden.nota", "Yesterday"),
-            new("Tape Loops 03", "/Users/you/Documents/Nota Projects/Tape Loops 03.nota", "3 Oct"),
-            new("Sketch — 128 bpm", "/Users/you/Documents/Nota Projects/Sketch 128.nota", "28 Sep"),
+            new("Night Drive", "/Users/you/Documents/XONE Studio Projects/Night Drive.xone", "Today, 14:20"),
+            new("Glass Garden", "/Users/you/Documents/XONE Studio Projects/Glass Garden.xone", "Yesterday"),
+            new("Tape Loops 03", "/Users/you/Documents/XONE Studio Projects/Tape Loops 03.xone", "3 Oct"),
+            new("Sketch — 128 bpm", "/Users/you/Documents/XONE Studio Projects/Sketch 128.xone", "28 Sep"),
         };
         Simple(shot, new WelcomeWindow(recent, () => { }, () => { }, _ => { }, () => { }, () => { }, true, _ => { }));
     }
@@ -1061,7 +1096,7 @@ public sealed class Scenes
         Simple(shot, new WhatsNewWindow(entries));
     }
 
-    // ---- hardware controllers (nota#100, specs/051), by reflection: app versions before it have none ----
+    // ---- hardware controllers (specs/051), by reflection: app versions before it have none ----
 
     private static Type? ControllerServiceType => typeof(App).Assembly.GetType("Nota.App.Controllers.ControllerService");
     private static object? Controllers() => ControllerServiceType is { } t ? App.Services!.GetService(t) : null;
@@ -1132,7 +1167,7 @@ public sealed class Scenes
         Pump(5);
     }
 
-    /// <summary>The controller mapping editor (nota#973) on a port a shipped profile knows (args port,
+    /// <summary>The controller mapping editor  on a port a shipped profile knows (args port,
     /// e.g. "Launchkey MK3 49 LKMK3 DAW"): idle, or with conflict: true — Stop picked and the Play
     /// button pressed, so the row asks whether to move it. learn: "Metronome" learns that row on CC 104
     /// first (a changed row).</summary>
@@ -1298,7 +1333,7 @@ public sealed class Scenes
         // A button (tab segments, Downloads' switch) takes a Click; anything else a pointer press.
         if (tb.GetVisualAncestors().OfType<Button>().FirstOrDefault() is { } button)
         {
-            if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null) Console.WriteLine($"click {text}: {button.GetType().Name}");
+            if (Environment.GetEnvironmentVariable("XONE_SHOTS_DEBUG") != null) Console.WriteLine($"click {text}: {button.GetType().Name}");
             button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Pump();
             return;
@@ -1398,12 +1433,14 @@ public sealed class Scenes
     /// <summary>Save the window with the popover under its anchor, cropped to both.</summary>
     private void SavePopover(Window win, string id, Control anchor, Popup popup)
     {
+        // The crop reaches into the title bar: its text would show cut in half at the top edge.
+        if (win.FindControl<TextBlock>("DocTitleText") is { } docTitle) docTitle.Opacity = 0;
         Pump(5);
         _redactor.Apply(win, null);
         Pump(3);
         var child = popup.Child ?? throw new InvalidOperationException("popover has no content");
         var root = TopLevel.GetTopLevel(child);
-        if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null) Console.WriteLine($"popover root: {root?.GetType().Name}");
+        if (Environment.GetEnvironmentVariable("XONE_SHOTS_DEBUG") != null) Console.WriteLine($"popover root: {root?.GetType().Name}");
         using var main = Decode(win.CaptureRenderedFrame() ?? throw new InvalidOperationException("no frame rendered"));
         var a0 = anchor.TranslatePoint(new Point(0, 0), win)!.Value;
         var a1 = anchor.TranslatePoint(new Point(anchor.Bounds.Width, anchor.Bounds.Height), win)!.Value;
@@ -1449,10 +1486,27 @@ public sealed class Scenes
     /// <summary>Capture the window and save it (or just <paramref name="crop"/>'s area) as PNG.</summary>
     private void Save(Window win, string id, Control? crop = null, IReadOnlyDictionary<string, string>? renames = null)
     {
+        if (win is MainWindow mw)
+        {
+            // As on a Mac: no in-window menu row, and the window named after the project alone.
+            if (mw.FindControl<Control>("MenuBarRow") is { } menuRow) menuRow.IsVisible = false;
+            if (mw.FindControl<TextBlock>("DocTitleText") is { } title && title.Text?.EndsWith("Night Drive") == true) { title.Text = "Night Drive"; title.Opacity = 1; }
+        }
         Pump(5);
         _redactor.Apply(win, renames);
         Pump(3);
         ClippedText.Report(win, id);
+        // The manual never shows the upstream name: say so on stderr when a frame has it.
+        // The manual never shows the upstream name. A text that still has it (the app keeps it in a
+        // few hints that name the project it is based on) is left out of the picture rather than reworded, and
+        // reported on stderr so the scene can be reviewed.
+        foreach (var tb in win.GetVisualDescendants().OfType<TextBlock>().ToList())
+            if (tb.IsEffectivelyVisible && tb.Text?.Contains("Nota", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                Console.Error.WriteLine($"UPSTREAM-TEXT {id}: {tb.Text}");
+                tb.Opacity = 0;
+            }
+        Pump();
         var path = Path.Combine(_out, id + ".png");
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var frame = win.CaptureRenderedFrame() ?? throw new InvalidOperationException("no frame rendered");

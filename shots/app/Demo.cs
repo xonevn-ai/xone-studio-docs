@@ -1,6 +1,6 @@
 using Nota.Engine;
 
-namespace NotaDocsShots;
+namespace XoneDocsShots;
 
 /// <summary>
 /// "Night Drive" — the demo song every main-window screenshot shows: 124 BPM, A minor, 32 bars,
@@ -125,7 +125,7 @@ public sealed class Demo
         }
         save("Hook and texture");
 
-        if (Environment.GetEnvironmentVariable("NOTA_SHOTS_DEBUG") != null)
+        if (Environment.GetEnvironmentVariable("XONE_SHOTS_DEBUG") != null)
             for (int i = 0; _engine.Tracks.TryGetSnapshot(i, out var ti); i++)
                 Console.WriteLine($"track[{i}] id={ti.Id} type={ti.Kind} clips={ti.ClipCount} group={ti.GroupId}");
     }

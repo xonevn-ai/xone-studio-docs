@@ -4,7 +4,7 @@ The user manual of [XONE Studio](https://github.com/xonevn-ai/Xone-Studio-Deskto
 from XONE, in English and Vietnamese. Built with [Astro Starlight](https://starlight.astro.build) and published
 on GitHub Pages at <https://xonevn-ai.github.io/xone-studio-docs/>.
 
-Nội dung ban đầu lấy từ nota-daw/nota-docs (commit f95305f73acd745c74ee384709f637a63e0cdbed), đã cập nhật cho XONE Studio.
+XONE Studio is based on the open-source project Nota (AGPL-3.0). · XONE Studio dựa trên dự án mã nguồn mở Nota (AGPL-3.0).
 
 ## Run it
 
@@ -24,21 +24,21 @@ npm run check      # after a build: twins' `updated:`, coverage.yml, screenshot 
 ## The contract with the app
 
 The app opens pages at `https://xonevn-ai.github.io/xone-studio-docs/` + (`vi/` or nothing) + page + `/`
-(`src/managed/Nota.App/NotaDocs.cs` and `ManualLanguage.cs` in the app repo). So:
+(the app's manual links and `ManualLanguage.cs`). So:
 
 - English lives at the root (`src/content/docs/<page>.mdx`), Vietnamese under `src/content/docs/vi/<page>.mdx`.
 - The pages the app opens must exist in both: the home page, `start-here/first-track`, `plugins` and every
-  `devices/…` page in `src/managed/Nota.Presentation/Assistant/DeviceSlugs.cs`. `npm test` checks this against
+  `devices/…` page in the app's `Assistant/DeviceSlugs.cs`. `npm test` checks this against
   `scripts/device-slugs.txt`; to check against the app itself:
 
   ```bash
-  node scripts/check-slugs.mjs ../Xone-Studio-Desktop/src/managed/Nota.Presentation/Assistant/DeviceSlugs.cs
+  XONE_APP_REPO=../Xone-Studio-Desktop node scripts/check-slugs.mjs
   # after the app adds a device:
-  node scripts/check-slugs.mjs <that file> --update-snapshot
+  node scripts/check-slugs.mjs <path to DeviceSlugs.cs> --update-snapshot
   ```
 
 - The app's Assistant reads an index built from this repo
-  (`dotnet tests/Nota.SmokeTest/bin/Release/net10.0/Nota.SmokeTest.dll --manual-index-build <this repo> <out.json.gz>`,
+  (the app's smoke test with `--manual-index-build <this repo> <out.json.gz>`,
   see `specs/098-assistant-panel/contracts/manual-index.md` in the app repo). It pairs a Vietnamese page's
   sections with the English page's **by position**, so a translation keeps the same `##` headings in the same
   order and the same `<At id="…" />` anchors. `npm test` checks both.
@@ -66,11 +66,28 @@ The app opens pages at `https://xonevn-ai.github.io/xone-studio-docs/` + (`vi/` 
 | `src/components/` | `Shot` (themed screenshot), `Kbd` (key caps), `At` (Assistant anchor) — import via `@components/…` |
 | `src/assets/shots/{dark,light}/` | Screenshots, listed in `shots/manifest.yml` |
 | `src/styles/` | The XONE Studio theme (violet accent from the app icon) and the Geist fonts |
-| `coverage.yml` | App features → their pages, with the app source paths they are written from |
+| `coverage.yml` | App features → their pages |
 | `scripts/` | `check-slugs.mjs`, `fix-vi-anchors.mjs`, `check.mjs`, `shortcuts.mjs` |
-| `shots/` | The screenshot harness (`npm run shots`; needs the app built next to this repo and Playwright) |
+| `shots/` | The screenshot harness — see [Screenshots](#screenshots) |
 
-Many screenshots still show the interface before XONE's rebranding and wait to be retaken.
+## Screenshots
+
+Every picture is the real app, rendered headlessly by `shots/app` (C#, Avalonia.Headless) in both themes, with
+XONE's violet accent (Settings ▸ Appearance ▸ Accent) and the machine's user, computer and device names
+scrubbed. The phone pages come from the app repo's stand-in server, shot with Chrome.
+
+```bash
+# the app checkout (default ../Xone-Studio-Desktop) and, optionally, a native engine built elsewhere
+export XONE_APP_REPO=../Xone-Studio-Desktop XONE_NATIVE_DIR=<path to the engine build folder>
+npm i --no-save playwright-core                 # once, for the phone (remote) shots
+export CHROMIUM_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe"
+npm run shots                                   # everything → src/assets/shots/{dark,light}/
+npm run shots -- devices/volt --theme light     # some ids, one theme
+npm run shots -- --lang vi --source app         # the Vietnamese interface → src/assets/shots-vi/
+```
+
+`shots/manifest.yml` lists every shot and its scene. A text in a frame that names the upstream project is
+reported (`UPSTREAM-TEXT`) and left out of the picture.
 
 ## Licence
 

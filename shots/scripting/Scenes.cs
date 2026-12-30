@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Copyright (c) 2026 Egor Khindikaynen (Nota). See LICENSES/ for license terms.
+// Copyright (c) 2026 Egor Khindikaynen. See LICENSES/ for license terms.
 
 using System.Collections;
 using System.Reflection;
@@ -25,7 +25,7 @@ using Nota.Infrastructure;
 using Nota.Presentation;
 using Nota.Scripting;
 
-namespace NotaDocsShots;
+namespace XoneDocsShots;
 
 public sealed class Scenes
 {
@@ -39,8 +39,8 @@ public sealed class Scenes
         _out = outDir;
         string data = Environment.GetEnvironmentVariable("NOTA_DATA_DIR")!;
         var settings = (ISettingsService)App.Services!.GetService(typeof(ISettingsService))!;
-        settings.Current.SamplesFolder = Path.Combine(data, "Nota Samples");
-        settings.Current.ProjectsFolder = Path.Combine(data, "Nota Projects");
+        settings.Current.SamplesFolder = Path.Combine(data, "XONE Studio Samples");
+        settings.Current.ProjectsFolder = Path.Combine(data, "XONE Studio Projects");
         settings.Current.Theme = theme;
         settings.Current.CheckForUpdates = false;
         _redactor = new Redactor(data);
@@ -50,6 +50,10 @@ public sealed class Scenes
             ? theme
             : Activator.CreateInstance(param, false, theme == AppTheme.Light ? "studio-light" : "studio-dark", "studio-dark", "studio-light")!;
         set.Invoke(null, new[] { arg });
+        // XONE Studio's violet accent, as in shots/app (Settings ▸ Appearance ▸ Accent).
+        var accent = Environment.GetEnvironmentVariable("XONE_SHOTS_ACCENT") is { Length: > 0 } a ? a : "violet";
+        settings.Current.Accent = accent;
+        typeof(App).Assembly.GetType("Nota.App.NotaThemeService")!.GetMethod("SetAccent")!.Invoke(null, new object[] { new AccentChoice(accent) });
     }
 
     public void Run(Shot shot)
@@ -180,7 +184,7 @@ public sealed class Scenes
         }
     }
 
-    /// <summary>The Patch editor (Nota specs/127 US5) on the "Alternate mute" tool patch: On bar
+    /// <summary>The Patch editor (specs/127 US5) on the "Alternate mute" tool patch: On bar
     /// start → bar mod 2 → If = 1 → mute or unmute a demo track. `script: true` opens Show as
     /// script; `select` picks a box by id.</summary>
     private void Patch(Shot shot)
@@ -258,7 +262,7 @@ public sealed class Scenes
         {
             var keyTrack = tracks.AddInstrument();
             keyTrack.Name = keyName;
-            keyTrack.Devices.SetInstrument(6); // Nota Volt
+            keyTrack.Devices.SetInstrument(6); // Volt
             int midiClip = keyTrack.Clips.AddMidi(0, 16);
             var notes = new[]
             {
@@ -421,6 +425,16 @@ public sealed class Scenes
     private void Save(Window window, string id, Control? crop = null)
     {
         _redactor.Apply(window);
+        Pump();
+        // The manual never shows the upstream name. A text that still has it (the app keeps it in a
+        // few hints that name the project it is based on) is left out of the picture rather than reworded, and
+        // reported on stderr so the scene can be reviewed.
+        foreach (var tb in window.GetVisualDescendants().OfType<TextBlock>().ToList())
+            if (tb.IsEffectivelyVisible && tb.Text?.Contains("Nota", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                Console.Error.WriteLine($"UPSTREAM-TEXT {id}: {tb.Text}");
+                tb.Opacity = 0;
+            }
         Pump();
         using var frame = window.CaptureRenderedFrame() ?? throw new InvalidOperationException("No frame was rendered");
         string path = Path.Combine(_out, id + ".png");

@@ -3,32 +3,45 @@
 //
 //   npm run shots                        everything
 //   npm run shots -- devices/volt        ids equal to or under a prefix (several allowed)
-//   npm run shots -- --source app        only app (or design) shots
+//   npm run shots -- --source app        only app (or remote) shots
 //   npm run shots -- --theme light       only one theme
-//   npm run shots -- --lang fr          retake the app shots with that interface language, into
-//                                        src/assets/shots-fr/ (the Shot component prefers them on /fr/ pages;
-//                                        needs ../nota-translations or NOTA_TRANSLATIONS=<languages/fr.json>)
+//   npm run shots -- --lang vi           retake the app shots with that interface language, into
+//                                        src/assets/shots-vi/ (the Shot component prefers them on /vi/
+//                                        pages). The language file is the app's own
+//                                        (Branding/<code>.json in its Application project), or
+//                                        XONE_TRANSLATIONS=<path to a language file>.
 //   CHROMIUM_PATH=/path/to/chromium      use that browser instead of Playwright's own
 //
-// design shots: ../nota-design mockups, served locally and shot with Playwright at 2×
-//               ([data-screen-label] or a CSS selector). Mockups are dark-only.
-// remote shots: the Nota Remote phone page on the app repo's stand-in Nota, at phone size, in
-//               Studio Dark (dark) and Studio Light (light).
+// Environment: XONE_REPO — the XONE Studio checkout (default ../Xone-Studio-Desktop);
+//              XONE_NATIVE_DIR — a native engine built elsewhere (passed to the app's build).
+//
+// remote shots: the XONE Studio Remote phone page on the app repo's stand-in app, at phone
+//               size, in Studio Dark (dark) and Studio Light (light).
 // app shots:    the real app, rendered headlessly by shots/app (C#, Avalonia.Headless) in
-//               both themes, with the machine's user/device names scrubbed.
+//               both themes with XONE's violet accent, with the machine's user/device names
+//               scrubbed.
 // Output: src/assets/shots/<theme>/<id>.webp
 import fs from 'node:fs';
-import http from 'node:http';
 import path from 'node:path';
-import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
 import sharp from 'sharp';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const appRepo = path.resolve(process.env.NOTA_REPO ?? path.join(root, '../nota'));
-const designRepo = path.resolve(process.env.NOTA_DESIGN ?? path.join(root, '../nota-design'));
+// The XONE Studio app checkout (Xone-Studio-Desktop next to this repo, or XONE_APP_REPO).
+const appRepo = path.resolve(process.env.XONE_APP_REPO ?? path.join(root, '../Xone-Studio-Desktop'));
+// A file of the app's managed code, found in whichever project folder has it (src/managed/<project>/<rel>).
+const managedFile = (rel) => {
+  const managed = path.join(appRepo, 'src/managed');
+  for (const project of fs.existsSync(managed) ? fs.readdirSync(managed) : []) {
+    const file = path.join(managed, project, rel);
+    if (fs.existsSync(file)) return file;
+  }
+  return path.join(managed, rel);
+};
+// A native engine built elsewhere (XONE_NATIVE_DIR), passed to the app's build.
+const nativeDir = process.env.XONE_NATIVE_DIR;
 
 // ── args ────────────────────────────────────────────────────────────────────────────
 const argv = process.argv.slice(2);
@@ -47,8 +60,8 @@ const assets = path.join(root, lang ? `src/assets/shots-${lang}` : 'src/assets/s
 let langFile;
 if (lang) {
   if (onlySource && onlySource !== 'app') throw new Error('--lang only applies to app shots');
-  langFile = path.resolve(process.env.NOTA_TRANSLATIONS ?? path.join(root, `../nota-translations/languages/${lang}.json`));
-  if (!fs.existsSync(langFile)) throw new Error(`language file not found: ${langFile} (set NOTA_TRANSLATIONS)`);
+  langFile = path.resolve(process.env.XONE_TRANSLATIONS ?? managedFile(`Branding/${lang}.json`));
+  if (!fs.existsSync(langFile)) throw new Error(`language file not found: ${langFile} (set XONE_TRANSLATIONS)`);
 }
 
 const manifest = YAML.parse(fs.readFileSync(path.join(root, 'shots/manifest.yml'), 'utf8'));
@@ -64,7 +77,7 @@ const wanted = all.filter(
     (!lang || s.source === 'app') &&
     (prefixes.length === 0 || prefixes.some((p) => s.id === p || s.id.startsWith(p.replace(/\/?$/, '/')))),
 );
-const themesOf = (s) => (s.themes ?? (s.source === 'design' ? ['dark'] : ['dark', 'light'])).filter((t) => !onlyTheme || t === onlyTheme);
+const themesOf = (s) => (s.themes ?? ['dark', 'light']).filter((t) => !onlyTheme || t === onlyTheme);
 if (wanted.length === 0) {
   console.log('no shots match');
   process.exit(0);
@@ -77,84 +90,52 @@ const toWebp = async (png, theme, id) => {
   await sharp(png).webp({ quality: 90, effort: 5 }).toFile(out);
 };
 
-// ── design ──────────────────────────────────────────────────────────────────────────
-const design = wanted.filter((s) => s.source === 'design' && themesOf(s).length);
-if (design.length) {
-  if (!fs.existsSync(designRepo)) throw new Error(`nota-design not found at ${designRepo} (set NOTA_DESIGN)`);
-  const server = http.createServer((req, res) => {
-    const file = path.join(designRepo, decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    if (!file.startsWith(designRepo) || !fs.existsSync(file)) return res.writeHead(404).end();
-    res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : 'application/octet-stream' });
-    fs.createReadStream(file).pipe(res);
-  });
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://127.0.0.1:${server.address().port}/`;
-  const { chromium } = await import('playwright');
-  const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
-  // Mockups use the designer's own name in places ("<Name>'s iPhone"); show a neutral one.
-  const fullName = spawnSync('id', ['-F'], { encoding: 'utf8' }).stdout?.trim() ?? '';
-  const names = [...new Set([...fullName.split(/\s+/), os.userInfo().username])].filter((n) => n.length > 2);
-  const byFile = Map.groupBy(design, (s) => s.file);
-  for (const [file, shots] of byFile) {
-    const page = await browser.newPage({ deviceScaleFactor: 2, viewport: { width: 1600, height: 1000 } });
-    await page.goto(base + encodeURIComponent(file));
-    await page.waitForTimeout(2500);
-    await page.evaluate((names) => {
-      const re = new RegExp(`\\b(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`, 'g');
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walker.nextNode(); n; n = walker.nextNode()) n.nodeValue = n.nodeValue.replace(re, "Alex");
-    }, names);
-    for (const s of shots) {
-      try {
-        const loc = s.label ? page.locator(`[data-screen-label="${s.label}"]`) : page.locator(s.selector);
-        const png = path.join(cache, 'design', s.id + '.png');
-        fs.mkdirSync(path.dirname(png), { recursive: true });
-        if (s.inner) {
-          // Board cells are [label, content…, caption]: keep only the content (drop short strips at the ends).
-          const box = await loc.first().evaluate((el) => {
-            let kids = [...el.children].map((c) => c.getBoundingClientRect());
-            while (kids.length > 1 && kids[0].height < 60) kids.shift();
-            while (kids.length > 1 && kids.at(-1).height < 60) kids.pop();
-            const x = Math.min(...kids.map((r) => r.left)), y = Math.min(...kids.map((r) => r.top));
-            return { x: x + scrollX, y: y + scrollY, width: Math.max(...kids.map((r) => r.right)) - x, height: Math.max(...kids.map((r) => r.bottom)) - y };
-          });
-          await page.screenshot({ path: png, clip: box, fullPage: true });
-        } else {
-          await loc.first().screenshot({ path: png });
-        }
-        for (const t of themesOf(s)) await toWebp(png, t, s.id);
-        console.log(`ok     ${s.id}  (design)`);
-      } catch (e) {
-        failures.push(s.id);
-        console.log(`FAILED ${s.id}: ${e.message.split('\n')[0]}`);
-      }
-    }
-    await page.close();
-  }
-  await browser.close();
-  server.close();
-}
-
 // ── remote ──────────────────────────────────────────────────────────────────────────
-// The phone page of Nota Remote, served by the app repo's stand-in Nota
-// (src/web/remote/mock/nota-mock.mjs) and shot at phone size. Each site theme wears the
-// matching Nota theme (Studio Dark / Studio Light) unless args.theme names one per theme.
+// The phone page of XONE Studio Remote, served by the app repo's stand-in app
+// (the script in src/web/remote/mock) and shot at phone size. Each site theme wears the
+// matching app theme (Studio Dark / Studio Light) unless args.theme names one per theme.
+// The stand-in reads the raw theme files and upstream device names; the desktop sends its themes
+// as worn (with the accent) and calls built-in devices by their short names (DeviceTitles.Short).
+// So it runs from a copy that reads the themes shots/app writes with the shots' accent
+// (scene remotethemes) and names built-in devices by their short names ("Volt").
+const appHarness = path.join(root, 'shots/app/XoneDocsShots.csproj');
+const buildHarness = (project) => {
+  const build = spawnSync('dotnet', ['build', project, '-v', 'q', '--nologo', `-p:XoneAppRepo=${appRepo}`, ...(nativeDir ? [`-p:NotaNativeDir=${nativeDir}`] : [])], { stdio: 'inherit' });
+  if (build.status !== 0) throw new Error('harness build failed');
+};
 const remote = wanted.filter((s) => s.source === 'remote' && themesOf(s).length);
 if (remote.length) {
-  const mockScript = path.join(appRepo, 'src/web/remote/mock/nota-mock.mjs');
-  let mock, base = process.env.NOTA_REMOTE_MOCK;
+  const mockDir0 = path.join(appRepo, 'src/web/remote/mock');
+  const mockScript = path.join(mockDir0, (fs.existsSync(mockDir0) ? fs.readdirSync(mockDir0) : []).find((f) => f.endsWith('-mock.mjs')) ?? 'mock.mjs');
+  let mock, base = process.env.XONE_REMOTE_MOCK;
   if (!base) {
-    if (!fs.existsSync(mockScript)) throw new Error(`stand-in Nota not found at ${mockScript} (set NOTA_REPO)`);
+    if (!fs.existsSync(mockScript)) throw new Error(`stand-in app not found at ${mockScript} (set XONE_REPO)`);
+    buildHarness(appHarness);
+    const themesOut = path.join(cache, 'remote-themes');
+    const data = path.join(cache, 'data-remote');
+    fs.mkdirSync(data, { recursive: true });
+    const job = path.join(cache, 'job-remote-themes.json');
+    fs.writeFileSync(job, JSON.stringify({ out: cache, theme: 'dark', shots: [{ id: 'remote-themes', scene: 'remotethemes', args: {} }] }));
+    const run = spawnSync('dotnet', ['run', '--no-build', '--project', appHarness, '--', job], {
+      encoding: 'utf8', env: { ...process.env, NOTA_DATA_DIR: data, XONE_REMOTE_THEMES_OUT: themesOut },
+    });
+    if (!fs.existsSync(path.join(themesOut, 'studio-dark.json'))) throw new Error('remote themes not written: ' + (run.stdout ?? '').slice(-500));
+    const mockDir = path.dirname(mockScript);
+    const copy = path.join(cache, 'stand-in.mjs');
+    fs.writeFileSync(copy, fs.readFileSync(mockScript, 'utf8')
+      .replace(/const here = [^\n]*\n/, `const here = ${JSON.stringify(mockDir)};\n`)
+      .replace(/const themesDir = [^\n]*\n/, `const themesDir = ${JSON.stringify(themesOut)};\n`)
+      .replace(/'Nota ([A-Z][\w -]*)'/g, "'$1'"));
     const port = 7799;
-    mock = spawn(process.execPath, [mockScript], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] });
+    mock = spawn(process.execPath, [copy], { env: { ...process.env, PORT: String(port) }, stdio: ['ignore', 'pipe', 'inherit'] });
     process.on('exit', () => mock.kill());
     await new Promise((resolve, reject) => {
-      mock.stdout.on('data', (d) => String(d).includes('Stand-in Nota') && resolve());
-      mock.on('exit', (code) => reject(new Error(`stand-in Nota exited (${code})`)));
+      mock.stdout.on('data', (d) => String(d).includes('Stand-in') && resolve());
+      mock.on('exit', (code) => reject(new Error(`stand-in app exited (${code})`)));
     });
     base = `http://127.0.0.1:${port}`;
   }
-  const { chromium } = await import('playwright');
+  const { chromium } = await import('playwright').catch(() => import('playwright-core'));
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
   for (const s of remote) {
     const a = s.args ?? {};
@@ -168,6 +149,7 @@ if (remote.length) {
       });
       const page = await ctx.newPage();
       // args.prefs: the phone's own settings (⋯ menu, folds) before the page loads.
+      // The phone page's own storage key for its settings (the app's name for it, unchanged).
       if (a.prefs) await page.addInitScript((p) => localStorage.setItem('nota-remote:prefs', JSON.stringify(p)), a.prefs);
       try {
         const worn = a.theme?.[theme] ?? `studio-${theme}`;
@@ -205,14 +187,13 @@ const app = wanted.filter((s) => s.source === 'app');
 // song) for the rest. Each is built only when one of its scenes is asked for.
 const scriptingScenes = new Set(['scripts', 'patch', 'customeditor', 'devicecard']);
 const appProjects = [
-  ['shots/app/NotaDocsShots.csproj', app.filter((shot) => !scriptingScenes.has(shot.scene))],
-  ['shots/scripting/NotaDocsScriptingShots.csproj', app.filter((shot) => scriptingScenes.has(shot.scene))],
+  ['shots/app/XoneDocsShots.csproj', app.filter((shot) => !scriptingScenes.has(shot.scene))],
+  ['shots/scripting/XoneDocsScriptingShots.csproj', app.filter((shot) => scriptingScenes.has(shot.scene))],
 ];
 for (const [projectFile, projectShots] of appProjects) {
   if (!projectShots.length) continue;
   const project = path.join(root, projectFile);
-  const build = spawnSync('dotnet', ['build', project, '-v', 'q', '--nologo', `-p:NotaRepo=${appRepo}`], { stdio: 'inherit' });
-  if (build.status !== 0) throw new Error('harness build failed');
+  buildHarness(project);
   for (const theme of ['dark', 'light']) {
     const shots = projectShots.filter((s) => themesOf(s).includes(theme));
     if (!shots.length) continue;
@@ -225,7 +206,7 @@ for (const [projectFile, projectShots] of appProjects) {
     console.log(`── app · ${theme} · ${shots.length} shot(s)`);
     const run = spawnSync('dotnet', ['run', '--no-build', '--project', project, '--', job], {
       encoding: 'utf8',
-      env: { ...process.env, NOTA_DATA_DIR: data, NOTA_REPO: appRepo, ...(langFile ? { NOTA_UI_LANGUAGE: langFile } : {}) },
+      env: { ...process.env, NOTA_DATA_DIR: data, ...(langFile ? { NOTA_UI_LANGUAGE: langFile } : {}) },
     });
     const okIds = new Set();
     for (const line of (run.stdout ?? '').split('\n')) {
@@ -235,6 +216,8 @@ for (const [projectFile, projectShots] of appProjects) {
         console.log(line);
       }
     }
+    // Text with the upstream name in a frame (shots/app Scenes.Save): the manual must not show it.
+    for (const line of (run.stderr ?? '').split('\n')) if (line.startsWith('UPSTREAM-TEXT')) console.log(line.trim());
     if (run.status !== 0) console.log((run.stderr || run.stdout).split('\n').slice(-15).join('\n'));
     for (const s of shots) {
       if (!okIds.has(s.id)) {

@@ -1,15 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Headless screenshot harness for the docs: renders real Nota UI (Avalonia.Headless + Skia)
+  <!-- Headless screenshot harness for the docs: renders the real XONE Studio UI (Avalonia.Headless + Skia)
        for the scenes listed in ../manifest.yml. Run through `npm run shots`, not directly. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <NotaRepo Condition="'$(NotaRepo)' == ''">$(MSBuildThisFileDirectory)../../../nota</NotaRepo>
+    <XoneAppRepo Condition="'$(XoneAppRepo)' == ''">$(MSBuildThisFileDirectory)../../../Xone-Studio-Desktop</XoneAppRepo>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="$(NotaRepo)/src/managed/Nota.App/Nota.App.csproj" />
+    <ProjectReference Include="$(XoneAppRepo)/src/managed/Nota.App/Nota.App.csproj" />
     <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
     <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
     <!-- Sample user themes for the Appearance shot (prefs, themes: true). -->

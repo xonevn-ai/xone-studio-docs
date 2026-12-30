@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 
-namespace NotaDocsShots;
+namespace XoneDocsShots;
 
 /// <summary>
 /// Scrubs the machine the shots are taken on out of every frame before it is saved: the user's
@@ -19,10 +19,10 @@ public sealed class Redactor
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         // Paths first, longest first: the scratch folders map onto the folders a user would see.
-        AddLiteral(Path.Combine(dataDir, "Nota Samples"), "~/Music/Nota Samples");
-        AddLiteral(Path.Combine(dataDir, "Nota Projects"), "~/Documents/Nota Projects");
-        AddLiteral(Path.Combine(dataDir, "demo"), "~/Documents/Nota Projects");
-        AddLiteral(dataDir, "~/Library/Application Support/Nota");
+        AddLiteral(Path.Combine(dataDir, "XONE Studio Samples"), "~/Music/XONE Studio Samples");
+        AddLiteral(Path.Combine(dataDir, "XONE Studio Projects"), "~/Documents/XONE Studio Projects");
+        AddLiteral(Path.Combine(dataDir, "demo"), "~/Documents/XONE Studio Projects");
+        AddLiteral(dataDir, "~/Library/Application Support/XONE Studio");
         AddLiteral(home, "~");
 
         // Who and where: full name, account name, computer and host names.

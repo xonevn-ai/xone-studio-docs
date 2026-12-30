@@ -1,4 +1,4 @@
-// Nota docs screenshot harness. Renders real Nota UI headlessly at 2× and writes one PNG per
+// XONE Studio docs screenshot harness. Renders the real app UI headlessly at 2× and writes one PNG per
 // shot. Driven by shots/shoot.mjs:
 //
 //   dotnet run -- <job.json>
@@ -13,9 +13,9 @@ using Avalonia;
 using Avalonia.Headless;
 using Nota.App;
 using Nota.Application;
-using NotaDocsShots;
+using XoneDocsShots;
 
-if (args.Length < 1) { Console.Error.WriteLine("usage: NotaDocsShots <job.json>"); return 2; }
+if (args.Length < 1) { Console.Error.WriteLine("usage: XoneDocsShots <job.json>"); return 2; }
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("NOTA_DATA_DIR")))
 {
     Console.Error.WriteLine("NOTA_DATA_DIR is not set — refusing to run against the real user data.");
@@ -44,7 +44,7 @@ foreach (var shot in job.Shots.OrderBy(s => s.Scene == "device"))
 }
 return failed == 0 ? 0 : 1;
 
-namespace NotaDocsShots
+namespace XoneDocsShots
 {
     public sealed record Job(string Out, string Theme, List<Shot> Shots);
 

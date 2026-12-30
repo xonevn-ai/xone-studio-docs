@@ -1,6 +1,6 @@
 // Finds text a window shows cut off: a single-line TextBlock whose text is wider than the box
 // it is drawn in (a fixed-width tag, a column, a trimmed label), or that runs past an ancestor
-// that clips. Used to review a translation: NOTA_SHOTS_CLIPS=<file> appends one line per
+// that clips. Used to review a translation: XONE_SHOTS_CLIPS=<file> appends one line per
 // finding ("<shot id>\t<what>\t<text>") while the scenes render.
 using System.Globalization;
 using Avalonia;
@@ -8,13 +8,13 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 
-namespace NotaDocsShots;
+namespace XoneDocsShots;
 
 internal static class ClippedText
 {
     public static void Report(Window win, string id)
     {
-        if (Environment.GetEnvironmentVariable("NOTA_SHOTS_CLIPS") is not { Length: > 0 } file) return;
+        if (Environment.GetEnvironmentVariable("XONE_SHOTS_CLIPS") is not { Length: > 0 } file) return;
         var lines = new List<string>();
         foreach (var tb in win.GetVisualDescendants().OfType<TextBlock>())
         {
