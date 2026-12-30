@@ -1,17 +1,11 @@
 ---
 title: "Language"
-description: "Settings ▸ Language — the language of XONE Studio's menus, panels and messages: English, or a language downloaded from nota-translations; it applies after a restart."
+description: "Settings ▸ Language — the language of XONE Studio's menus, panels and messages: English, or a language downloaded from the online translations; it applies after a restart."
 sidebar:
   order: 11
 updated: "0.59.2"
 since: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.App/PreferencesWindow.Language.cs
-  - src/managed/Nota.Application/Localization/UiLanguage.cs
-  - src/managed/Nota.App/LanguageDownloads.cs
-  - src/managed/Nota.Infrastructure/Languages/LanguageCatalog.cs
-  - src/managed/Nota.Infrastructure/Languages/InstalledLanguages.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -22,8 +16,8 @@ import At from '@components/At.astro';
 
 <At id="cmd:prefs.language" /> Sets the language of XONE Studio's menus, panels, dialogs, tooltips, status and error messages and the
 command palette. XONE Studio comes with **English** and **Tiếng Việt** (Vietnamese) built in: both work
-offline and need no download. Other languages are downloaded from Nota's
-[nota-translations](https://github.com/nota-daw/nota-translations), where translators keep them.
+offline and need no download. Other languages are downloaded from the online
+translations repository, where translators keep them.
 The list shows English, the languages you have, and — when XONE Studio is online — the ones you can
 download, each in its own name with how much of this version it covers (**99 %**: a few new texts
 still show in English).
@@ -48,7 +42,7 @@ languages**, and you download a language by choosing it.
 **Load file…** is for translators: pick a language file from your disk and XONE Studio runs in it after
 a restart, reading it from that place each time, so you can edit and restart to see your changes.
 The entries it can't use are listed under the row (and those show in English). How to write and
-publish a translation is in the nota-translations README.
+publish a translation is in the README of the translations repository.
 
 What the language doesn't touch:
 
@@ -57,7 +51,7 @@ What the language doesn't touch:
   around them are translated.
 - **Your own names** for projects, tracks, clips, scenes and sections are never translated, and
   the language never changes what is saved in a project.
-- [XONE Studio Remote](../../control/nota-remote/), the [AI control](../../ai/mcp/) tool descriptions and
+- [XONE Studio Remote](../../control/remote/), the [AI control](../../ai/mcp/) tool descriptions and
   the log files are not translated.
 
 On a Mac, the system's own text — the application menu's **Hide** and **Quit**, the open and

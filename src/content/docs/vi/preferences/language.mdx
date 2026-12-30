@@ -1,17 +1,11 @@
 ---
 title: "Ngôn ngữ"
-description: "Cài đặt ▸ Ngôn ngữ — ngôn ngữ của menu, bảng và thông báo trong XONE Studio: tiếng Anh, hoặc một ngôn ngữ tải về từ nota-translations; áp dụng sau khi khởi động lại."
+description: "Cài đặt ▸ Ngôn ngữ — ngôn ngữ của menu, bảng và thông báo trong XONE Studio: tiếng Anh, hoặc một ngôn ngữ tải về từ kho bản dịch trực tuyến; áp dụng sau khi khởi động lại."
 sidebar:
   order: 11
 updated: "0.59.2"
 since: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.App/PreferencesWindow.Language.cs
-  - src/managed/Nota.Application/Localization/UiLanguage.cs
-  - src/managed/Nota.App/LanguageDownloads.cs
-  - src/managed/Nota.Infrastructure/Languages/LanguageCatalog.cs
-  - src/managed/Nota.Infrastructure/Languages/InstalledLanguages.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -23,7 +17,7 @@ import At from '@components/At.astro';
 <At id="cmd:prefs.language" /> Đặt ngôn ngữ cho menu, bảng, hộp thoại, chú thích, thông báo trạng thái và lỗi, cùng
 bảng lệnh của XONE Studio. XONE Studio có sẵn **English** và **Tiếng Việt**: cả hai chạy
 ngoại tuyến và không cần tải. Các ngôn ngữ khác được tải từ
-[nota-translations](https://github.com/nota-daw/nota-translations) của Nota, nơi các dịch giả duy trì chúng.
+kho bản dịch trực tuyến, nơi các dịch giả duy trì chúng.
 Danh sách gồm tiếng Anh, các ngôn ngữ bạn đã có, và — khi XONE Studio đang trực tuyến — các ngôn ngữ có thể
 tải về, mỗi ngôn ngữ ghi bằng tên của chính nó, kèm mức độ phủ của phiên bản này (**99 %**: vài câu mới
 vẫn hiện tiếng Anh).
@@ -48,7 +42,7 @@ có sẵn**, và bạn tải một ngôn ngữ bằng cách chọn nó.
 **Nạp tệp…** dành cho dịch giả: chọn một tệp ngôn ngữ trên ổ đĩa và XONE Studio chạy bằng ngôn ngữ đó sau
 khi khởi động lại, mỗi lần đều đọc từ chỗ đó, nên bạn có thể sửa rồi khởi động lại để xem thay đổi.
 Các mục nó không dùng được được liệt kê dưới dòng đó (và các mục ấy hiện tiếng Anh). Cách viết và
-công bố bản dịch có trong README của nota-translations.
+công bố bản dịch có trong README của kho bản dịch.
 
 Những thứ ngôn ngữ không đụng tới:
 
@@ -57,7 +51,7 @@ Những thứ ngôn ngữ không đụng tới:
   xung quanh chúng thì được dịch.
 - **Tên do bạn đặt** cho dự án, track, clip, scene và đoạn không bao giờ bị dịch, và
   ngôn ngữ không bao giờ thay đổi những gì được lưu trong dự án.
-- [XONE Studio Remote](../../control/nota-remote/), mô tả công cụ của [AI điều khiển](../../ai/mcp/) và
+- [XONE Studio Remote](../../control/remote/), mô tả công cụ của [AI điều khiển](../../ai/mcp/) và
   các tệp nhật ký không được dịch.
 
 Trên Mac, chữ của chính hệ thống — **Ẩn** và **Thoát** trong menu ứng dụng, bảng mở và

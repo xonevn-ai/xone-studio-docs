@@ -5,15 +5,6 @@ sidebar:
   order: 1
 updated: "0.62.1"
 status: done
-sources:
-  - src/native/nota.engine/modules/devices/src/effects/eq/Eq.h
-  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
-  - src/native/nota.engine/modules/devices/src/common/EqLinearPhase.h
-  - src/native/nota.engine/modules/dsp/include/nota/dsp/primitives/SpectrumAnalyzer.h
-  - src/managed/Nota.App/DeviceCards/Bodies/EqDeviceBody.cs
-  - src/managed/Nota.App/Controls/EqBottomDock.cs
-  - src/managed/Nota.App/Controls/Eq8Views.cs
-  - src/managed/Nota.App/Controls/Eq8MatchHelper.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -47,7 +38,7 @@ editor in a window of its own instead — see [Devices](../../../devices/).
 Each band is a numbered node on the response curve, in its channel's colour.
 
 - **Drag a node** sideways for frequency, up and down for gain. <Kbd>⇧</Kbd>-drag moves it finely;
-  <Kbd>⌘</Kbd>-drag (<Kbd>Ctrl</Kbd>-drag on Windows and Linux) or the wheel over the node changes
+  <Kbd>⌘</Kbd>-drag or the wheel over the node changes
   its **Q**.
 - **Double-click** empty space to add a band there — XONE Studio picks a sensible shape for where you
   click — or double-click a node to bypass that band.

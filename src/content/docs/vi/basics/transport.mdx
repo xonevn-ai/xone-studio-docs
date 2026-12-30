@@ -5,21 +5,6 @@ sidebar:
   order: 3
 updated: "0.62.3"
 status: done
-sources:
-  - src/managed/Nota.App/DspMonitor.cs
-  - src/managed/Nota.App/DspAdvanced.cs
-  - src/managed/Nota.App/ClickPatternEditor.cs
-  - src/managed/Nota.App/MetronomeOptions.cs
-  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
-  - src/managed/Nota.App/MainWindow.axaml
-  - src/managed/Nota.App/MainWindow.axaml.cs
-  - src/managed/Nota.App/MainWindow.Input.cs
-  - src/managed/Nota.App/ArrangementView.Controls.cs
-  - src/managed/Nota.App/SnapChip.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/managed/Nota.App/MainWindow.Metronome.cs
-  - src/managed/Nota.Application/Editing/SnapGrid.cs
-  - src/managed/Nota.Presentation/ViewModels/TransportViewModel.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -72,7 +57,7 @@ và ngược lại. Các thước đi theo: thước của Arrangement và của
   và Thứ vẫn giữ nốt đó); bộ chọn gọi tên tông và tông tương ứng của nó. **Không có tông** để bỏ tông.
   Khi bật **Dịch giọng theo tông dự án** trong menu của thẻ Tệp, các loop bạn thả vào
   Arrangement được dịch giọng theo tông đó; loop luôn được warp theo tempo dự án. Bàn phím trên
-  điện thoại của [XONE Studio Remote](../../control/nota-remote/) cũng dùng tông này.
+  điện thoại của [XONE Studio Remote](../../control/remote/) cũng dùng tông này.
 
 ## Loop
 
@@ -199,7 +184,7 @@ Lưới**.
 
 - **MIDI** — [MIDI Learn](../../control/midi-learn/): bấm vào, bấm một nút điều khiển trong XONE Studio, rồi
   xoay một núm trên bộ điều khiển của bạn.
-- **Remote** — hiện mã QR để kết nối điện thoại ([XONE Studio Remote](../../control/nota-remote/)).
+- **Remote** — hiện mã QR để kết nối điện thoại ([XONE Studio Remote](../../control/remote/)).
 - **DSP** — engine cần bao nhiêu phần thời gian của mỗi bộ đệm âm thanh. Gần 100% là bạn sẽ nghe ngắt tiếng; hãy tăng
   cỡ bộ đệm hoặc [freeze](../tracks/) một track nặng. Rê chuột lên để xem CPU mà
   cả tiến trình XONE Studio dùng, cùng thang đo với trình theo dõi hệ thống. Khi cửa sổ hẹp,

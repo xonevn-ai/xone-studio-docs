@@ -29,13 +29,13 @@
   --sl-color-hairline-light: #45484e; /* Rule — within a panel */
   --sl-color-backdrop-overlay: rgb(23 24 26 / 0.7);
 
-  --nota-well: #17181a;             /* BgSunken */
-  --nota-raised: #34363b;           /* SurfaceRaised */
-  --nota-hover: #393c41;            /* SurfaceHover */
-  --nota-seam: #141517;             /* Seam */
-  --nota-rule: #45484e;             /* Rule */
-  --nota-bevel: inset 0 1px 0 rgb(255 255 255 / 0.07); /* ShadowBevel */
-  --nota-on-accent: #120a26;        /* ink on the violet */
+  --xone-well: #17181a;             /* BgSunken */
+  --xone-raised: #34363b;           /* SurfaceRaised */
+  --xone-hover: #393c41;            /* SurfaceHover */
+  --xone-seam: #141517;             /* Seam */
+  --xone-rule: #45484e;             /* Rule */
+  --xone-bevel: inset 0 1px 0 rgb(255 255 255 / 0.07); /* ShadowBevel */
+  --xone-on-accent: #120a26;        /* ink on the violet */
 
   /* Asides and badges use Starlight's hue scales — remap them onto Studio's semantics so
      violet stays the one accent: note → accent, tip → green, caution → amber, danger → coral. */
@@ -44,7 +44,7 @@
   --sl-color-green: #6cc673;  --sl-color-green-high: #9bd8a0;
   --sl-color-orange: #f2b53c; --sl-color-orange-high: #f6cb76;
   --sl-color-red: #ff5a5f;    --sl-color-red-high: #ffa3a6;
-  --nota-aside-ground: #2b2d31;
+  --xone-aside-ground: #2b2d31;
 }
 
 :root[data-theme='light'] {
@@ -72,29 +72,29 @@
   --sl-color-hairline-light: #b3b6bb;
   --sl-color-backdrop-overlay: rgb(30 32 36 / 0.35);
 
-  --nota-well: #d6d8db;
-  --nota-raised: #f7f8f9;
-  --nota-hover: #f7f8f9;
-  --nota-seam: #9da0a6;
-  --nota-rule: #b3b6bb;
-  --nota-bevel: inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --nota-on-accent: #ffffff;
+  --xone-well: #d6d8db;
+  --xone-raised: #f7f8f9;
+  --xone-hover: #f7f8f9;
+  --xone-seam: #9da0a6;
+  --xone-rule: #b3b6bb;
+  --xone-bevel: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --xone-on-accent: #ffffff;
 
   --sl-color-blue: #5b34c7;   --sl-color-blue-high: #2e1766;
   --sl-color-purple: #1d8a50; --sl-color-purple-high: #146b3d;
   --sl-color-green: #22692b;  --sl-color-green-high: #1a5121;
   --sl-color-orange: #7a4f00; --sl-color-orange-high: #5c3b00;
   --sl-color-red: #b3262c;    --sl-color-red-high: #7f161b;
-  --nota-aside-ground: #f7f8f9;
+  --xone-aside-ground: #f7f8f9;
 }
 
 /* Aside and badge grounds: a light wash of each hue over a panel. */
 :root {
-  --sl-color-blue-low: color-mix(in srgb, var(--sl-color-blue) 14%, var(--nota-aside-ground));
-  --sl-color-purple-low: color-mix(in srgb, var(--sl-color-purple) 14%, var(--nota-aside-ground));
-  --sl-color-green-low: color-mix(in srgb, var(--sl-color-green) 14%, var(--nota-aside-ground));
-  --sl-color-orange-low: color-mix(in srgb, var(--sl-color-orange) 14%, var(--nota-aside-ground));
-  --sl-color-red-low: color-mix(in srgb, var(--sl-color-red) 14%, var(--nota-aside-ground));
+  --sl-color-blue-low: color-mix(in srgb, var(--sl-color-blue) 14%, var(--xone-aside-ground));
+  --sl-color-purple-low: color-mix(in srgb, var(--sl-color-purple) 14%, var(--xone-aside-ground));
+  --sl-color-green-low: color-mix(in srgb, var(--sl-color-green) 14%, var(--xone-aside-ground));
+  --sl-color-orange-low: color-mix(in srgb, var(--sl-color-orange) 14%, var(--xone-aside-ground));
+  --sl-color-red-low: color-mix(in srgb, var(--sl-color-red) 14%, var(--xone-aside-ground));
 }
 
 ::selection { background: color-mix(in srgb, var(--sl-color-accent) 35%, transparent); }
@@ -108,7 +108,7 @@ h1#_top { font-weight: 600; letter-spacing: -0.02em; }
 .sidebar-content a[aria-current='page'],
 .sidebar-content a[aria-current='page']:hover,
 .sidebar-content a[aria-current='page']:focus {
-  color: var(--nota-on-accent);
+  color: var(--xone-on-accent);
   background-color: var(--sl-color-accent);
 }
 .sidebar-content a { border-radius: 2px; }
@@ -142,7 +142,7 @@ site-search button[data-open-modal] { border-radius: 3px; }
 /* Buttons and link cards: a raised key with a seam edge; the primary action is the accent. */
 .sl-link-button { border-radius: 3px; }
 .sl-link-button.primary {
-  color: var(--nota-on-accent);
+  color: var(--xone-on-accent);
   background: var(--sl-color-accent);
   border-color: var(--sl-color-accent);
 }

@@ -5,18 +5,6 @@ sidebar:
   order: 10
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/PreferencesWindow.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/managed/Nota.Application/Appearance.cs
-  - src/managed/Nota.Application/Accent.cs
-  - src/managed/Nota.App/PreferencesWindow.Accent.cs
-  - src/managed/Nota.App/PreferencesWindow.Skins.cs
-  - src/managed/Nota.Application/Looks.cs
-  - src/managed/Nota.App/Theme/NotaColourTheme.cs
-  - src/managed/Nota.App/Controls/ColourPicker.cs
-  - src/managed/Nota.Application/InterfaceScale.cs
-  - src/managed/Nota.App/Theme/NotaUiScale.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -32,7 +20,7 @@ Ngôn ngữ giao diện có trang riêng, [Ngôn ngữ](../language/); các côn
 
 | Cài đặt | Tác dụng |
 |---|---|
-| **Kiểu dáng** | **Mới** (mặc định) hoặc **Classic**: màu sắc, góc bo gọn hơn và giá trị chữ đơn cách của Nota 0.59, dùng được với mọi giao diện màu. Xem [Kiểu Classic](#kiểu-classic) |
+| **Kiểu dáng** | **Mới** (mặc định) hoặc **Classic**: màu sắc, góc bo gọn hơn và giá trị chữ đơn cách của thiết kế trước đây, dùng được với mọi giao diện màu. Xem [Kiểu Classic](#kiểu-classic) |
 | **Clip** | **Đặc** hoặc **Phủ màu nhạt** — cách vẽ clip trong Arrangement. Khi chưa chọn, nó theo kiểu dáng: **Đặc** với Classic, **Phủ màu nhạt** với Mới. Xem [Kiểu Classic](#kiểu-classic) |
 | **Giao diện màu** | **Tối**, **Sáng** hoặc **Theo hệ thống**, rồi chọn một giao diện trong các thẻ bên dưới — loại có sẵn hoặc [của riêng bạn](#giao-diện-màu-của-riêng-bạn). Xem [Giao diện màu](#giao-diện-màu) |
 | **Màu nhấn** | Màu của thứ đang chạy hoặc đang chọn: một ô màu có sẵn, hoặc **Tuỳ chọn** để dùng màu riêng — xem [Màu nhấn](#màu-nhấn) |
@@ -44,7 +32,7 @@ Ngôn ngữ giao diện có trang riêng, [Ngôn ngữ](../language/); các côn
 
 ## Kiểu Classic
 
-**Kiểu dáng** chuyển giữa thiết kế hiện tại của XONE Studio (**Mới**) và kiểu dáng của Nota 0.59
+**Kiểu dáng** chuyển giữa thiết kế hiện tại của XONE Studio (**Mới**) và thiết kế trước đây
 (**Classic**). Classic đổi ba thứ và giữ nguyên bố cục. Các bảng, thẻ thiết bị,
 thanh công cụ và mọi nút điều khiển vẫn ở chỗ cũ.
 
@@ -57,13 +45,13 @@ thanh công cụ và mọi nút điều khiển vẫn ở chỗ cũ.
 Công tắc này chạy được với mọi giao diện màu và mọi chế độ. Nó áp dụng ngay cho mọi cửa sổ đang mở,
 không cần khởi động lại, và được lưu lại. [Giao diện màu của riêng bạn](#giao-diện-màu-của-riêng-bạn) giữ màu của nó
 dưới Classic, cùng kiểu chữ và góc bo nếu nó có quy định. Classic chỉ điền vào
-những gì giao diện bỏ trống. [XONE Studio Remote](../../control/nota-remote/) vẫn giữ kiểu dáng mới.
+những gì giao diện bỏ trống. [XONE Studio Remote](../../control/remote/) vẫn giữ kiểu dáng mới.
 
 **Clip** chọn cách vẽ clip trên các làn Arrangement:
 
 | Kiểu | Trông như thế nào |
 |---|---|
-| **Đặc** | Như Nota 0.59: một khối màu track với dải sẫm hơn dọc mép trên ghi tên. Nốt và dạng sóng vẽ bằng sắc đậm hơn của cùng màu |
+| **Đặc** | Như thiết kế trước đây: một khối màu track với dải sẫm hơn dọc mép trên ghi tên. Nốt và dạng sóng vẽ bằng sắc đậm hơn của cùng màu |
 | **Phủ màu nhạt** | Một lớp màu track nhạt với viền mảnh cùng màu. Tên nằm trên dải tô màu track; nốt và dạng sóng vẽ bên dưới bằng màu track đầy đủ |
 
 Khi chưa chọn kiểu, nó theo kiểu dáng: **Đặc** với Classic, **Phủ màu nhạt** với Mới.
@@ -104,7 +92,7 @@ quay lại sẽ về đúng giao diện cũ. Bấm một thẻ ở hàng kia khi
 sẽ đổi luôn chế độ.
 
 Mọi lựa chọn áp dụng ngay cho mọi cửa sổ đang mở — và cho
-[XONE Studio Remote](../../control/nota-remote/) khi nó đang theo XONE Studio — và được lưu lại. Giao diện màu có
+[XONE Studio Remote](../../control/remote/) khi nó đang theo XONE Studio — và được lưu lại. Giao diện màu có
 sẵn chỉ đổi màu. Giao diện của riêng bạn còn đổi được kiểu chữ và độ bo
 góc; bố cục và kích thước giữ nguyên ở mọi giao diện.
 
@@ -167,7 +155,7 @@ Giao diện màu do người khác làm có ở [Tải về ▸ Giao diện màu
 ### Gửi giao diện màu lên kho
 
 Chia sẻ giao diện của bạn qua
-[kho giao diện màu của Nota](https://github.com/nota-daw/nota-themes-registry) công khai. Cần một tài khoản
+kho giao diện màu trực tuyến công khai. Cần một tài khoản
 GitHub; không cần quyền ghi vào kho.
 
 <Steps>
@@ -210,7 +198,7 @@ hay màu xanh lá đồng hồ mức — hoặc màu xám — sẽ không đư�
 như cũ. Mute, solo, thu, đồng hồ mức, màu track và màu thiết bị không bao giờ đổi
 theo màu nhấn.
 
-Lựa chọn áp dụng ngay cho mọi cửa sổ đang mở và cho [XONE Studio Remote](../../control/nota-remote/),
+Lựa chọn áp dụng ngay cho mọi cửa sổ đang mở và cho [XONE Studio Remote](../../control/remote/),
 và được lưu lại. Các thẻ giao diện phía trên hiện từng giao diện với màu nhấn của bạn.
 
 ## Tỉ lệ giao diện

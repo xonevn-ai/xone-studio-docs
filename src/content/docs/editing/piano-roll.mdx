@@ -5,41 +5,6 @@ sidebar:
   order: 1
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.Application/Midi/MidiRandomize.cs
-  - src/managed/Nota.App/MidiClipToolbar.cs
-  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
-  - src/managed/Nota.App/PianoRollView.cs
-  - src/managed/Nota.App/Pattern/PatternView.cs
-  - src/managed/Nota.App/Pattern/PatternLane.cs
-  - src/managed/Nota.Application/Editing/VelocityReset.cs
-  - src/managed/Nota.App/PianoRollView.Expression.cs
-  - src/managed/Nota.App/PianoRollView.Controllers.cs
-  - src/managed/Nota.App/PianoRollView.Fold.cs
-  - src/managed/Nota.Presentation/PianoRowMap.cs
-  - src/managed/Nota.App/ClipEditorView.cs
-  - src/managed/Nota.App/ClipPropsView.cs
-  - src/managed/Nota.App/MainWindow.Detail.cs
-  - src/managed/Nota.App/ClipEditorKit.cs
-  - src/managed/Nota.App/MidiToolsView.cs
-  - src/managed/Nota.App/PianoRollView.ClipStrip.cs
-  - src/managed/Nota.Application/Editing/ClipSet.cs
-  - src/managed/Nota.Application/Editing/NotePlacementDrag.cs
-  - src/managed/Nota.Application/Editing/VelocityWheel.cs
-  - src/managed/Nota.Application/Midi/MidiToolCatalog.cs
-  - src/managed/Nota.Application/Midi/MidiGenerators.cs
-  - src/managed/Nota.Application/Midi/MidiTransforms.cs
-  - src/managed/Nota.App/PianoRollView.Articulations.cs
-  - src/managed/Nota.App/SnapChip.cs
-  - src/managed/Nota.App/ClipToolPalette.cs
-  - src/managed/Nota.App/ClipToolKeys.cs
-  - src/managed/Nota.App/ClipSidePanel.cs
-  - src/managed/Nota.App/PianoRollView.Tools.cs
-  - src/managed/Nota.App/PianoRollView.Tools.Strokes.cs
-  - src/managed/Nota.App/PianoRollView.Expression.Tools.cs
-  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
-  - src/managed/Nota.Application/Editing/EditTools/ToolOptions.cs
-  - src/managed/Nota.Application/Editing/SegmentBend.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -409,8 +374,7 @@ says which mode you're in, and XONE Studio remembers it between sessions — **C
 Rows run from 6 to 36 pixels high. Zoom in to hit a note precisely, or out to see the whole
 keyboard: at the smallest, all 88 keys fit on screen. The pitch under the pointer stays where
 it is while you zoom. **Fit to notes** — also in the command palette — sizes and scrolls the
-rows so every note in the clip is in view. On Windows and Linux use <Kbd>Ctrl</Kbd> for
-<Kbd>⌘</Kbd> and <Kbd>Alt</Kbd> for <Kbd>⌥</Kbd>.
+rows so every note in the clip is in view.
 
 Each clip remembers its own zoom and scroll; a clip you haven't opened yet starts at the
 standard row height, centred on its notes.

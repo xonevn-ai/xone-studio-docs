@@ -5,21 +5,6 @@ sidebar:
   order: 3
 updated: "0.62.3"
 status: done
-sources:
-  - src/managed/Nota.App/DspMonitor.cs
-  - src/managed/Nota.App/DspAdvanced.cs
-  - src/managed/Nota.App/ClickPatternEditor.cs
-  - src/managed/Nota.App/MetronomeOptions.cs
-  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
-  - src/managed/Nota.App/MainWindow.axaml
-  - src/managed/Nota.App/MainWindow.axaml.cs
-  - src/managed/Nota.App/MainWindow.Input.cs
-  - src/managed/Nota.App/ArrangementView.Controls.cs
-  - src/managed/Nota.App/SnapChip.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/managed/Nota.App/MainWindow.Metronome.cs
-  - src/managed/Nota.Application/Editing/SnapGrid.cs
-  - src/managed/Nota.Presentation/ViewModels/TransportViewModel.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -72,7 +57,7 @@ readout does.
   and Minor keeps the note); the picker names the key and its relative. **No key** clears it.
   With **Transpose to project key** on in the Files tab's menu, loops you drop on the
   Arrangement are transposed to it; loops are always warped to the project tempo. The phone
-  keyboard of [XONE Studio Remote](../../control/nota-remote/) uses it too.
+  keyboard of [XONE Studio Remote](../../control/remote/) uses it too.
 
 ## Loop
 
@@ -199,7 +184,7 @@ Grid**.
 
 - **MIDI** — [MIDI Learn](../../control/midi-learn/): click it, click a control in XONE Studio, then
   move a knob on your controller.
-- **Remote** — shows the QR code that connects a phone ([XONE Studio Remote](../../control/nota-remote/)).
+- **Remote** — shows the QR code that connects a phone ([XONE Studio Remote](../../control/remote/)).
 - **DSP** — how much of each audio buffer the engine needs. Near 100% you'll hear dropouts; raise
   the buffer size or [freeze](../tracks/) a heavy track. Hover it to see the CPU used by the
   whole XONE Studio process, in the same scale as your system monitor. When the window is narrow, the

@@ -5,17 +5,6 @@ sidebar:
   order: 1
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/ArrangementView.cs
-  - src/managed/Nota.App/ArrangementView.LaneControl.cs
-  - src/managed/Nota.App/ArrangementView.ClipDrag.cs
-  - src/managed/Nota.App/ArrangementView.Overview.cs
-  - src/managed/Nota.App/ArrangementView.Sections.cs
-  - src/managed/Nota.App/ArrangementView.Meter.cs
-  - src/managed/Nota.App/ArrangementView.Sizing.cs
-  - src/managed/Nota.App/ArrangementView.Sends.cs
-  - src/managed/Nota.Application/Editing/SectionNames.cs
-  - src/managed/Nota.App/ArrangementView.Controls.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -76,7 +65,7 @@ whole selection at once.
 
 ### Copies and linked clips
 
-Hold <Kbd>⌘</Kbd> (<Kbd>Ctrl</Kbd> on Windows and Linux) and drag a clip's body: a preview shows
+Hold <Kbd>⌘</Kbd> and drag a clip's body: a preview shows
 where the copies will land, and on release the selected clips are copied there — audio and MIDI
 alike, on several tracks at once, keeping their distance in time and between tracks. Each copy
 lands on a track that can hold it; if any can't, nothing is placed. The copies are independent:

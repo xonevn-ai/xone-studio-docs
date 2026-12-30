@@ -5,13 +5,6 @@ sidebar:
   order: 2
 updated: "0.62.1"
 status: done
-sources:
-  - src/managed/Nota.App/MidiLearn.cs
-  - src/managed/Nota.App/MidiLearnOverlay.cs
-  - src/managed/Nota.App/MidiLearnService.cs
-  - src/managed/Nota.App/MidiMapView.cs
-  - src/managed/Nota.App/SessionView.Grid.cs
-  - src/managed/Nota.Application/Editing/SessionLaunchKey.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -45,7 +38,7 @@ rack macros, the mute and solo of rack chains and Drum Rack pads, and the
 [Session](../../views/session/)'s clip and scene launch buttons.
 
 Sources can be a **CC**, a **MIDI note**, a **gamepad** button, stick or trigger (macOS), or a control on
-a phone running [XONE Studio Remote](../nota-remote/) — all in one table.
+a phone running [XONE Studio Remote](../remote/) — all in one table.
 
 - A **button or note** is momentary: it flips a switch once when pressed, and holds a continuous
   control at the top of its range until released.

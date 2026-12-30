@@ -6,14 +6,6 @@ sidebar:
 since: "0.1.0"
 updated: "0.62.1"
 status: done
-sources:
-  - src/managed/Nota.App/MainWindow.axaml
-  - src/managed/Nota.App/MainWindow.AudioFormat.cs
-  - src/managed/Nota.App/MainWindow.Menu.cs
-  - src/managed/Nota.App/BrowserView.cs
-  - src/managed/Nota.App/MainWindow.Detail.cs
-  - src/managed/Nota.App/MainWindow.MenuButton.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -48,7 +40,7 @@ Từ trái sang phải:
 - **BPM**, loại nhịp, **Tông** (tông của dự án) và **Lưới** (lưới bám).
 - **Máy đếm nhịp**, **bám theo con trỏ phát**, **bám lưới** và **làn automation**.
 - **MIDI** — gán bộ điều khiển phần cứng cho núm bất kỳ ([MIDI Learn](../../control/midi-learn/)).
-- **Remote** — chơi và điều khiển XONE Studio từ điện thoại ([XONE Studio Remote](../../control/nota-remote/)).
+- **Remote** — chơi và điều khiển XONE Studio từ điện thoại ([XONE Studio Remote](../../control/remote/)).
 - **Master** — âm lượng master và đồng hồ mức.
 - **⋯** — những gì thanh không đủ chỗ, và tỉ lệ giao diện.
 
@@ -117,8 +109,7 @@ Dòng dọc đáy cửa sổ báo việc vừa xảy ra ("Đã lưu Night Drive"
 cùng cỡ bộ đệm đang chạy ("48 kHz · 256"). Bấm vào chỉ số đó để chọn cỡ bộ đệm khác — vẫn phát tiếp
 bình thường — hoặc để mở Cài đặt ▸ Audio.
 
-<Aside title="⌘ hay Ctrl?">
-Phím tắt viết theo kiểu macOS. Trên Windows và Linux, <Kbd>⌘</Kbd> là <Kbd>Ctrl</Kbd>
-và <Kbd>⌥</Kbd> là <Kbd>Alt</Kbd>. Tất cả được liệt kê ở
+<Aside title="Windows hay Mac?">
+Phím tắt ghi cho Windows và Linux trước, rồi cho macOS: <Kbd>⌘ S</Kbd>. Tất cả được liệt kê ở
 [Phím tắt](../../reference/shortcuts/).
 </Aside>

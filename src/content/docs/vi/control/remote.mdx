@@ -6,15 +6,6 @@ sidebar:
 since: "0.50.1"
 updated: "0.61.1"
 status: done
-sources:
-  - src/web/remote/src/screens/Keys.svelte
-  - src/web/remote/src/screens/Scenes.svelte
-  - src/web/remote/src/components/Sheets.svelte
-  - src/web/remote/src/lib/theme.svelte.ts
-  - src/managed/Nota.App/MainWindow.Remote.cs
-  - src/managed/Nota.App/PreferencesWindow.Remote.cs
-  - src/managed/Nota.Remote/RemoteServer.cs
-  - src/managed/Nota.Remote/RemotePairing.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -41,7 +32,7 @@ phục vụ trang này, qua Wi-Fi trong nhà hoặc cáp USB.
 
 </Steps>
 
-<Shot id="control/nota-remote/connect-phone" alt="Bảng Kết nối điện thoại với mã QR, địa chỉ, mã số và các điện thoại đang kết nối" width={360} />
+<Shot id="control/remote/connect-phone" alt="Bảng Kết nối điện thoại với mã QR, địa chỉ, mã số và các điện thoại đang kết nối" width={360} />
 
 Điện thoại đã ghép đôi được **tin cậy**: nó kết nối lại từ biểu tượng trên Màn hình chính mà không cần mã,
 cho tới khi bạn quên nó trong [Cài đặt ▸ Remote](../../preferences/remote/).
@@ -77,9 +68,9 @@ nên bạn thấy nút phát của nó sẽ rơi vào đâu. Nếu điện tho�
 chuyển sang thiết bị mà bộ điều khiển đang ở.
 
 <ShotRow>
-  <Shot id="control/nota-remote/pads" alt="XONE Studio Remote trên điện thoại: màn hình Pads của một Drum Rack" width={240} />
-  <Shot id="control/nota-remote/xy" alt="XONE Studio Remote: XY pad trên Cutoff và Resonance, với Hold, Return và Tilt" width={240} />
-  <Shot id="control/nota-remote/scenes" alt="XONE Studio Remote: lưới Session với các clip đang phát và đang chờ phát" width={240} />
+  <Shot id="control/remote/pads" alt="XONE Studio Remote trên điện thoại: màn hình Pads của một Drum Rack" width={240} />
+  <Shot id="control/remote/xy" alt="XONE Studio Remote: XY pad trên Cutoff và Resonance, với Hold, Return và Tilt" width={240} />
+  <Shot id="control/remote/scenes" alt="XONE Studio Remote: lưới Session với các clip đang phát và đang chờ phát" width={240} />
 </ShotRow>
 
 Trên track có synth chơi [MPE](../midi/#pitch-wheel-aftertouch-và-mpe), **Keys** có công tắc **Biểu
@@ -113,8 +104,8 @@ chọn **Scene theo cột** từ trước thì giữ nguyên. XONE Studio NX, re
 này trong menu **⋯**.
 
 <ShotRow>
-  <Shot id="control/nota-remote/scenes-pinned" alt="Scenes trên XONE Studio Remote cuộn tới góc xa: nút scene, tên track và Dừng đứng yên ở mép; group Pads đang mở" width={240} />
-  <Shot id="control/nota-remote/scenes-across" alt="Scenes trên XONE Studio Remote đã xoay: mỗi cột một scene, mỗi hàng một track kèm nút Dừng" width={240} />
+  <Shot id="control/remote/scenes-pinned" alt="Scenes trên XONE Studio Remote cuộn tới góc xa: nút scene, tên track và Dừng đứng yên ở mép; group Pads đang mở" width={240} />
+  <Shot id="control/remote/scenes-across" alt="Scenes trên XONE Studio Remote đã xoay: mỗi cột một scene, mỗi hàng một track kèm nút Dừng" width={240} />
 </ShotRow>
 
 ## Màu sắc
@@ -134,8 +125,8 @@ Dòng dưới công tắc cho biết điện thoại đang dùng giao diện nà
 Studio*.
 
 <ShotRow>
-  <Shot id="control/nota-remote/theme-menu" alt="Menu ⋯ của điện thoại: Giao diện màu với Theo XONE Studio và Theo điện thoại, cùng giao diện đang dùng" width={240} />
-  <Shot id="control/nota-remote/ember" alt="XONE Studio Remote với giao diện màu Ember" width={240} />
+  <Shot id="control/remote/theme-menu" alt="Menu ⋯ của điện thoại: Giao diện màu với Theo XONE Studio và Theo điện thoại, cùng giao diện đang dùng" width={240} />
+  <Shot id="control/remote/ember" alt="XONE Studio Remote với giao diện màu Ember" width={240} />
 </ShotRow>
 
 Điện thoại đã từng kết nối mở ngay với giao diện màu lần trước, trước cả khi XONE Studio trả lời; điện

@@ -5,17 +5,6 @@ sidebar:
   order: 3
 updated: "0.62.3"
 status: done
-sources:
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
-  - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
-  - src/managed/Nota.App/ArrangementView.cs
-  - src/managed/Nota.App/ArrangementView.Takes.cs
-  - src/managed/Nota.App/SessionView.Toolbar.cs
-  - src/native/nota.engine/modules/engine/src/render/RenderSessionAndMonitor.cpp
-  - src/managed/Nota.App/RecordPreview.cs
-  - src/native/nota.engine/modules/engine/src/recording/EngineTakeRetry.cpp
-  - src/native/nota.engine/modules/engine/src/session/EngineSessionPass.cpp
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -39,7 +28,7 @@ import At from '@components/At.astro';
 </Steps>
 
 A click on **●** arms that track alone and disarms the others, so picking the instrument the
-keyboard plays is one click. <Kbd>⌘</Kbd>-click (<Kbd>Ctrl</Kbd>-click on Windows and Linux)
+keyboard plays is one click. <Kbd>⌘</Kbd>-click
 arms several tracks. While recording, a click never disarms another track. Arm an instrument
 track and an audio track together and one take records both — the MIDI and the audio. XONE Studio
 records the first armed track of each kind.
@@ -68,7 +57,7 @@ clip right and drag its left edge out to hear it.
 
 ## Discard and retry a take
 
-<At id="cmd:transport.retryTake" /> Fluffed it? Press <Kbd>⌘ .</Kbd> (<Kbd>Ctrl .</Kbd> on Windows and Linux) — or
+<At id="cmd:transport.retryTake" /> Fluffed it? Press <Kbd>⌘ .</Kbd> — or
 **Transport → Discard and retry take** — while recording. The take is thrown away and recording
 starts again at once:
 
@@ -119,7 +108,7 @@ them and each take is a row under the comp, with its waveform. The parts the com
 in the track colour; the rest of the take is dimmed.
 
 Drag across a take to use that stretch in the comp. The range follows the snap grid; hold
-<Kbd>⌥</Kbd> (<Kbd>Alt</Kbd> on Windows and Linux) to ignore it. It never extends past what
+<Kbd>⌥</Kbd> to ignore it. It never extends past what
 that take recorded, and the rest of the comp stays put. One drag is one undo step.
 
 Right-click a lane for **Use whole take**, **Delete take** (the sound stays, the take goes)

@@ -1,18 +1,10 @@
 ---
 title: Projects and saving
-description: What a .nota project is, saving and opening, the projects folder, recovery after a crash and quitting with unsaved changes.
+description: What a .xone project is, saving and opening, the projects folder, recovery after a crash and quitting with unsaved changes.
 sidebar:
   order: 1
 updated: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
-  - src/managed/Nota.App/MainWindow.Files.cs
-  - src/managed/Nota.App/MainWindow.Recovery.cs
-  - src/managed/Nota.App/SaveChangesWindow.cs
-  - src/managed/Nota.App/MainWindow.MidiImport.cs
-  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
-  - src/managed/Nota.Infrastructure/Persistence/BundleContent.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -22,7 +14,7 @@ import At from '@components/At.astro';
 
 ## A project is one folder
 
-A XONE Studio project is a folder whose name ends in `.nota`. Everything the project needs goes
+A XONE Studio project is a folder whose name ends in `.xone` (for example `Night Drive.xone`). Everything the project needs goes
 inside it: the arrangement and session, every device's settings, plug-in states, and
 **copies of all the audio it uses**. Move it, zip and send it, or back it up as one item and
 nothing goes missing. Leave its contents as they are — XONE Studio manages them.
@@ -35,14 +27,14 @@ even in projects full of samples.
 | Command | Key | |
 |---|---|---|
 | **File ▸ New** | <Kbd>⌘ N</Kbd> | A [new project](#a-new-project), ready to play. |
-| **File ▸ Open…** | <Kbd>⌘ O</Kbd> | Open a `.nota` project. |
+| **File ▸ Open…** | <Kbd>⌘ O</Kbd> | Open a `.xone` project. Projects saved by earlier versions, ending in `.nota`, still open. |
 | **File ▸ Save** | <Kbd>⌘ S</Kbd> | Save; the first time, choose a name and a place. Every save also records a [version](../version-history/). |
 | **File ▸ Save as…** | <Kbd>⌘ ⇧ S</Kbd> | Save under a new name. The version history comes along. |
 | **File ▸ Save version with note…** | <Kbd>⌥ ⌘ S</Kbd> | Save and say what changed. |
 
 <At id="ui:browser.tab.projects" /> You can also open a project from the [start window](../../start-here/first-launch/)'s recent
 list or from the browser's **Projects** tab, which lists the projects folder — **Documents ▸
-Nota Projects** unless you choose another one in [Settings ▸ Library](../../preferences/library/).
+XONE Studio Projects** unless you choose another one in [Settings ▸ Library](../../preferences/library/).
 **Open**, **Save as** and the new-project panel start in that folder too.
 
 ## A new project
@@ -69,7 +61,7 @@ disappear later.
 
 If a project uses plug-ins that aren't installed on this computer, XONE Studio opens it anyway and
 says which ones are missing. Each one keeps its place, settings and automation in the project, and its card
-says that it isn't installed; the sound passes through it. Saving keeps all of it. When the [Nota plug-in registry](../../plugins/get-plugins/) has them,
+says that it isn't installed; the sound passes through it. Saving keeps all of it. When the [plug-in registry](../../plugins/get-plugins/) has them,
 XONE Studio offers to install them and reopen the project, so the devices come back with their saved
 settings.
 

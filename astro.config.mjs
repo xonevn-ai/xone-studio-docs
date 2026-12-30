@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 
 // Published on GitHub Pages at https://xonevn-ai.github.io/xone-studio-docs/. The app opens
-// pages as base + ("vi/" or "") + page + "/" (Xone-Studio-Desktop: src/managed/Nota.App/NotaDocs.cs,
+// pages as base + ("vi/" or "") + page + "/" (Xone-Studio-Desktop: the manual links and
 // ManualLanguage.cs), so English stays at the root and Vietnamese under /vi/.
 // BASE_PATH overrides the base, e.g. BASE_PATH=/ for a local preview at the root.
 const base = process.env.BASE_PATH ?? '/xone-studio-docs';

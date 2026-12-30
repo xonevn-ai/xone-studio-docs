@@ -1,6 +1,6 @@
 ---
-title: What's different in XONE Studio
-description: XONE Studio is based on Nota 0.64.1. This page lists what XONE changed — safer recording, recovery, missing files, Vietnamese, signed updates and more.
+title: What XONE Studio offers
+description: What XONE Studio brings — safe recording to disk, crash recovery, nothing lost when files are away, Vietnamese built in, signed updates and more.
 sidebar:
   order: 6
 since: "0.1.0"
@@ -10,18 +10,18 @@ status: done
 import { Aside } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
-<At id="none" /> XONE Studio is a separate distribution of the open-source DAW [Nota](https://github.com/nota-daw/nota),
-made by XONE ([xone.vn](https://xone.vn)). This version, **0.1.0**, is based on Nota **0.64.1**. Most of this
-manual applies to both programs; this page lists what is different in XONE Studio.
+<At id="none" /> XONE Studio is a free, open-source music program made by XONE ([xone.vn](https://xone.vn)).
+This page collects what it puts first in version **0.1.0**: your work is safe when something goes wrong, the
+interface speaks Vietnamese, and updates and remote control are locked down.
 
 ## Its own app
 
-- Its own name, icon, data folder and network ports, so it can be installed next to Nota. Settings live in
+- Its own name, icon, data folder and network ports, so it never shares settings with another program. Settings live in
   `%APPDATA%\XONE Studio` (Windows), `~/Library/Application Support/XONE Studio` (macOS) or
   `~/.config/xone-studio` (Linux).
-- Built-in instruments and effects go by their own names: **Volt**, **Keys**, **EQ-8** instead of Nota Volt,
-  Nota Keys, Nota EQ-8. New tracks are named that way too. Projects and presets made before open as they were.
-- **Help ▸ About** shows which Nota version it is based on and links to the source code.
+- Built-in instruments and effects go by short names: **Volt**, **Keys**, **EQ-8**. New tracks are named that
+  way too.
+- **Help ▸ About** shows the version and links to the source code.
 - Updates are installed only when the release carries a valid XONE signature. See
   [Updates](../install/#updates).
 
@@ -73,7 +73,7 @@ lands on the beat too. See [Exporting audio](../../export/export-audio/).
 
 ## Remote control is locked down
 
-- The [MCP server](../../ai/mcp/) and [phone control](../../control/nota-remote/) are off by default.
+- The [MCP server](../../ai/mcp/) and [phone control](../../control/remote/) are off by default.
 - The MCP server asks for an access token and refuses requests from web pages. It listens on port **3910**.
 - Guessing the phone pairing code gets slower with every lockout. Phones connect on port **7798**.
 

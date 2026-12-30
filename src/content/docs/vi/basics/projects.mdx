@@ -1,18 +1,10 @@
 ---
 title: Dự án và lưu
-description: Dự án .nota là gì, lưu và mở, thư mục dự án, khôi phục sau khi sập và thoát khi còn thay đổi chưa lưu.
+description: Dự án .xone là gì, lưu và mở, thư mục dự án, khôi phục sau khi sập và thoát khi còn thay đổi chưa lưu.
 sidebar:
   order: 1
 updated: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
-  - src/managed/Nota.App/MainWindow.Files.cs
-  - src/managed/Nota.App/MainWindow.Recovery.cs
-  - src/managed/Nota.App/SaveChangesWindow.cs
-  - src/managed/Nota.App/MainWindow.MidiImport.cs
-  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
-  - src/managed/Nota.Infrastructure/Persistence/BundleContent.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -22,7 +14,7 @@ import At from '@components/At.astro';
 
 ## Một dự án là một thư mục
 
-Dự án XONE Studio là một thư mục có tên kết thúc bằng `.nota`. Mọi thứ dự án cần đều nằm
+Dự án XONE Studio là một thư mục có tên kết thúc bằng `.xone` (ví dụ `Night Drive.xone`). Mọi thứ dự án cần đều nằm
 bên trong: Arrangement và Session, cài đặt của mọi thiết bị, trạng thái plug-in, và
 **bản sao của toàn bộ audio mà dự án dùng**. Di chuyển, nén lại gửi đi, hay sao lưu nó như một khối,
 không thiếu thứ gì. Đừng đụng vào nội dung bên trong — XONE Studio tự quản lý.
@@ -35,14 +27,14 @@ kể cả với dự án đầy sample.
 | Lệnh | Phím | |
 |---|---|---|
 | **Tệp ▸ Mới** | <Kbd>⌘ N</Kbd> | Một [dự án mới](#dự-án-mới), sẵn sàng để chơi. |
-| **Tệp ▸ Mở…** | <Kbd>⌘ O</Kbd> | Mở một dự án `.nota`. |
+| **Tệp ▸ Mở…** | <Kbd>⌘ O</Kbd> | Mở một dự án `.xone`. Dự án lưu bằng các phiên bản trước, có đuôi `.nota`, vẫn mở được. |
 | **Tệp ▸ Lưu** | <Kbd>⌘ S</Kbd> | Lưu; lần đầu thì chọn tên và nơi lưu. Mỗi lần lưu cũng ghi lại một [phiên bản](../version-history/). |
 | **Tệp ▸ Lưu thành…** | <Kbd>⌘ ⇧ S</Kbd> | Lưu dưới tên mới. Lịch sử phiên bản đi theo. |
 | **Tệp ▸ Lưu phiên bản kèm ghi chú…** | <Kbd>⌥ ⌘ S</Kbd> | Lưu và ghi lại điều đã đổi. |
 
 <At id="ui:browser.tab.projects" /> Bạn cũng có thể mở dự án từ danh sách gần đây của [cửa sổ khởi động](../../start-here/first-launch/)
 hoặc từ thẻ **Dự án** của Browser, nơi liệt kê thư mục dự án — **Documents ▸
-Nota Projects** trừ khi bạn chọn thư mục khác trong [Cài đặt ▸ Thư viện](../../preferences/library/).
+XONE Studio Projects** trừ khi bạn chọn thư mục khác trong [Cài đặt ▸ Thư viện](../../preferences/library/).
 **Mở**, **Lưu thành** và bảng tạo dự án mới cũng bắt đầu ở thư mục đó.
 
 ## Dự án mới
@@ -69,7 +61,7 @@ biến mất sau đó.
 
 Nếu dự án dùng plug-in chưa cài trên máy này, XONE Studio vẫn mở nó và
 cho biết plug-in nào bị thiếu. Mỗi plug-in vẫn giữ vị trí, cài đặt và automation trong dự án, và thẻ của nó
-báo là chưa cài; âm thanh đi xuyên qua nó. Lưu vẫn giữ tất cả. Khi [kho plug-in Nota](../../plugins/get-plugins/) có chúng,
+báo là chưa cài; âm thanh đi xuyên qua nó. Lưu vẫn giữ tất cả. Khi [kho plug-in](../../plugins/get-plugins/) có chúng,
 XONE Studio đề nghị cài và mở lại dự án, để các thiết bị trở lại với cài đặt
 đã lưu.
 

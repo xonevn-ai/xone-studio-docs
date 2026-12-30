@@ -37,7 +37,7 @@ const light = find('light');
 const width = (img?: ImageMetadata) => Astro.props.width ?? (img ? Math.round(img.width / 2) : undefined);
 ---
 
-<figure class="nota-shot">
+<figure class="xone-shot">
   {
     !dark && !light ? (
       <div class="missing"><span>Screenshot <code>{id}</code> not taken yet</span></div>
@@ -56,7 +56,7 @@ const width = (img?: ImageMetadata) => Astro.props.width ?? (img ? Math.round(im
 </figure>
 
 <style>
-  .nota-shot {
+  .xone-shot {
     margin-block: 1.5rem;
   }
   .shot {
@@ -78,7 +78,7 @@ const width = (img?: ImageMetadata) => Astro.props.width ?? (img ? Math.round(im
     display: grid;
     place-items: center;
     min-height: 8rem;
-    border: 1px dashed var(--nota-rule);
+    border: 1px dashed var(--xone-rule);
     border-radius: 4px;
     color: var(--sl-color-gray-4);
     font-size: var(--sl-text-sm);

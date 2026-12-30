@@ -5,9 +5,6 @@ sidebar:
   order: 3
 updated: "0.61.1"
 status: done
-sources:
-  - README.md
-  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -27,8 +24,7 @@ import At from '@components/At.astro';
 
 Thường là do driver đồ hoạ. XONE Studio có thể vẽ bằng CPU thay thế:
 
-1. Mở XONE Studio một lần ở chế độ đồ hoạ an toàn — thêm `--safe-graphics` vào dòng lệnh, hoặc đặt biến
-   môi trường `NOTA_SAFE_GRAPHICS=1`. Khi đó nó vẽ bằng CPU, bất kể đã lưu cài đặt gì.
+1. Mở XONE Studio một lần ở chế độ đồ hoạ an toàn — thêm `--safe-graphics` vào dòng lệnh. Khi đó nó vẽ bằng CPU, bất kể đã lưu cài đặt gì.
 2. <At id="cmd:prefs.graphics" /> Trong **[Cài đặt ▸ Đồ hoạ](../../preferences/graphics/)**, đặt
    **Dựng hình** thành **CPU** (hoặc thử cách khác), rồi khởi động lại như bình thường.
 
@@ -40,8 +36,7 @@ trang. Cập nhật driver đồ hoạ cũng thường giúp ích.
 
 - **Hộp thoại chọn tệp** — XONE Studio dùng hộp thoại chọn tệp của hệ thống (xdg-desktop-portal) trước. Khi
   portal không có backend FileChooser chạy được, XONE Studio nhận ra trong vài giây và mở hộp thoại chọn tệp
-  riêng của nó thay thế, cho đến hết phiên. Muốn luôn dùng hộp thoại riêng của XONE Studio, mở nó với
-  `NOTA_FILE_DIALOG=builtin`. Sửa portal (cài backend cho môi trường desktop của bạn, ví dụ
+  riêng của nó thay thế, cho đến hết phiên. Sửa portal (cài backend cho môi trường desktop của bạn, ví dụ
   `xdg-desktop-portal-gtk`) sẽ đưa hộp thoại hệ thống trở lại.
 - **Kéo tệp từ trình quản lý tệp** — XONE Studio đọc danh sách tệp thông thường, và cả đường dẫn tệp gửi dưới
   dạng chữ hoặc dạng danh sách tệp của GNOME / KDE. Nếu thả vào vẫn không có gì, nhật ký

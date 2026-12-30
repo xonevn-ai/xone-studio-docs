@@ -5,22 +5,6 @@ sidebar:
   order: 1
 updated: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.App/BrowserView.cs
-  - src/managed/Nota.Presentation/BrowserTabMemory.cs
-  - src/managed/Nota.App/TrackInspectorView.cs
-  - src/managed/Nota.App/MainWindow.Browser.cs
-  - src/managed/Nota.App/MainWindow.Files.cs
-  - src/managed/Nota.App/MainWindow.Dnd.cs
-  - src/managed/Nota.App/TagEditorWindow.cs
-  - src/managed/Nota.Application/Palette/DeviceCategories.cs
-  - src/managed/Nota.App/MenuKit.cs
-  - src/managed/Nota.Presentation/ViewModels/BrowserViewModel.cs
-  - src/managed/Nota.App/BrowserView.Files.cs
-  - src/managed/Nota.App/BrowserView.Projects.cs
-  - src/managed/Nota.App/LocateMenu.cs
-  - src/managed/Nota.Application/Browser/FileBrowseState.cs
-  - src/managed/Nota.Infrastructure/Persistence/ProjectSummaryReader.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -59,7 +43,7 @@ trở về thẻ bạn đã dùng ở đó.
 <At id="ui:browser.tab.files" /> Thẻ **Tệp** hiện mọi thư mục trong danh sách thư mục sample của bạn. Với một thư mục, thẻ trông
 như trước giờ; thêm thư mục thứ hai thì mỗi thư mục thành một hàng cấp trên cùng riêng.
 
-<Shot id="library/files-folders" alt="Thẻ Tệp với hai thư mục sample, Nota Samples và Splice" width={300} />
+<Shot id="library/files-folders" alt="Thẻ Tệp với hai thư mục sample, XONE Studio Samples và Splice" width={300} />
 
 - **Thêm** thư mục bằng nút **+** cạnh **Cây thư mục | Duyệt**, bằng cách thả một thư mục từ Finder /
   Explorer vào danh sách, hoặc trong [Cài đặt ▸ Thư viện](../../preferences/library/).
@@ -84,10 +68,10 @@ mở ở thư mục sample mặc định của bạn.
 
 | Nút | Tác dụng |
 |---|---|
-| **‹** **›** | Lùi và tiến qua các thư mục bạn đã mở (<Kbd>⌘</Kbd><Kbd>[</Kbd> · <Kbd>⌘</Kbd><Kbd>]</Kbd>) |
-| **↑** | Thư mục cấp trên (<Kbd>⌘</Kbd><Kbd>↑</Kbd>); trên cấp ổ đĩa, **Máy tính** liệt kê các ổ |
+| **‹** **›** | Lùi và tiến qua các thư mục bạn đã mở (<Kbd>⌘ [</Kbd> · <Kbd>⌘ ]</Kbd>) |
+| **↑** | Thư mục cấp trên (<Kbd>⌘ ↑</Kbd>); trên cấp ổ đĩa, **Máy tính** liệt kê các ổ |
 | **⌂** | Trang nhà — về thư mục sample mặc định |
-| Đường dẫn | Bấm một phần của nó để nhảy tới đó. Bấm vào phần trống, hoặc nhấn <Kbd>⌘</Kbd><Kbd>L</Kbd>, để gõ hay dán một đường dẫn; đường dẫn của tệp sẽ mở thư mục chứa nó với tệp đó được chọn |
+| Đường dẫn | Bấm một phần của nó để nhảy tới đó. Bấm vào phần trống, hoặc nhấn <Kbd>⌘ L</Kbd>, để gõ hay dán một đường dẫn; đường dẫn của tệp sẽ mở thư mục chứa nó với tệp đó được chọn |
 | **Sao chép đường dẫn** | Đường dẫn đầy đủ của thư mục, để dán chỗ khác |
 
 Mỗi hàng có một biểu tượng cho biết nó là gì — thư mục, ổ đĩa, tệp audio, tệp MIDI hay tệp khác —
@@ -98,8 +82,7 @@ Tệp XONE Studio không dùng được — ảnh, tài liệu — hiện chữ 
 Ô tìm kiếm lọc thư mục bạn đang ở. Bấm chuột phải vào một thư mục để có **Thêm vào Browser**, giữ
 nó làm thư mục sample.
 
-Trên Windows và Linux, phím tắt dùng <Kbd>Ctrl</Kbd>; <Kbd>Alt</Kbd><Kbd>←</Kbd> <Kbd>→</Kbd>
-<Kbd>↑</Kbd> cũng dùng được.
+Trên Windows và Linux, <Kbd>Alt ←</Kbd> <Kbd>Alt →</Kbd> <Kbd>Alt ↑</Kbd> cũng dùng được.
 
 ### Tìm tệp của một clip
 
@@ -183,7 +166,7 @@ màu trong trình sửa tag, và lọc bằng các nút dưới ô tìm kiếm.
 | Làm thế này | Để |
 |---|---|
 | Bấm đúp vào một nhạc cụ | Thay nó vào track nhạc cụ đang chọn (clip và hiệu ứng giữ nguyên); khi không chọn track nhạc cụ nào, tạo track mới với nhạc cụ đó và một clip trống dài một ô nhịp |
-| ⌥ + bấm đúp vào một nhạc cụ | Luôn tạo track mới với nhạc cụ đó |
+| <Kbd>⌥</Kbd> + bấm đúp vào một nhạc cụ | Luôn tạo track mới với nhạc cụ đó |
 | Bấm đúp vào một hiệu ứng | Thêm nó vào track đang chọn |
 | Bấm đúp vào một tệp MIDI | Đặt nó lên một track mới |
 | Kéo vào một track hoặc chỗ trống | Thêm nhạc cụ, hiệu ứng, sample hay loop vào đó |

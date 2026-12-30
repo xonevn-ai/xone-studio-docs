@@ -5,11 +5,6 @@ sidebar:
   order: 14
 updated: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.App/PreferencesWindow.cs
-  - src/managed/Nota.App/PreferencesWindow.Shortcuts.cs
-  - src/managed/Nota.Application/Input/KeyActionCatalog.cs
-  - src/managed/Nota.Application/Input/KeyBindings.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -52,14 +47,14 @@ track hay thiết bị.
 <Shot id="preferences/shortcuts-conflict" alt="Một phím đã được dùng: Thay thế hoặc Huỷ" />
 
 Trước khi lưu bất cứ gì, dòng đó cho biết thao tác nào đã dùng phím này ở nơi thao tác này
-chạy — "⌘D đang được dùng cho Nhân đôi (mọi nơi)". **Thay thế** trao phím cho thao tác này và
+chạy — "<Kbd>⌘ D</Kbd> đang được dùng cho Nhân đôi (mọi nơi)". **Thay thế** trao phím cho thao tác này và
 để thao tác kia không còn phím (bạn có thể gán phím khác cho nó sau); **Huỷ** giữ cả hai
 như cũ. Không có gì bị lấy đi mà không hỏi.
 
 Phím chỉ dùng ở một khung khác thì được phép: dòng đó ghi chỗ khác đang dùng nó và nơi nào
 được ưu tiên — khung đang nhận bàn phím (piano roll, lưới Session, chuỗi thiết bị,
-Browser tệp, Modular) luôn được ưu tiên. Các phím hệ thống giữ cho riêng mình — <Kbd>⌘ Q</Kbd>,
-<Kbd>⌘ H</Kbd>, <Kbd>⌘ Space</Kbd> trên macOS, <Kbd>Alt F4</Kbd>, <Kbd>Alt Tab</Kbd> và phím Windows
+Browser tệp, Modular) luôn được ưu tiên. Các phím hệ thống giữ cho riêng mình — <Kbd mac>⌘ Q</Kbd>,
+<Kbd mac>⌘ H</Kbd>, <Kbd mac>⌘ Space</Kbd> trên macOS, <Kbd>Alt F4</Kbd>, <Kbd>Alt Tab</Kbd> và phím Windows
 ở các hệ khác — bị từ chối kèm lý do. Không phát hiện được phím tắt toàn cục của ứng dụng khác.
 
 ## Xem và hoàn tác thay đổi

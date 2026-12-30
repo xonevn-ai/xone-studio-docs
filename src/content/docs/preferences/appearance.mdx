@@ -5,18 +5,6 @@ sidebar:
   order: 10
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/PreferencesWindow.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/managed/Nota.Application/Appearance.cs
-  - src/managed/Nota.Application/Accent.cs
-  - src/managed/Nota.App/PreferencesWindow.Accent.cs
-  - src/managed/Nota.App/PreferencesWindow.Skins.cs
-  - src/managed/Nota.Application/Looks.cs
-  - src/managed/Nota.App/Theme/NotaColourTheme.cs
-  - src/managed/Nota.App/Controls/ColourPicker.cs
-  - src/managed/Nota.Application/InterfaceScale.cs
-  - src/managed/Nota.App/Theme/NotaUiScale.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -32,7 +20,7 @@ used to sit here are on [Editing](../editing/), which side the track headers sit
 
 | Setting | What it does |
 |---|---|
-| **Look** | **New** (the default) or **Classic**: the colours, tighter corners and monospaced values of Nota 0.59, over any theme. See [Classic look](#classic-look) |
+| **Look** | **New** (the default) or **Classic**: the colours, tighter corners and monospaced values of the earlier design, over any theme. See [Classic look](#classic-look) |
 | **Clips** | **Solid** or **Tinted** — how clips draw in the Arrangement. Until you pick, it follows the look: **Solid** under Classic, **Tinted** under New. See [Classic look](#classic-look) |
 | **Colour theme** | **Dark**, **Light** or **Follow system**, then a theme from the cards below — a built-in one or [your own](#your-own-themes). See [Colour themes](#colour-themes) |
 | **Accent** | The colour of what is live or chosen: a preset swatch, or **Custom** for your own colour — see [Accent colour](#accent-colour) |
@@ -44,7 +32,7 @@ used to sit here are on [Editing](../editing/), which side the track headers sit
 
 ## Classic look
 
-**Look** switches between XONE Studio's current design (**New**) and the look of Nota 0.59
+**Look** switches between XONE Studio's current design (**New**) and its earlier design
 (**Classic**). Classic changes three things and leaves the layout alone. Panels, device cards,
 the toolbar and every control stay where they are.
 
@@ -57,13 +45,13 @@ the toolbar and every control stay where they are.
 The switch works with every colour theme and every mode. It applies at once to every open
 window, without a restart, and is saved. A [theme of your own](#your-own-themes) keeps its
 colours under Classic, and its typeface and corners if it sets them. Classic fills in only
-what the theme leaves out. [XONE Studio Remote](../../control/nota-remote/) keeps the new look.
+what the theme leaves out. [XONE Studio Remote](../../control/remote/) keeps the new look.
 
 **Clips** chooses how clips draw on the Arrangement lanes:
 
 | Style | Looks like |
 |---|---|
-| **Solid** | As in Nota 0.59: a block of the track colour with a darker band along the top carrying the name. Notes and waveform are drawn in a deeper shade of the same colour |
+| **Solid** | As in the earlier design: a block of the track colour with a darker band along the top carrying the name. Notes and waveform are drawn in a deeper shade of the same colour |
 | **Tinted** | A light tint of the track colour with a thin edge in it. The name sits on a band filled with the track colour; notes and waveform are drawn below it in the full track colour |
 
 Until you pick a style it follows the look: **Solid** under Classic, **Tinted** under New.
@@ -104,7 +92,7 @@ back returns to the same theme. Clicking a card in the other row while in **Dark
 switches the mode with it.
 
 Every pick applies at once to every open window — and to
-[XONE Studio Remote](../../control/nota-remote/) while it follows XONE Studio — and is saved. The built-in
+[XONE Studio Remote](../../control/remote/) while it follows XONE Studio — and is saved. The built-in
 themes change colours only. A theme of your own can also change the typeface and how round the
 corners are; layout and sizes stay the same in every theme.
 
@@ -167,7 +155,7 @@ Themes other people made are in [Downloads ▸ Themes](../downloads/#themes).
 ### Submit a theme to the registry
 
 Share one of your themes through the public
-[Nota theme registry](https://github.com/nota-daw/nota-themes-registry). You need a GitHub
+online theme registry. You need a GitHub
 account; you don't need write access to the registry.
 
 <Steps>
@@ -210,7 +198,7 @@ or the meter green — or a grey — is not applied; the picker says why and the
 as it was. Mute, solo, record, the meters, track colours and device colours never change
 with the accent.
 
-The choice applies at once to every open window and to [XONE Studio Remote](../../control/nota-remote/),
+The choice applies at once to every open window and to [XONE Studio Remote](../../control/remote/),
 and is saved. The theme cards above show each theme with your accent.
 
 ## Interface scale

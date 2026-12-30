@@ -5,23 +5,6 @@ sidebar:
   order: 4
 updated: "0.62.2"
 status: done
-sources:
-  - src/managed/Nota.App/CueKey.cs
-  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
-  - src/managed/Nota.App/ArrangementView.cs
-  - src/managed/Nota.App/ArrangementView.Tracks.cs
-  - src/managed/Nota.App/ArrangementView.Groups.cs
-  - src/managed/Nota.App/Controls/GroupTrayLayer.cs
-  - src/managed/Nota.Presentation/GroupTrayLayout.cs
-  - src/managed/Nota.App/ArrangementView.Link.cs
-  - src/managed/Nota.Presentation/TrackArm.cs
-  - src/managed/Nota.App/TrackNames.cs
-  - src/managed/Nota.App/MainWindow.Freeze.cs
-  - src/managed/Nota.App/MainWindow.LiveFreeze.cs
-  - src/managed/Nota.App/MainWindow.Recent.cs
-  - src/managed/Nota.App/ArrangementView.Sizing.cs
-  - src/managed/Nota.App/MenuKit.cs
-  - src/managed/Nota.App/MenuKit.Rows.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -49,8 +32,7 @@ Double-click a fader to reset it to 0 dB.
 - <At id="ui:browser.tab.instruments" /> **Double-click an instrument** in the browser — a new instrument track with that
   instrument and an empty one-bar clip. If an instrument track is selected, the instrument
   **replaces** that track's instead (its clips and effects stay, and Undo brings the old one
-  back), so you can try several instruments on one part in a row. Hold **⌥** (Alt on Windows
-  and Linux) while double-clicking to always get a new track. Racks are never replaced this
+  back), so you can try several instruments on one part in a row. Hold <Kbd>⌥</Kbd> while double-clicking to always get a new track. Racks are never replaced this
   way.
 - <At id="ui:arrangement" /> **Drag** an instrument, a sample or a loop from the browser onto the empty space below the
   tracks. Dropped onto an existing instrument track instead, an instrument **replaces** that
@@ -120,8 +102,7 @@ and position (**Audio · 3**); on a selection it reads **3 tracks**.
   and a dark shade, plus **Auto**. The current colour is outlined. A track you haven't coloured
   takes its group's colour, one shade per sibling, so a group reads as one family; outside a
   group, new tracks take the colours in an order that keeps neighbours apart.
-- **Height** — **Compact**, **Standard** or **Large**. <Kbd>⌥</Kbd>-click (Alt on Windows and
-  Linux) sizes every track at once. You can also drag a track's bottom edge.
+- **Height** — **Compact**, **Standard** or **Large**. <Kbd>⌥</Kbd>-click sizes every track at once. You can also drag a track's bottom edge.
 - **Rename…** names the track; until you do, an instrument track is called after its
   instrument and an audio track "Audio" and its number. You can also double-click the name in
   the Arrangement header and type: <Kbd>Return</Kbd> renames the track, <Kbd>⇧ Return</Kbd>

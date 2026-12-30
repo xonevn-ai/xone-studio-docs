@@ -6,12 +6,6 @@ sidebar:
 since: "0.62.3"
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/CustomDevices/CustomMidiBody.cs
-  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
-  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
-  - src/managed/Nota.Scripting/Dsp/DspCompiler.Events.cs
-  - src/native/nota.engine/modules/customdevice/src/devices/CustomMidiEffectDsp.cpp
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -37,8 +31,7 @@ script bị tắt vì chạy quá lâu (**Bật**) — và các nốt đi qua kh
 ## Sửa script
 
 Trình sửa là cùng cửa sổ với Hiệu ứng âm thanh tuỳ chỉnh: script được kiểm ngay khi gõ, tên tự hoàn
-thành sau hai chữ cái, và **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> trên
-Mac) thay bản mới vào trong lúc đang phát. Mỗi lần áp dụng là một bước hoàn tác, và núm nào giữ
+thành sau hai chữ cái, và **Áp dụng** (<Kbd>⌘ S</Kbd>) thay bản mới vào trong lúc đang phát. Mỗi lần áp dụng là một bước hoàn tác, và núm nào giữ
 nguyên tên thì giữ nguyên giá trị. Các nốt đang kêu lúc áp dụng sẽ kết thúc trước, nên không có nốt
 nào bị treo.
 

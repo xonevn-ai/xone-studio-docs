@@ -6,13 +6,6 @@ sidebar:
 since: "0.62.3"
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
-  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
-  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
-  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
-  - src/native/nota.engine/modules/customdevice/src/devices/CustomInstrumentDsp.cpp
-  - src/native/nota.engine/modules/customdevice/src/intrinsics/Voice.cpp
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -37,7 +30,7 @@ phép**), hoặc script đã bị tắt (**Bật**) — và nhạc cụ im lặn
 ## Sửa script
 
 Trình soạn là cùng cửa sổ với các thiết bị tự viết khác; đầu cửa sổ cho biết script có bao nhiêu
-giọng. **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, trên Mac là <Kbd>⌘</Kbd>+<Kbd>S</Kbd>) thay phiên
+giọng. **Áp dụng** (<Kbd>⌘ S</Kbd>) thay phiên
 bản mới vào ngay khi đang phát: các nốt đang kêu tắt dần trong 10 ms và các nốt tiếp theo phát bằng
 script mới. Mỗi lần áp dụng là một bước hoàn tác.
 

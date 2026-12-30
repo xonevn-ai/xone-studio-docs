@@ -5,11 +5,6 @@ sidebar:
   order: 1
 updated: "0.61.1"
 status: done
-sources:
-  - src/managed/Nota.App/DeviceCards/PluginCard.cs
-  - src/managed/Nota.App/DeviceChainView.Plugin.cs
-  - src/managed/Nota.App/Controls/PluginPreviewBackdrop.cs
-  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -72,7 +67,7 @@ The picture is taken on macOS and Windows. On Linux the card stays plain.
 
 If a project uses plug-ins that aren't on this computer, XONE Studio opens it anyway and says which ones
 are missing. They keep their place, settings and automation, and saving keeps them; the card says the
-plug-in isn't installed and **Try again** loads it once it is. If the [Nota plug-in registry](get-plugins/) has them, XONE Studio offers to install them and
+plug-in isn't installed and **Try again** loads it once it is. If the [plug-in registry](get-plugins/) has them, XONE Studio offers to install them and
 reopen the project, so they come back with their saved settings. Plug-ins are found even when they're
 installed in a different folder than on the computer that saved the project.
 

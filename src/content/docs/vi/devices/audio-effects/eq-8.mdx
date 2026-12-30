@@ -5,15 +5,6 @@ sidebar:
   order: 1
 updated: "0.62.1"
 status: done
-sources:
-  - src/native/nota.engine/modules/devices/src/effects/eq/Eq.h
-  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
-  - src/native/nota.engine/modules/devices/src/common/EqLinearPhase.h
-  - src/native/nota.engine/modules/dsp/include/nota/dsp/primitives/SpectrumAnalyzer.h
-  - src/managed/Nota.App/DeviceCards/Bodies/EqDeviceBody.cs
-  - src/managed/Nota.App/Controls/EqBottomDock.cs
-  - src/managed/Nota.App/Controls/Eq8Views.cs
-  - src/managed/Nota.App/Controls/Eq8MatchHelper.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -47,7 +38,7 @@ trình sửa đó trong một cửa sổ riêng — xem [Thiết bị](../../../
 Mỗi dải là một điểm đánh số trên đường đáp tuyến, mang màu của kênh nó dùng.
 
 - **Kéo một điểm** sang ngang để đổi tần số, lên xuống để đổi gain. <Kbd>⇧</Kbd>-kéo để di chuyển tinh;
-  <Kbd>⌘</Kbd>-kéo (<Kbd>Ctrl</Kbd>-kéo trên Windows và Linux) hoặc lăn chuột trên điểm để đổi
+  <Kbd>⌘</Kbd>-kéo hoặc lăn chuột trên điểm để đổi
   **Q** của nó.
 - **Bấm đúp** vào chỗ trống để thêm một dải ở đó — XONE Studio tự chọn kiểu filter hợp lý cho vị trí
   vừa bấm — hoặc bấm đúp vào một điểm để tạm tắt dải đó.

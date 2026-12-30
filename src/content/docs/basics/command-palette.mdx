@@ -6,14 +6,6 @@ sidebar:
 since: "0.51.1"
 updated: "0.50.1"
 status: done
-sources:
-  - src/managed/Nota.App/CommandPaletteView.cs
-  - src/managed/Nota.App/MainWindow.Palette.cs
-  - src/managed/Nota.App/MainWindow.Commands.cs
-  - src/managed/Nota.Application/Palette/CommandCatalog.cs
-  - src/managed/Nota.Application/Palette/PaletteTargets.cs
-  - src/managed/Nota.Application/Palette/SemanticVocabulary.cs
-  - src/managed/Nota.Presentation/DeviceInsertService.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -22,11 +14,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
 <At id="cmd:view.palette" /> The command palette finds anything in XONE Studio by typing: a menu command, a track, a built-in
-device, a plug-in, a preset or a kit. Press <Kbd>⌘ ⇧ P</Kbd> (<Kbd>Ctrl Shift P</Kbd> on
-Windows and Linux) in any window — even while a text field has the focus — and press it again
+device, a plug-in, a preset or a kit. Press <Kbd>⌘ ⇧ P</Kbd> in any window — even while a text field has the focus — and press it again
 to close.
 
-<Shot id="basics/command-palette" alt="The command palette over the main window: the query «тёплый пэд» lists warm pad presets, each with the reason it was found" />
+<Shot id="basics/command-palette" alt="The command palette over the main window: the query «warm pad» lists warm pad presets, each with the reason it was found" />
 
 ## Put a device where you are
 

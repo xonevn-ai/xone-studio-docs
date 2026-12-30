@@ -5,17 +5,6 @@ sidebar:
   order: 4
 updated: "0.62.1"
 status: done
-sources:
-  - src/managed/Nota.App/MixerView.cs
-  - src/managed/Nota.App/MixerView.Compact.cs
-  - src/managed/Nota.App/MixerView.Cue.cs
-  - src/managed/Nota.App/CueKey.cs
-  - src/managed/Nota.App/MixerWindow.cs
-  - src/managed/Nota.App/MainWindow.Mixer.cs
-  - src/managed/Nota.App/MidiRoutesPanel.cs
-  - src/managed/Nota.App/GroupFold.cs
-  - src/managed/Nota.App/Controls/GroupBandsLayer.cs
-  - src/managed/Nota.App/Controls/MeterFader.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -88,7 +77,7 @@ A compact strip has everything a regular one has, in a narrower shape:
 - **Pan** as a bar that fills out from the centre — drag it up or down, double-click to centre;
 - a wide level **meter** that is also the volume fader. The triangle on its right edge marks the
   volume on the meter's own scale, so a triangle at 0 sits at the meter's 0 dB. Drag anywhere on
-  the meter to change it (hold ⇧ for fine steps); a click without dragging clears the peak hold;
+  the meter to change it (hold <Kbd>⇧</Kbd> for fine steps); a click without dragging clears the peak hold;
 - the gain value — drag it or double-click to type;
 - **Mute**, **Solo**, **Cue** and arm as buttons across the whole strip.
 

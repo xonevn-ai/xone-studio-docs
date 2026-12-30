@@ -6,13 +6,6 @@ sidebar:
 since: "0.20.0"
 updated: "0.56.1"
 status: done
-sources:
-  - src/managed/Nota.App/WelcomeWindow.cs
-  - src/managed/Nota.App/MainWindow.Welcome.cs
-  - src/managed/Nota.App/WhatsNewWindow.cs
-  - src/managed/Nota.App/AboutWindow.cs
-  - src/managed/Nota.App/MainWindow.Recovery.cs
-  - src/managed/Nota.App/MainWindow.Updates.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -29,7 +22,7 @@ were working on.
 
 - <At id="cmd:file.new" /> **New project** — a [new project](../../basics/projects/#a-new-project) in the main window,
   with an instrument track, an audio track and **Reverb** / **Delay** returns ready.
-- <At id="cmd:file.open" /> **Open project…** — pick a `.nota` project anywhere on disk.
+- <At id="cmd:file.open" /> **Open project…** — pick a `.xone` project anywhere on disk (projects from earlier versions end in `.nota` and open too).
 - **Recent projects** — the projects you opened or saved lately, newest first, with when you
   last touched them. Click one to select it, double-click it (or select it and press
   <Kbd>Return</Kbd>) to open it. The arrow keys move through the list. The same list is in
@@ -79,7 +72,7 @@ question or the start window keeps the copy: it stays in **Recent** as a project
 The recovery copy is a safety net, not a save — save your project as usual
 (<Kbd>⌘ S</Kbd>), see [Projects and saving](../../basics/projects/).
 
-<Aside title="⌘ or Ctrl?">
-This manual writes shortcuts the macOS way. On Windows and Linux, read <Kbd>⌘</Kbd> as
-<Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd>.
+<Aside title="Windows or Mac?">
+Every shortcut in this manual is shown twice: first for Windows and Linux, then for macOS — for
+example <Kbd>⌘ S</Kbd>.
 </Aside>

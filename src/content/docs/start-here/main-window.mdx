@@ -6,14 +6,6 @@ sidebar:
 since: "0.1.0"
 updated: "0.62.1"
 status: done
-sources:
-  - src/managed/Nota.App/MainWindow.axaml
-  - src/managed/Nota.App/MainWindow.AudioFormat.cs
-  - src/managed/Nota.App/MainWindow.Menu.cs
-  - src/managed/Nota.App/BrowserView.cs
-  - src/managed/Nota.App/MainWindow.Detail.cs
-  - src/managed/Nota.App/MainWindow.MenuButton.cs
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -48,7 +40,7 @@ From left to right:
 - **BPM**, the time signature, **Key** (project key) and **Grid** (the snap grid).
 - **Metronome**, **follow playhead**, **snap to grid** and **automation lanes**.
 - **MIDI** — map a hardware controller to any control ([MIDI Learn](../../control/midi-learn/)).
-- **Remote** — play and control XONE Studio from your phone ([XONE Studio Remote](../../control/nota-remote/)).
+- **Remote** — play and control XONE Studio from your phone ([XONE Studio Remote](../../control/remote/)).
 - **Master** — the master volume and meter.
 - **⋯** — whatever the bar has no room for, and the interface scale.
 
@@ -119,8 +111,7 @@ The line along the bottom of the window reports what just happened ("Saved Night
 ("48 kHz · 256"). Click that readout to pick another buffer size — playback continues —
 or to open Settings ▸ Audio.
 
-<Aside title="⌘ or Ctrl?">
-Shortcuts are written the macOS way. On Windows and Linux, <Kbd>⌘</Kbd> is <Kbd>Ctrl</Kbd>
-and <Kbd>⌥</Kbd> is <Kbd>Alt</Kbd>. All of them are listed in
+<Aside title="Windows or Mac?">
+Shortcuts are shown for Windows and Linux first, then for macOS: <Kbd>⌘ S</Kbd>. All of them are listed in
 [Keyboard shortcuts](../../reference/shortcuts/).
 </Aside>

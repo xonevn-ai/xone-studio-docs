@@ -1,6 +1,6 @@
 ---
-title: XONE Studio có gì khác
-description: XONE Studio dựa trên Nota 0.64.1. Trang này liệt kê những gì XONE đã thay đổi — thu âm an toàn hơn, khôi phục, tệp vắng mặt, tiếng Việt, bản cập nhật có chữ ký và nhiều thứ khác.
+title: XONE Studio có gì
+description: Những gì XONE Studio mang lại — thu âm thẳng vào ổ đĩa, khôi phục sau khi sập, không mất gì khi tệp vắng mặt, có sẵn tiếng Việt, bản cập nhật có chữ ký và nhiều thứ khác.
 sidebar:
   order: 6
 since: "0.1.0"
@@ -10,18 +10,18 @@ status: done
 import { Aside } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
-<At id="none" /> XONE Studio là một bản phân phối riêng của DAW mã nguồn mở [Nota](https://github.com/nota-daw/nota),
-do XONE ([xone.vn](https://xone.vn)) làm. Phiên bản **0.1.0** này dựa trên Nota **0.64.1**. Phần lớn tài liệu
-này đúng cho cả hai chương trình; trang này liệt kê những điểm XONE Studio khác Nota.
+<At id="none" /> XONE Studio là phần mềm làm nhạc miễn phí, mã nguồn mở do XONE ([xone.vn](https://xone.vn)) làm.
+Trang này tổng hợp những gì phiên bản **0.1.0** đặt lên hàng đầu: công việc của bạn an toàn khi có sự cố, giao
+diện nói tiếng Việt, bản cập nhật và việc điều khiển từ xa được khoá chặt.
 
 ## Một ứng dụng riêng
 
-- Có tên, biểu tượng, thư mục dữ liệu và cổng mạng riêng, nên cài song song với Nota được. Cài đặt nằm ở
+- Có tên, biểu tượng, thư mục dữ liệu và cổng mạng riêng, nên không bao giờ dùng chung cài đặt với chương trình khác. Cài đặt nằm ở
   `%APPDATA%\XONE Studio` (Windows), `~/Library/Application Support/XONE Studio` (macOS) hoặc
   `~/.config/xone-studio` (Linux).
-- Nhạc cụ và hiệu ứng có sẵn mang tên riêng: **Volt**, **Keys**, **EQ-8** thay cho Nota Volt, Nota Keys,
-  Nota EQ-8. Track mới cũng được đặt tên như vậy. Dự án và preset làm từ trước vẫn mở ra y như cũ.
-- **Trợ giúp ▸ Giới thiệu** cho biết bản này dựa trên phiên bản Nota nào, kèm đường dẫn tới mã nguồn.
+- Nhạc cụ và hiệu ứng có sẵn mang tên ngắn: **Volt**, **Keys**, **EQ-8**. Track mới cũng được đặt tên như
+  vậy.
+- **Trợ giúp ▸ Giới thiệu** cho biết phiên bản, kèm đường dẫn tới mã nguồn.
 - Bản cập nhật chỉ được cài khi bản phát hành có chữ ký XONE hợp lệ. Xem
   [Cập nhật](../install/#cập-nhật).
 
@@ -73,7 +73,7 @@ cũng rơi đúng phách. Xem [Xuất audio](../../export/export-audio/).
 
 ## Điều khiển từ xa được khoá chặt
 
-- [Máy chủ MCP](../../ai/mcp/) và [điều khiển bằng điện thoại](../../control/nota-remote/) mặc định đều tắt.
+- [Máy chủ MCP](../../ai/mcp/) và [điều khiển bằng điện thoại](../../control/remote/) mặc định đều tắt.
 - Máy chủ MCP đòi mã truy cập và từ chối yêu cầu đến từ trang web. Nó lắng nghe ở cổng **3910**.
 - Đoán mã ghép đôi điện thoại sẽ chậm dần sau mỗi lần bị khoá. Điện thoại kết nối qua cổng **7798**.
 

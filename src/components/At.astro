@@ -1,5 +1,5 @@
 ---
-// <At id="ui:transport.mixer" /> — a Show me anchor (nota-daw/nota#606, specs/098). Put one at the
+// <At id="ui:transport.mixer" /> — a Show me anchor (specs/098 in the app repo). Put one at the
 // start of each step that tells the reader to do something in XONE Studio; the app's Assistant panel
 // walks the steps and outlines the control the id names. The ids live in the app's
 // AnchorRegistry ("ui:…") or its command catalog ("cmd:…"); the app's build fails on an id it
@@ -12,10 +12,10 @@ const { id } = Astro.props;
 const none = id === 'none';
 ---
 
-{!none && <span class="nota-at" title="XONE Studio's Assistant can show this step in the app" aria-hidden="true"></span>}
+{!none && <span class="xone-at" title="XONE Studio's Assistant can show this step in the app" aria-hidden="true"></span>}
 
 <style>
-  .nota-at {
+  .xone-at {
     display: inline-block;
     width: 0.45em;
     height: 0.45em;

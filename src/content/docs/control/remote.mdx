@@ -6,15 +6,6 @@ sidebar:
 since: "0.50.1"
 updated: "0.61.1"
 status: done
-sources:
-  - src/web/remote/src/screens/Keys.svelte
-  - src/web/remote/src/screens/Scenes.svelte
-  - src/web/remote/src/components/Sheets.svelte
-  - src/web/remote/src/lib/theme.svelte.ts
-  - src/managed/Nota.App/MainWindow.Remote.cs
-  - src/managed/Nota.App/PreferencesWindow.Remote.cs
-  - src/managed/Nota.Remote/RemoteServer.cs
-  - src/managed/Nota.Remote/RemotePairing.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -40,7 +31,7 @@ over your local Wi-Fi or a USB cable.
 
 </Steps>
 
-<Shot id="control/nota-remote/connect-phone" alt="The Connect phone panel with the QR code, the address, the code and connected phones" width={360} />
+<Shot id="control/remote/connect-phone" alt="The Connect phone panel with the QR code, the address, the code and connected phones" width={360} />
 
 A phone you've paired is **trusted**: it reconnects from its Home Screen icon without a code until you
 forget it in [Settings ▸ Remote](../../preferences/remote/).
@@ -76,9 +67,9 @@ the controller, so you can see where its launch button will land. If the phone f
 selection, **Macros** turns to the device the controller is on.
 
 <ShotRow>
-  <Shot id="control/nota-remote/pads" alt="XONE Studio Remote on a phone: the Pads screen of a Drum Rack" width={240} />
-  <Shot id="control/nota-remote/xy" alt="XONE Studio Remote: the XY pad on Cutoff and Resonance, with Hold, Return and Tilt" width={240} />
-  <Shot id="control/nota-remote/scenes" alt="XONE Studio Remote: the Session grid with playing and queued clips" width={240} />
+  <Shot id="control/remote/pads" alt="XONE Studio Remote on a phone: the Pads screen of a Drum Rack" width={240} />
+  <Shot id="control/remote/xy" alt="XONE Studio Remote: the XY pad on Cutoff and Resonance, with Hold, Return and Tilt" width={240} />
+  <Shot id="control/remote/scenes" alt="XONE Studio Remote: the Session grid with playing and queued clips" width={240} />
 </ShotRow>
 
 On a track whose synth plays [MPE](../midi/#pitch-wheel-aftertouch-and-mpe), **Keys** shows an
@@ -112,8 +103,8 @@ that had picked **Scenes across** before keeps it. XONE Studio NX, the Switch re
 choices in its **⋯** menu.
 
 <ShotRow>
-  <Shot id="control/nota-remote/scenes-pinned" alt="XONE Studio Remote Scenes scrolled to the far corner: scene buttons, track names and Stop stay at the edges; the Pads group is open" width={240} />
-  <Shot id="control/nota-remote/scenes-across" alt="XONE Studio Remote Scenes turned: a scene per column, a track per row with its Stop" width={240} />
+  <Shot id="control/remote/scenes-pinned" alt="XONE Studio Remote Scenes scrolled to the far corner: scene buttons, track names and Stop stay at the edges; the Pads group is open" width={240} />
+  <Shot id="control/remote/scenes-across" alt="XONE Studio Remote Scenes turned: a scene per column, a track per row with its Stop" width={240} />
 </ShotRow>
 
 ## Colours
@@ -133,8 +124,8 @@ The line under the switch says what the phone is wearing and why — for example
 wears it*.
 
 <ShotRow>
-  <Shot id="control/nota-remote/theme-menu" alt="The phone's ⋯ menu: Theme with Follow XONE Studio and Follow phone, and the theme it wears" width={240} />
-  <Shot id="control/nota-remote/ember" alt="XONE Studio Remote wearing an Ember theme" width={240} />
+  <Shot id="control/remote/theme-menu" alt="The phone's ⋯ menu: Theme with Follow XONE Studio and Follow phone, and the theme it wears" width={240} />
+  <Shot id="control/remote/ember" alt="XONE Studio Remote wearing an Ember theme" width={240} />
 </ShotRow>
 
 A phone that has connected before opens in its last theme at once, before XONE Studio answers; a new phone

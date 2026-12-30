@@ -5,23 +5,6 @@ sidebar:
   order: 4
 updated: "0.62.2"
 status: done
-sources:
-  - src/managed/Nota.App/CueKey.cs
-  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
-  - src/managed/Nota.App/ArrangementView.cs
-  - src/managed/Nota.App/ArrangementView.Tracks.cs
-  - src/managed/Nota.App/ArrangementView.Groups.cs
-  - src/managed/Nota.App/Controls/GroupTrayLayer.cs
-  - src/managed/Nota.Presentation/GroupTrayLayout.cs
-  - src/managed/Nota.App/ArrangementView.Link.cs
-  - src/managed/Nota.Presentation/TrackArm.cs
-  - src/managed/Nota.App/TrackNames.cs
-  - src/managed/Nota.App/MainWindow.Freeze.cs
-  - src/managed/Nota.App/MainWindow.LiveFreeze.cs
-  - src/managed/Nota.App/MainWindow.Recent.cs
-  - src/managed/Nota.App/ArrangementView.Sizing.cs
-  - src/managed/Nota.App/MenuKit.cs
-  - src/managed/Nota.App/MenuKit.Rows.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -49,8 +32,7 @@ Bấm đúp vào cần gạt để đặt lại về 0 dB.
 - <At id="ui:browser.tab.instruments" /> **Bấm đúp vào một nhạc cụ** trong Browser — được một track nhạc cụ mới với nhạc cụ đó
   và một clip trống dài một ô nhịp. Nếu đang chọn một track nhạc cụ, nhạc cụ đó sẽ
   **thay** nhạc cụ của track (clip và hiệu ứng giữ nguyên, và Hoàn tác đưa nhạc cụ cũ
-  trở lại), nên bạn thử liền được nhiều nhạc cụ cho cùng một phần. Giữ **⌥** (Alt trên Windows
-  và Linux) khi bấm đúp để luôn tạo track mới. Rack không bao giờ bị thay theo cách
+  trở lại), nên bạn thử liền được nhiều nhạc cụ cho cùng một phần. Giữ <Kbd>⌥</Kbd> khi bấm đúp để luôn tạo track mới. Rack không bao giờ bị thay theo cách
   này.
 - <At id="ui:arrangement" /> **Kéo** một nhạc cụ, sample hay loop từ Browser thả vào khoảng trống bên dưới các
   track. Thả lên một track nhạc cụ có sẵn thì nhạc cụ đó **thay** nhạc cụ của
@@ -120,8 +102,7 @@ và vị trí của nó (**Audio · 3**); với một vùng chọn thì ghi **3 
   và một sắc tối, cùng **Auto**. Màu hiện tại được viền. Track bạn chưa tô màu
   lấy màu của group, mỗi track anh em một sắc, nên cả group đọc như một họ màu; ngoài
   group, track mới lấy màu theo một thứ tự giữ cho các track cạnh nhau khác màu.
-- **Chiều cao** — **Thu gọn**, **Chuẩn** hoặc **Lớn**. <Kbd>⌥</Kbd>-bấm (Alt trên Windows và
-  Linux) để đổi cỡ mọi track cùng lúc. Bạn cũng có thể kéo mép dưới của track.
+- **Chiều cao** — **Thu gọn**, **Chuẩn** hoặc **Lớn**. <Kbd>⌥</Kbd>-bấm để đổi cỡ mọi track cùng lúc. Bạn cũng có thể kéo mép dưới của track.
 - **Đổi tên…** đặt tên cho track; trước khi đặt, track nhạc cụ mang tên nhạc cụ của
   nó còn track audio là "Audio" kèm số thứ tự. Bạn cũng có thể bấm đúp vào tên ở
   đầu track trong Arrangement rồi gõ: <Kbd>Return</Kbd> đổi tên track, <Kbd>⇧ Return</Kbd>

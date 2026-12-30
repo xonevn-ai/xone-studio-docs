@@ -5,17 +5,6 @@ sidebar:
   order: 3
 updated: "0.62.3"
 status: done
-sources:
-  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
-  - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
-  - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
-  - src/managed/Nota.App/ArrangementView.cs
-  - src/managed/Nota.App/ArrangementView.Takes.cs
-  - src/managed/Nota.App/SessionView.Toolbar.cs
-  - src/native/nota.engine/modules/engine/src/render/RenderSessionAndMonitor.cpp
-  - src/managed/Nota.App/RecordPreview.cs
-  - src/native/nota.engine/modules/engine/src/recording/EngineTakeRetry.cpp
-  - src/native/nota.engine/modules/engine/src/session/EngineSessionPass.cpp
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -39,7 +28,7 @@ import At from '@components/At.astro';
 </Steps>
 
 Bấm **●** sẽ bật sẵn thu riêng track đó và tắt các track khác, nên chọn nhạc cụ cho
-bàn phím chơi chỉ cần một cú bấm. <Kbd>⌘</Kbd>-bấm (<Kbd>Ctrl</Kbd>-bấm trên Windows và Linux)
+bàn phím chơi chỉ cần một cú bấm. <Kbd>⌘</Kbd>-bấm
 để bật sẵn thu nhiều track. Khi đang thu, bấm không bao giờ tắt sẵn thu track khác. Bật sẵn thu một track
 nhạc cụ và một track audio cùng lúc thì một lượt thu ghi cả hai — MIDI lẫn audio. XONE Studio
 thu track bật sẵn thu đầu tiên của mỗi loại.
@@ -68,7 +57,7 @@ clip sang phải rồi kéo mép trái ra để nghe.
 
 ## Bỏ lượt thu và thu lại
 
-<At id="cmd:transport.retryTake" /> Lỡ tay? Bấm <Kbd>⌘ .</Kbd> (<Kbd>Ctrl .</Kbd> trên Windows và Linux) — hoặc
+<At id="cmd:transport.retryTake" /> Lỡ tay? Bấm <Kbd>⌘ .</Kbd> — hoặc
 **Transport → Bỏ lượt thu và thu lại** — khi đang thu. Lượt thu bị bỏ và việc thu
 bắt đầu lại ngay:
 
@@ -119,7 +108,7 @@ ra thì mỗi lượt thu là một hàng dưới comp, kèm dạng sóng. Phầ
 mang màu track; phần còn lại của lượt thu bị làm mờ.
 
 Kéo ngang một lượt thu để dùng quãng đó trong comp. Đoạn chọn theo lưới bám; giữ
-<Kbd>⌥</Kbd> (<Kbd>Alt</Kbd> trên Windows và Linux) để bỏ qua lưới. Nó không bao giờ vượt quá phần
+<Kbd>⌥</Kbd> để bỏ qua lưới. Nó không bao giờ vượt quá phần
 lượt thu đó đã thu, và phần còn lại của comp giữ nguyên. Một lần kéo là một bước hoàn tác.
 
 Bấm chuột phải vào một làn để có **Dùng cả lượt thu**, **Xoá lượt thu** (tiếng vẫn còn, lượt thu mất đi)

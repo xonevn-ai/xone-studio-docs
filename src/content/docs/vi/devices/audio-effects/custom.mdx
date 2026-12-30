@@ -6,13 +6,6 @@ sidebar:
 since: "0.62.3"
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
-  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
-  - src/managed/Nota.App/Scripting/CodeEditor.Completion.cs
-  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
-  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
-  - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -59,7 +52,7 @@ quá nửa thì chuyển màu hổ phách, gần hết block thì chuyển đỏ
 trình sửa. Gõ hai chữ của một tên là có danh sách gợi ý những gì khớp — các hàm của thư viện kèm
 đối số, tham số của script này, `sr`, `bpm` và các giá trị khác mà mọi script đều đọc được;
 <Kbd>Tab</Kbd> hoặc <Kbd>Enter</Kbd> để chọn, <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> mở
-danh sách ở bất cứ chỗ nào. **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> trên Mac) thay
+danh sách ở bất cứ chỗ nào. **Áp dụng** (<Kbd>⌘ S</Kbd>) thay
 phiên bản mới vào — ngay cả khi đang phát, với crossfade 10 ms nên không bị tiếng click. Mỗi lần áp dụng
 là một bước hoàn tác; **Hoàn tác** đưa script trước đó trở lại. Núm nào giữ nguyên tên thì giữ nguyên
 giá trị.

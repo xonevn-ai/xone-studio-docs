@@ -6,13 +6,6 @@ sidebar:
 since: "0.62.3"
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
-  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
-  - src/managed/Nota.App/Scripting/CodeEditor.Completion.cs
-  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
-  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
-  - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -59,7 +52,7 @@ script is checked as you type: an error is marked on its line and explained unde
 editor. After two letters of a name, a list offers what fits — the library's functions with
 their arguments, this script's parameters, `sr`, `bpm` and the other values every script can
 read; <Kbd>Tab</Kbd> or <Kbd>Enter</Kbd> takes one, <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> opens
-the list at any point. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac) swaps
+the list at any point. **Apply** (<Kbd>⌘ S</Kbd>) swaps
 the new version in — while playing, with a 10 ms cross-fade, so it does not click. Each apply
 is one undo step; **Undo** brings back the previous script. Knobs that keep their name keep
 their value.

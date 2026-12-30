@@ -1,5 +1,5 @@
 ---
-// Replaces Starlight's Dark / Light / Auto dropdown with the sun/moon pair the Nota site
+// Replaces Starlight's Dark / Light / Auto dropdown with the sun/moon pair the XONE site
 // uses: a segmented group with the current theme lit in the accent. Until a reader picks
 // one the site follows the system theme (Starlight's ThemeProvider already applies it
 // before first paint); a pick is saved under Starlight's own key, and also kept in memory
@@ -15,7 +15,7 @@ const options = [
 ];
 ---
 
-<nota-theme-toggle role="group" aria-label={t('themeSelect.accessibleLabel')}>
+<xone-theme-toggle role="group" aria-label={t('themeSelect.accessibleLabel')}>
   {
     options.map((o) => (
       <button type="button" data-theme-value={o.key} aria-label={o.label} title={o.label} aria-pressed="false">
@@ -25,14 +25,14 @@ const options = [
       </button>
     ))
   }
-</nota-theme-toggle>
+</xone-theme-toggle>
 
 {/* Inlined so the pressed state is right on first paint. */}
 <script is:inline>
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', document.documentElement.dataset.theme === 'light' ? '#e4e5e7' : '#2b2d31');
-  document.querySelectorAll('nota-theme-toggle button').forEach((b) => {
+  document.querySelectorAll('xone-theme-toggle button').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.themeValue === document.documentElement.dataset.theme));
   });
 </script>
@@ -55,7 +55,7 @@ const options = [
     document.documentElement.dataset.theme = theme;
     // Browser chrome follows the site theme, not just the system's.
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#e4e5e7' : '#2b2d31');
-    document.querySelectorAll<HTMLButtonElement>('nota-theme-toggle button').forEach((b) => {
+    document.querySelectorAll<HTMLButtonElement>('xone-theme-toggle button').forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.themeValue === theme));
     });
   }
@@ -64,7 +64,7 @@ const options = [
     if (!picked) apply(system());
   });
 
-  class NotaThemeToggle extends HTMLElement {
+  class XoneThemeToggle extends HTMLElement {
     connectedCallback() {
       apply(picked ?? system());
       this.querySelectorAll<HTMLButtonElement>('button').forEach((b) =>
@@ -80,17 +80,17 @@ const options = [
       );
     }
   }
-  if (!customElements.get('nota-theme-toggle')) customElements.define('nota-theme-toggle', NotaThemeToggle);
+  if (!customElements.get('xone-theme-toggle')) customElements.define('xone-theme-toggle', XoneThemeToggle);
 </script>
 
 <style>
-  nota-theme-toggle {
+  xone-theme-toggle {
     display: inline-flex;
     align-self: center;
     flex: none;
     padding: 3px;
     gap: 2px;
-    background: var(--nota-well);
+    background: var(--xone-well);
     border: 1px solid var(--sl-color-hairline-light);
     border-radius: 3px;
   }
@@ -109,11 +109,11 @@ const options = [
   }
   button:hover {
     color: var(--sl-color-white);
-    background: var(--nota-hover);
+    background: var(--xone-hover);
   }
   button[aria-pressed='true'] {
     background: var(--sl-color-accent);
-    color: var(--nota-on-accent);
+    color: var(--xone-on-accent);
   }
   button:focus-visible {
     outline: 2px solid var(--sl-color-accent);

@@ -5,9 +5,6 @@ sidebar:
   order: 3
 updated: "0.61.1"
 status: done
-sources:
-  - README.md
-  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -27,8 +24,7 @@ import At from '@components/At.astro';
 
 Usually the graphics driver. XONE Studio can draw with the CPU instead:
 
-1. Start XONE Studio once in safe graphics mode — with `--safe-graphics` on the command line, or with the
-   environment variable `NOTA_SAFE_GRAPHICS=1`. It draws with the CPU, whatever is saved.
+1. Start XONE Studio once in safe graphics mode — with `--safe-graphics` on the command line. It draws with the CPU, whatever is saved.
 2. <At id="cmd:prefs.graphics" /> In **[Settings ▸ Graphics](../../preferences/graphics/)**, set
    **Rendering** to **CPU** (or try another method), then restart normally.
 
@@ -40,8 +36,7 @@ presentation ▸ Low latency** on the same page. Updating the graphics driver of
 
 - **File dialogs** — XONE Studio asks the system's file dialog (xdg-desktop-portal) first. When the portal
   has no working FileChooser backend, XONE Studio notices within a few seconds and opens its own file
-  dialog instead, for the rest of the session. To always use XONE Studio's own dialog, start it with
-  `NOTA_FILE_DIALOG=builtin`. Fixing the portal (installing the backend for your desktop, e.g.
+  dialog instead, for the rest of the session. Fixing the portal (installing the backend for your desktop, e.g.
   `xdg-desktop-portal-gtk`) brings the system dialog back.
 - **Dragging files from a file manager** — XONE Studio reads the usual file list and also
   file paths sent as text or as a GNOME / KDE file list. If a drop still does nothing, the log

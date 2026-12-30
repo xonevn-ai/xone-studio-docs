@@ -6,13 +6,6 @@ sidebar:
 since: "0.20.0"
 updated: "0.56.1"
 status: done
-sources:
-  - src/managed/Nota.App/WelcomeWindow.cs
-  - src/managed/Nota.App/MainWindow.Welcome.cs
-  - src/managed/Nota.App/WhatsNewWindow.cs
-  - src/managed/Nota.App/AboutWindow.cs
-  - src/managed/Nota.App/MainWindow.Recovery.cs
-  - src/managed/Nota.App/MainWindow.Updates.cs
 ---
 
 import { Aside } from '@astrojs/starlight/components';
@@ -28,7 +21,7 @@ Khi XONE Studio mở, cửa sổ khởi đầu hiện ra trước tiên. Đây l
 
 - <At id="cmd:file.new" /> **Dự án mới** — một [dự án mới](../../basics/projects/#dự-án-mới) trong cửa sổ chính,
   có sẵn một track nhạc cụ, một track audio và hai return **Reverb** / **Delay**.
-- <At id="cmd:file.open" /> **Mở dự án…** — chọn một dự án `.nota` ở bất cứ đâu trên ổ đĩa.
+- <At id="cmd:file.open" /> **Mở dự án…** — chọn một dự án `.xone` ở bất cứ đâu trên ổ đĩa (dự án của các phiên bản trước có đuôi `.nota` và vẫn mở được).
 - **Dự án gần đây** — các dự án mở hoặc lưu gần đây, mới nhất ở trên, kèm thời điểm động tới lần cuối.
   Bấm một dự án để chọn, bấm đúp (hoặc chọn rồi bấm <Kbd>Return</Kbd>) để mở. Các phím mũi tên di
   chuyển trong danh sách. Cửa sổ chính cũng có danh sách này ở **Tệp ▸ Mở gần đây**.
@@ -72,7 +65,7 @@ thì bản khôi phục vẫn được giữ: nó nằm trong **Gần đây** nh
 Bản khôi phục chỉ là lưới an toàn, không thay cho việc lưu — vẫn lưu dự án như bình thường
 (<Kbd>⌘ S</Kbd>), xem [Dự án và lưu](../../basics/projects/).
 
-<Aside title="⌘ hay Ctrl?">
-Tài liệu này viết phím tắt theo kiểu macOS. Trên Windows và Linux, đọc <Kbd>⌘</Kbd> là
-<Kbd>Ctrl</Kbd> và <Kbd>⌥</Kbd> là <Kbd>Alt</Kbd>.
+<Aside title="Windows hay Mac?">
+Mỗi phím tắt trong tài liệu này được ghi hai lần: trước là cho Windows và Linux, sau là cho macOS — ví
+dụ <Kbd>⌘ S</Kbd>.
 </Aside>

@@ -5,22 +5,6 @@ sidebar:
   order: 1
 updated: "0.59.2"
 status: done
-sources:
-  - src/managed/Nota.App/BrowserView.cs
-  - src/managed/Nota.Presentation/BrowserTabMemory.cs
-  - src/managed/Nota.App/TrackInspectorView.cs
-  - src/managed/Nota.App/MainWindow.Browser.cs
-  - src/managed/Nota.App/MainWindow.Files.cs
-  - src/managed/Nota.App/MainWindow.Dnd.cs
-  - src/managed/Nota.App/TagEditorWindow.cs
-  - src/managed/Nota.Application/Palette/DeviceCategories.cs
-  - src/managed/Nota.App/MenuKit.cs
-  - src/managed/Nota.Presentation/ViewModels/BrowserViewModel.cs
-  - src/managed/Nota.App/BrowserView.Files.cs
-  - src/managed/Nota.App/BrowserView.Projects.cs
-  - src/managed/Nota.App/LocateMenu.cs
-  - src/managed/Nota.Application/Browser/FileBrowseState.cs
-  - src/managed/Nota.Infrastructure/Persistence/ProjectSummaryReader.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -59,7 +43,7 @@ returns to the tab you had there.
 <At id="ui:browser.tab.files" /> The **Files** tab shows every folder in your list of sample folders. With one folder the tab looks
 as it always did; add a second and each folder becomes a top-level row of its own.
 
-<Shot id="library/files-folders" alt="The Files tab with two sample folders, Nota Samples and Splice" width={300} />
+<Shot id="library/files-folders" alt="The Files tab with two sample folders, XONE Studio Samples and Splice" width={300} />
 
 - **Add** a folder with the **+** button beside **Tree | Browse**, by dropping a folder from Finder /
   Explorer onto the list, or in [Settings ▸ Library](../../preferences/library/).
@@ -84,10 +68,10 @@ opens at your default sample folder.
 
 | Control | What it does |
 |---|---|
-| **‹** **›** | Back and forward through the folders you opened (<Kbd>⌘</Kbd><Kbd>[</Kbd> · <Kbd>⌘</Kbd><Kbd>]</Kbd>) |
-| **↑** | The folder above (<Kbd>⌘</Kbd><Kbd>↑</Kbd>); above a drive, **Computer** lists the drives |
+| **‹** **›** | Back and forward through the folders you opened (<Kbd>⌘ [</Kbd> · <Kbd>⌘ ]</Kbd>) |
+| **↑** | The folder above (<Kbd>⌘ ↑</Kbd>); above a drive, **Computer** lists the drives |
 | **⌂** | Home — back to the default sample folder |
-| The path | Click a part of it to jump there. Click its empty part, or press <Kbd>⌘</Kbd><Kbd>L</Kbd>, to type or paste a path; a file's path opens its folder with the file selected |
+| The path | Click a part of it to jump there. Click its empty part, or press <Kbd>⌘ L</Kbd>, to type or paste a path; a file's path opens its folder with the file selected |
 | **Copy path** | The folder's full path, to paste elsewhere |
 
 Each row has an icon for what it is — a folder, a drive, an audio file, a MIDI file or another file —
@@ -98,8 +82,7 @@ Files XONE Studio can't use — images, documents — are listed in a faded ink 
 The search box filters the folder you are in. Right-click a folder for **Add to the browser** to keep
 it as a sample folder.
 
-On Windows and Linux the shortcuts use <Kbd>Ctrl</Kbd>; <Kbd>Alt</Kbd><Kbd>←</Kbd> <Kbd>→</Kbd>
-<Kbd>↑</Kbd> work too.
+On Windows and Linux, <Kbd>Alt ←</Kbd> <Kbd>Alt →</Kbd> <Kbd>Alt ↑</Kbd> work too.
 
 ### Finding a clip's file
 
@@ -183,7 +166,7 @@ colour in the tag editor, and filter with the chips under the search box.
 | Do this | To |
 |---|---|
 | Double-click an instrument | Swap it onto the selected instrument track (its clips and effects stay); with no instrument track selected, a new track with it and an empty one-bar clip |
-| ⌥ + double-click an instrument | Always a new track with it |
+| <Kbd>⌥</Kbd> + double-click an instrument | Always a new track with it |
 | Double-click an effect | Add it to the selected track |
 | Double-click a MIDI file | Put it on a new track |
 | Drag onto a track or empty space | Add the instrument, effect, sample or loop there |

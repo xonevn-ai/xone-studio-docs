@@ -6,7 +6,7 @@
 //   XONE_APP_REPO=../Xone-Studio-Desktop node scripts/check-slugs.mjs
 //   node scripts/check-slugs.mjs <DeviceSlugs.cs> --update-snapshot
 //
-// DeviceSlugs.cs lives in the app repo (src/managed/Nota.Presentation/Assistant/DeviceSlugs.cs).
+// DeviceSlugs.cs lives in the app repo (the Presentation project, Assistant/DeviceSlugs.cs).
 // Without it, the list saved in scripts/device-slugs.txt is used, so CI runs without the app repo.
 // Checks:
 //   - the home page, start-here/first-track, plugins and every devices/… page in DeviceSlugs.cs
@@ -23,9 +23,17 @@ const snapshot = path.join(root, 'scripts/device-slugs.txt');
 const args = process.argv.slice(2);
 const update = args.includes('--update-snapshot');
 const given = args.find((a) => !a.startsWith('--'));
-const fromRepo = process.env.XONE_APP_REPO
-  ? path.join(process.env.XONE_APP_REPO, 'src/managed/Nota.Presentation/Assistant/DeviceSlugs.cs')
-  : undefined;
+// Found under src/managed of the app repo, whatever the project folder is called.
+const findSlugs = (repo) => {
+  const managed = path.join(repo, 'src/managed');
+  if (!fs.existsSync(managed)) return undefined;
+  for (const project of fs.readdirSync(managed)) {
+    const file = path.join(managed, project, 'Assistant/DeviceSlugs.cs');
+    if (fs.existsSync(file)) return file;
+  }
+  return undefined;
+};
+const fromRepo = process.env.XONE_APP_REPO ? findSlugs(process.env.XONE_APP_REPO) : undefined;
 const errors = [];
 
 // ── device pages ────────────────────────────────────────────────────────────────────

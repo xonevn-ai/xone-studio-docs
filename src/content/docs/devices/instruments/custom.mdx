@@ -6,13 +6,6 @@ sidebar:
 since: "0.62.3"
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
-  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
-  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
-  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
-  - src/native/nota.engine/modules/customdevice/src/devices/CustomInstrumentDsp.cpp
-  - src/native/nota.engine/modules/customdevice/src/intrinsics/Voice.cpp
 ---
 
 import Kbd from '@components/Kbd.astro';
@@ -40,7 +33,7 @@ script.
 ## Edit the script
 
 The editor is the same window as the other custom devices'; its header says how many voices
-the script has. **Apply** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> on a Mac)
+the script has. **Apply** (<Kbd>⌘ S</Kbd>)
 swaps the new version in while playing: the notes that were sounding fade out over 10 ms and
 the next notes play the new script. Each apply is one undo step.
 

@@ -6,14 +6,6 @@ sidebar:
 since: "0.51.1"
 updated: "0.50.1"
 status: done
-sources:
-  - src/managed/Nota.App/CommandPaletteView.cs
-  - src/managed/Nota.App/MainWindow.Palette.cs
-  - src/managed/Nota.App/MainWindow.Commands.cs
-  - src/managed/Nota.Application/Palette/CommandCatalog.cs
-  - src/managed/Nota.Application/Palette/PaletteTargets.cs
-  - src/managed/Nota.Application/Palette/SemanticVocabulary.cs
-  - src/managed/Nota.Presentation/DeviceInsertService.cs
 ---
 
 import Shot from '@components/Shot.astro';
@@ -22,11 +14,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 import At from '@components/At.astro';
 
 <At id="cmd:view.palette" /> Bảng lệnh tìm mọi thứ trong XONE Studio chỉ bằng cách gõ: một lệnh menu, một track, một thiết bị
-có sẵn, một plug-in, một preset hay một bộ kit. Nhấn <Kbd>⌘ ⇧ P</Kbd> (<Kbd>Ctrl Shift P</Kbd> trên
-Windows và Linux) ở bất kỳ cửa sổ nào — kể cả khi đang gõ trong một ô chữ — và nhấn lần nữa
+có sẵn, một plug-in, một preset hay một bộ kit. Nhấn <Kbd>⌘ ⇧ P</Kbd> ở bất kỳ cửa sổ nào — kể cả khi đang gõ trong một ô chữ — và nhấn lần nữa
 để đóng.
 
-<Shot id="basics/command-palette" alt="Bảng lệnh trên cửa sổ chính: từ khoá «тёплый пэд» liệt kê các preset pad ấm, mỗi kết quả kèm lý do được tìm thấy" />
+<Shot id="basics/command-palette" alt="Bảng lệnh trên cửa sổ chính: từ khoá «warm pad» liệt kê các preset pad ấm, mỗi kết quả kèm lý do được tìm thấy" />
 
 ## Đặt thiết bị ngay chỗ bạn đang đứng
 

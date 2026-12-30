@@ -5,16 +5,6 @@ sidebar:
   order: 0
 updated: "0.63.1"
 status: done
-sources:
-  - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
-  - src/managed/Nota.App/DeviceChainView.cs
-  - src/managed/Nota.App/DeviceChainView.Drop.cs
-  - src/managed/Nota.App/DeviceChainView.Clipboard.cs
-  - src/managed/Nota.App/DeviceChainView.Fold.cs
-  - src/managed/Nota.App/DeviceChainView.Move.cs
-  - src/managed/Nota.Presentation/DeviceSelection.cs
-  - src/managed/Nota.App/DeviceCardKit.cs
-  - src/managed/Nota.App/Controls/ValueEntry.cs
 ---
 
 import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
@@ -51,7 +41,7 @@ nhau ở mọi nơi: kéo, <Kbd>⇧</Kbd> để chỉnh mịn, bấm đúp để
 điểm, đường cong và tay nắm). Núm vặn bằng cách kéo lên / xuống; thanh giá trị theo cú kéo trái / phải,
 và kéo lên / xuống cũng được.
 
-Để đặt giá trị chính xác, <Kbd>⌥</Kbd>-bấm vào điều khiển (<Kbd>Alt</Kbd>-bấm trên Windows và Linux),
+Để đặt giá trị chính xác, <Kbd>⌥</Kbd>-bấm vào điều khiển,
 hoặc bấm đúp con số bên dưới nó, rồi gõ theo đơn vị đang hiện: `-6`, `1.5k`, `250 ms`, `L 30`, `1/16`.
 <Kbd>Return</Kbd> để đặt, <Kbd>Esc</Kbd> để huỷ, <Kbd>Tab</Kbd> sang giá trị kế tiếp trên thẻ. Tay nắm
 đồ thị, điểm envelope và ô mod-matrix cũng nhận cú bấm này: tay nắm có nhiều giá trị (tần số, gain và Q
@@ -102,7 +92,7 @@ từ nốt kế tiếp. Công tắc được lưu cùng dự án.
 ### Nhiều thiết bị cùng lúc
 
 <Kbd>⇧</Kbd>-bấm một thiết bị thứ hai để chọn mọi thiết bị nằm giữa hai cái, qua cả hiệu ứng MIDI, nhạc
-cụ và hiệu ứng audio, theo thứ tự chuỗi. <Kbd>⌘</Kbd>-bấm (Ctrl trên Windows và Linux) thêm một thiết bị
+cụ và hiệu ứng audio, theo thứ tự chuỗi. <Kbd>⌘</Kbd>-bấm thêm một thiết bị
 vào vùng chọn hoặc bỏ nó ra. <Kbd>Esc</Kbd> hoặc bấm vào chỗ trống của chuỗi để bỏ chọn; chuyển track cũng
 vậy.
 
