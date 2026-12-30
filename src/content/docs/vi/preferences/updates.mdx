@@ -1,0 +1,37 @@
+---
+title: "Cập nhật"
+description: "Cài đặt ▸ Cập nhật — tự động kiểm tra phiên bản mới, Kiểm tra ngay và cập nhật tại chỗ."
+sidebar:
+  order: 15
+since: "0.56.1"
+updated: "0.56.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Updates.cs
+  - src/managed/Nota.App/AppUpdates.cs
+  - src/managed/Nota.App/MainWindow.Updates.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/updates" alt="Cài đặt ▸ Cập nhật" />
+
+## Cập nhật tự động
+
+**Tự động kiểm tra bản cập nhật** — mỗi lần mở và mỗi ngày một lần khi đang chạy, XONE Studio hỏi
+GitHub xem đã có phiên bản mới chưa. Mặc định bật. Không có gì được tải về cho tới khi bạn bấm
+**Cập nhật**; tắt đi thì XONE Studio chỉ kiểm tra khi bạn yêu cầu.
+
+## Phiên bản này
+
+Hiện phiên bản bạn đang dùng và kết quả lần kiểm tra gần nhất: đây là bản mới nhất, đã có
+phiên bản mới hơn, hoặc không kết nối được GitHub. **Kiểm tra ngay** hỏi lại.
+
+Khi có phiên bản mới hơn, **Cập nhật** tải nó về ngay tại đây (tiến độ hiện trên trang và
+trên thanh trạng thái; **Huỷ** dừng tải). Bản mới được cài khi bạn thoát XONE Studio lần tới, hoặc ngay
+lập tức bằng **Khởi động lại để cập nhật** trên thanh trạng thái. Bản không tự thay thế được — bản
+dựng phát triển, hoặc bản chạy thẳng từ tệp ảnh đĩa — sẽ báo điều này, và nút của nó ghi
+**Tải về**: nút này mở trang phát hành.
+
+Xem [Cập nhật](../../start-here/install/#cập-nhật) để biết những chỗ khác XONE Studio báo cho bạn về phiên
+bản mới.

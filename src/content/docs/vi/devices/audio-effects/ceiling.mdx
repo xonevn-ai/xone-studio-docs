@@ -1,0 +1,71 @@
+---
+title: "Ceiling"
+description: "Limiter brick-wall có look-ahead, đo true peak, ba kiểu tính cách, high-pass cho sidechain, nghe Delta và đồng hồ độ lớn EBU R128 đầy đủ so với một mức đích."
+sidebar:
+  order: 15
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/ceiling/Ceiling.h
+  - src/managed/Nota.App/DeviceCards/Bodies/CeilingDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Ceiling làm một track hay bản master to lên mà không bao giờ vượt ngưỡng: không gì lọt qua được
+**Ceiling**. Nó còn đo độ lớn theo cách các dịch vụ streaming đo, nên bạn biết bản master đã sẵn sàng giao
+chưa mà không cần thêm plug-in nào.
+
+<Shot id="devices/audio-effects/ceiling/card" alt="Ceiling, tab Level với đầu vào, phần vượt ceiling và đầu ra" />
+
+**Đường tín hiệu:** **Gain** đẩy tín hiệu vào ceiling; look-ahead cho phép hạ gain *trước khi* mỗi đỉnh
+tới; release hồi lại; một tầng clip an toàn cuối cùng bảo đảm không sample nào lọt qua.
+
+**Bố cục:** bảng giữa có ba đồ thị **Level**, **Reduction**, **Loudness**, và bảng bên phải đi theo tab:
+**đồng hồ mức** ở Level (**True peak** và tính cách trên thanh tiêu đề, **Delta**, **Đặt lại peak**),
+**detector** ở Reduction (**Auto release** và nguồn key trên thanh tiêu đề, **Look**, **Link**, **SC
+HP**), **mức đích** ở Loudness (các preset của nó trên thanh tiêu đề, độ lớn tích hợp, **Đặt lại**). Dưới
+bảng bên phải, tab nào đang mở cũng vậy, là các núm **Gain**, **Ceiling** và **Release**. Công tắc **S /
+L** ở thanh đầu thu thẻ về **S**: đồ thị Level (kéo ceiling) phía trên tính cách, mức giảm và độ lớn hiện
+tại, cùng **Gain**, **Ceiling** và **Release**.
+
+## Limit
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Gain** | Đẩy vào limiter: càng to càng bị limit nhiều |
+| **Ceiling** | Mức đầu ra tối đa: kéo nó trên đồ thị Level |
+| **Release** · auto release | Hồi lại nhanh cỡ nào; auto chậm dần khi mức giảm sâu hơn |
+| **Character** | **Clean**, **Punch** hoặc **Glue** (có soft clip) |
+| **Look** | Thời gian look-ahead |
+| **Link** | Từ phần giữa dính liền tới hai kênh độc lập |
+| **True Peak** | Đo cả đỉnh giữa các sample, để DAC hay codec không bao giờ bị clip |
+| **SC HP** | Không cho dải trầm vào detector, để bass thôi làm cả bản mix bị bơm |
+| **Delta** | Nghe phần limiter cắt bỏ |
+
+Detector cũng có thể nghe track khác (**Internal** hoặc nguồn sidechain của thiết bị).
+
+## Các đồ thị
+
+| Tab | Hiện gì |
+|---|---|
+| **Level** | Đầu vào, phần vượt ceiling và đầu ra trong 4 giây, mức giảm bên dưới |
+| **Reduction** | Mức giảm và các transient chạm tới tầng clip |
+| **Loudness** | Độ lớn momentary, short-term và integrated trong 60 giây quanh **Target**: kéo nó |
+
+<Shot id="devices/audio-effects/ceiling/loudness" alt="Ceiling, tab Loudness với LUFS so với mức đích" />
+
+## Đồng hồ mức
+
+**LUFS-M**, **LUFS-S**, **LUFS-I** (integrated), dải độ lớn (LRA), true peak và PLR, so với **Target** bạn
+đặt.
+
+## Preset
+
+32 preset gốc: mức đích master (**Master Safe**, **Transparent Safety**, **Loud Master**,
+**Streaming −1**, **Streaming −14**, **Apple Music −16**, **Podcast −16**, **Broadcast R128 −23**,
+**Club Master −8**, **CD Brickwall**, **Gentle Master**, **Vinyl Pre-Master**, **Bass-Heavy Master**,
+**Headroom −6**), bus và trống (**Drum Punch**, **Drum Bus**, **Glue Bus**, **Mix Bus Glue**, **Kick
+Clipper**, **Snare Crack**, **808 Safety**), nhạc cụ (**Vocal Peak Catcher**, **Guitar Wall**,
+**Synth Lead Tamer**) và nhuộm màu (**Soft Clip Warmth**, **Pumping Smash**, **Brickwall Crush**, **Lo-Fi
+Squash**, **Hear the Squash**, **Live Zero Latency**, **Wide Mix Unlinked**).

@@ -1,0 +1,67 @@
+---
+title: "Pentad"
+description: "Synth analog poly năm giọng theo khuôn Prophet-5 — hai oscillator có sync, filter 4 cực, Poly-Mod, Wheel-Mod và độ trôi kiểu cổ điển, với 5, 10 hoặc 16 giọng."
+sidebar:
+  order: 13
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/pentad/Pentad.h
+  - src/managed/Nota.App/DeviceCards/Instruments/PentadInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Pentad là synth analog nhiều giọng theo tinh thần của Sequential Prophet-5 (Rev 3). Mỗi giọng có độ
+trôi riêng, nên hợp âm "thở" như máy thật — stab kèn đồng, lead sync, chuông poly-mod và dàn dây ấm.
+
+<Shot id="devices/instruments/pentad/card" alt="Pentad, thẻ Oscillators" />
+
+**Đường tín hiệu mỗi giọng:** Osc A (saw + pulse, hard-sync theo B) + Osc B (saw, triangle, pulse;
+có thể chạy như LFO tần số thấp) + noise → mixer → low-pass 4 cực → VCA. **Poly-Mod** cho envelope
+filter và Osc B điều biến tần số, độ rộng xung của Osc A và cutoff; **Wheel-Mod** đưa LFO và noise
+qua mod wheel.
+
+## Oscillators
+
+Osc A và Osc B: **Oct**, **Fine**, dạng sóng, độ rộng xung, **Sync** (A theo B), **Lo freq** trên B
+(biến nó thành LFO) và **Kbd** (B có theo bàn phím hay không). **Glide** (Off, On, Leg) và **Mode**
+(**Poly**, **Uni**, **Mono**) cũng nằm ở đây.
+
+## Filter · Amp
+
+<Shot id="devices/instruments/pentad/filter-amp" alt="Pentad, thẻ Filter · Amp" />
+
+Filter 4 cực — **Cutoff**, cộng hưởng, **Keytrack** (0, ½, 1) và lượng envelope — cùng **Filter
+env** và **Amp env** (mỗi cái có A · D · S · R). Cộng hưởng tự dao động thành một sóng sine sạch,
+chơi được như nhạc cụ; tiếng bass mỏng đi khi tăng cộng hưởng, giống bản gốc — **Bass comp** bù lại.
+
+## Poly Mod
+
+<Shot id="devices/instruments/pentad/poly-mod" alt="Pentad, thẻ Poly Mod" />
+
+**Poly-Mod** — envelope filter và Osc B, ở tốc độ âm thanh, đưa vào tần số Osc A, độ rộng xung Osc A
+và filter: chuông kim loại và tiếng gầm kiểu FM. **Wheel-Mod** — LFO (có Free / Sync) trộn với
+noise, lượng của nó cộng mod wheel, đưa vào tần số và độ rộng xung của các oscillator và cutoff.
+**Aftertouch** có thể đẩy cutoff hoặc LFO.
+
+## Mixer và đầu ra
+
+**Mixer:** mức của Osc A, Osc B và **Noise** (trắng hoặc hồng). **Output:** chỉnh cao độ tổng và âm
+lượng, **Drift** (độ lệch cổ điển giữa các giọng), **Noise floor**, **Oversampling** (×2 hoặc ×4
+trong mỗi giọng), và thiết lập giọng — **5**, **10** hoặc **16** giọng, cách phân giọng, và chồng
+unison.
+
+## Preset
+
+40 preset có sẵn, gồm dàn dây và pad (**Glass Strings**, **Analog Strings**, **Warm Pad**,
+**PWM Pad**, **Choir Vox**, **Sweep Pad**, **Solar Drift**), bass (**Pentad Bass**, **Sync Bass**,
+**Unison Bass**, **Pluck Bass**, **Sub Drone**), lead (**Sync Lead**, **Unison Lead**, **Pulse
+Lead**, **Screamer**, **Fifth Lead**), phím (**Poly Keys**, **Riley Organ**, **Clavi**, **Bell Keys**,
+**Harpsi**), kèn đồng (**Poly Brass**, **Soft Horns**, **Brass Stab**, **Sync Brass**) và hiệu ứng
+poly-mod (**Poly-Mod Bells**, **Metallic Clang**, **Env Sync Sweep**, **Laser Zap**).
+
+## Mẹo
+
+- **Lead sync:** bật Sync, quét cao độ Osc A bằng envelope filter qua Poly-Mod.
+- **Hợp âm dày:** 10 hoặc 16 giọng, tăng Drift một chút — mỗi nốt hơi khác nhau.

@@ -1,0 +1,57 @@
+---
+title: "Arp"
+description: "Arpeggiator theo step — thứ tự nốt, tốc độ, số quãng tám, gate, swing, hold và retrigger, cùng sáu làn groove 16 step cho velocity, độ dài, xác suất, ratchet, dịch giọng và bật / tắt."
+sidebar:
+  order: 1
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/arpeggiator/Arpeggiator.h
+  - src/managed/Nota.App/DeviceCards/Midi/ArpMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Arp biến các nốt đang giữ thành một mẫu chạy liên tục. Chơi một hợp âm, nhận về một chuỗi — lên,
+xuống, theo thứ tự bạn chơi, ngẫu nhiên — được tạo hình từng step bằng các làn groove.
+
+<Shot id="devices/midi-effects/arp/card" alt="Arp ở cỡ lớn, cửa sổ Pattern" />
+
+Hiệu ứng MIDI đứng trước nhạc cụ trong chuỗi của track: thêm một hiệu ứng từ thẻ **Hiệu ứng MIDI**
+của Browser. Công tắc **S / L** ở đầu thẻ chọn thẻ gọn hoặc thẻ đầy đủ.
+
+## Thứ tự (Order)
+
+**Up**, **Down**, **Up · Down**, **Down · Up**, **Converge**, **Diverge**, **As played**, **Random**
+hoặc **Chord** (cả hợp âm ở mỗi step). Thứ tự đi hết cả dải trên số quãng tám đã chọn — Up · Down
+trên hai quãng tám leo từ C3 … B4 rồi quay về.
+
+## Tốc độ và cách chơi
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Free** / **Sync** | Tốc độ tính bằng mili giây, hoặc theo phân nhịp |
+| **Gate** | Độ dài nốt tính theo phần của step |
+| **Swing** | Làm trễ các step lẻ |
+| **Vel Amt** | Velocity đã chơi được giữ lại bao nhiêu |
+| **Octaves** | Mẫu trải trên bao nhiêu quãng tám |
+| **Retrig** | Bắt đầu lại mẫu: **Off**, mỗi **Note** mới, hoặc theo **Beat** |
+| **Transpose** | Dời cao độ đầu ra |
+| **Steps** | Độ dài vòng lặp của mẫu |
+| **Hold** | Vẫn chơi tiếp sau khi nhả phím |
+| **Restart** | Bắt đầu lại mẫu ngay bây giờ |
+
+## Groove
+
+<Shot id="devices/midi-effects/arp/groove" alt="Arp, các làn Groove" />
+
+Sáu làn 16 step — **Velocity**, **Length**, **Chance**, **Ratchet** (lặp lại nốt của một step),
+**Transpose** và **On** — vẽ biến tấu theo từng step vào mẫu. Cửa sổ có chuyển động: đầu đọc đi
+qua các step và ô đang kêu sáng lên.
+
+## Preset
+
+30 preset có sẵn, từ các chuỗi đơn giản (**Up 1/16**, **Down 1/8**, **Octave Up-Down**, **Down-Up
+Cascade**, **Converge**, **Diverge Bloom**, **As Played Hook**, **Four-Octave Rise**) đến các groove
+(**Trance Gate**, **House Offbeat Stab**, **Swing Groove**, **Velocity Accents**, **Bar Retrig Riff**,
+**Triplet Roll**, **Free Run 150 ms**) và hơn thế nữa.

@@ -1,0 +1,79 @@
+---
+title: "Beat Repeat"
+description: "Stutter và glitch theo tempo: bắt một lát của beat rồi lặp lại, mỗi lần lặp đổi cao độ, nhỏ dần và qua filter, ngẫu nhiên hoặc theo ý bạn."
+sidebar:
+  order: 13
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/beat_repeat/BeatRepeat.h
+  - src/managed/Nota.App/DeviceCards/Bodies/BeatRepeatDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Beat Repeat bắt một lát ngắn của thứ đang phát rồi lặp lại, đúng nhịp: snare roll, fill cuối ô nhịp, cắt
+giọng hát, stutter kiểu glitch.
+
+<Shot id="devices/audio-effects/beat-repeat/card" alt="Beat Repeat, tab Timeline với phần bắt tiếng và các lần lặp qua hai interval" />
+
+**Cách hoạt động:** cứ mỗi **Interval** (dời theo **Offset**), nó gieo xúc xắc theo **Chance**. Khi trúng,
+nó bắt một lát dài bằng **Grid** và lặp lát đó cho tới khi **Gate** kết thúc, mỗi lần lặp được đổi cao độ,
+nhỏ dần và qua filter.
+
+**Bố cục:** bảng giữa có ba tab **Timeline**, **Slices**, **Filter**, mỗi tab là một khung kèm các núm
+tương ứng bên cạnh, và bảng bên phải đi theo tab: **Repeat** ở Timeline, **Bắt tiếng** ở Slices,
+**Filter** ở Filter. Dưới bảng bên phải, tab nào đang mở cũng vậy, là các núm đầu ra **Decay**,
+**Dry/Wet** và **Volume**. Công tắc **S / L** ở thanh đầu thu thẻ về **S**: timeline phía trên
+**Interval**, **Repeat**, **Chance**, **Gate**, **Decay** và **Dry/Wet**.
+
+## Thời gian
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Interval** · **Offset** | Bao lâu được kích một lần, và ở chỗ nào trong ô nhịp |
+| **Grid** | Độ dài lát; **Triplet** chuyển lưới sang chùm ba |
+| **Variation** | Cho lưới xê dịch vài bậc mỗi lần kích |
+| **Chance** | Xác suất kích ở mỗi interval |
+| **Gate** | Việc lặp kéo dài bao lâu |
+| **Repeat** · **Latch** | Ép lặp ngay, chừng nào còn giữ (hoặc còn chốt) |
+
+Tab **Timeline** hiện phần bắt tiếng và các lần lặp qua hai interval, với **Chance** và **Variation** bên
+cạnh; bảng bên phải của nó là **Repeat**: chế độ trên thanh tiêu đề, **Repeat** và **Reset**, **Latch**,
+và việc bộ lặp đang làm lúc này. **Slices** hiện tiếng của interval cùng offset, gate và lát trên đó: kéo
+chúng, hoặc vặn **Offset** và **Gate** bên cạnh; bảng bên phải của nó là **Bắt tiếng**: **Interval** và
+**Grid** (kèm chùm ba) và lát mà nó lấy.
+
+<Shot id="devices/audio-effects/beat-repeat/slices" alt="Beat Repeat, tab Slices" />
+
+## Filter và cao độ
+
+Tab **Filter** vẽ filter của phần lặp trên cùng đồ thị với Auto Filter, đáp tuyến của một lần lặp về sau
+vẽ nét đứt; kéo ngang để chỉnh tần số, lên hoặc xuống để chỉnh độ rộng (lên là hẹp hơn), hoặc vặn
+**Freq** và **Width** bên cạnh. Bảng bên phải của nó có công tắc filter và **LP**, **BP** hoặc **HP** trên
+thanh tiêu đề, **Hẹp dần theo lần lặp**, **Pitch** và **Pitch decay** (mỗi lần lặp thấp hơn, như cú bổ
+nhào).
+
+<Shot id="devices/audio-effects/beat-repeat/filter" alt="Beat Repeat, tab Filter" />
+
+## Đầu ra
+
+**Decay** làm mỗi lần lặp nhỏ hơn, **Dry/Wet** trộn, **Volume** đặt mức của phần lặp. Chế độ trong bảng
+Repeat chọn cách phần lặp gặp tín hiệu gốc: **Mix** (phần lặp chồng lên tiếng gốc), **Insert** (phần lặp
+thay tiếng gốc trong lúc phát) hoặc **Gate** (chỉ các đợt lặp kêu).
+
+## Preset
+
+<At id="ui:device.audio-effects.beat-repeat" /> 31 preset gốc: stutter (**Classic Stutter**, **Half-Bar Roll**, **Snare Stutter**, **End-of-Bar
+Fill**, **Build-Up Roll**, **Stutter Mix**, **Glitch Gate**, **Triplet Tumble**), ngẫu nhiên (**Random
+Glitch**, **Micro Buzz**, **Buffer Shuffle**, **Sparse Surprise**), cao độ (**Pitch Drop**, **Tape
+Drop**, **Octave Up Flutter**, **Fifth Echo**, **Dive Bomb**, **Chipmunk Roll**), qua filter (**Filtered
+Chops**, **Telephone Repeats**, **Low-Pass Fade**, **High-Pass Riser**, **Radio Stutter**), theo nhạc cụ
+(**Hat Roll**, **Kick Stutter**, **Vocal Chop**, **Vocal Echo Tail**) và biểu diễn (**Hold to Stutter**,
+**Latch Freeze**, **Gate Only Bursts**).
+
+## Mẹo
+
+- **Chơi trực tiếp:** gán **Repeat** vào một pad hoặc một phím bằng MIDI Learn.
+- Beat Repeat cần transport đang chạy để bám theo ô nhịp.

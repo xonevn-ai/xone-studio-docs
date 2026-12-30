@@ -1,0 +1,42 @@
+---
+title: "Velocity"
+description: "Tạo hình lại velocity của nốt — một đường cong, compander hoặc giá trị cố định, đưa vào một dải đầu ra, kèm humanize ngẫu nhiên lên, xuống hoặc cả hai chiều."
+sidebar:
+  order: 5
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/velocity/MidiVelocity.h
+  - src/managed/Nota.App/DeviceCards/Midi/VelocityMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Velocity đổi độ mạnh của nốt: làm đều một bàn phím cứng, thêm sức sống cho phần đã lập trình, nén
+dynamics vào một dải, hoặc làm mọi nốt mạnh như nhau.
+
+<Shot id="devices/midi-effects/velocity/card" alt="Velocity: chế độ, đường chuyển đổi với các nốt gần nhất, dải đầu ra" />
+
+## Chế độ
+
+| Chế độ | Tác dụng |
+|---|---|
+| **Curve** | **Drive** lớn hơn 1 nâng nốt nhẹ lên, nhỏ hơn 1 đẩy chúng xuống |
+| **Compand** | Như trên nhưng quanh mức giữa: lớn hơn 1 giãn ra hai đầu, nhỏ hơn 1 dồn vào giữa |
+| **Fixed** | Mọi nốt nhận cùng một **Value** |
+
+## Chuyển đổi và dải
+
+Đồ thị **Transfer** — đầu vào chạy ngang, đầu ra chạy dọc — hiện đường cong, dải mà Random có thể
+trải ra, **Out range** bằng nét đứt và 12 nốt gần nhất thành các chấm. **Out range** (**Low** /
+**High**) ép kết quả vào giới hạn đó; nốt không bao giờ xuống tới 0.
+
+**Random** (bật / tắt và lượng tới ±64) làm tự nhiên — **Cả hai** chiều, chỉ **Up** hoặc chỉ
+**Down**. **Last 12 notes** so sánh velocity đầu vào và đầu ra.
+
+## Preset
+
+32 preset có sẵn: làm tự nhiên (**Humanize**, **Humanize Subtle**, **Humanize Loose**, **Loose Soft
+Hands**, **Tight Groove**, **Chaos**), độ chạm (**Soft Hands**, **Light Touch**, **Feather**, **Heavy
+Hands**, **Hard Hitter**, **Stiff Keyboard Fix**, **Soft Pedal**), tạo hình (**Push Up**, **Pull Down**,
+**Gentle Compress**, …) và nhiều hơn nữa.

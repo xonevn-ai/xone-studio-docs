@@ -1,0 +1,27 @@
+---
+title: "Nhật ký thay đổi"
+description: "Đọc những gì đã thay đổi trong từng phiên bản XONE Studio ở đâu."
+sidebar:
+  order: 5
+updated: "0.50.1"
+status: done
+sources:
+  - CHANGELOG.md
+  - release-notes/
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+XONE Studio ghi các thay đổi ở ba nơi:
+
+- **Trong ứng dụng** — sau khi cập nhật, **Có gì mới** hiện ghi chú phát hành của mọi phiên bản kể từ
+  bản bạn đang dùng; mở lại bất cứ lúc nào từ **Trợ giúp ▸ Có gì mới**.
+- **Trên GitHub** — mọi bản phát hành, kèm ghi chú và tệp tải về.
+- **Trong mã nguồn** — `XONE_CHANGELOG.md` liệt kê những gì XONE đã thay đổi, mới nhất trước. Những gì đến từ Nota nằm trong
+  `CHANGELOG.md` của chính Nota.
+
+<LinkCard title="Bản phát hành" description="Mọi phiên bản kèm ghi chú và tệp tải về" href="https://github.com/xonevn-ai/Xone-Studio-Desktop/releases" />
+<LinkCard title="XONE_CHANGELOG.md" description="Những gì đã thay đổi trong XONE Studio, mới nhất trước" href="https://github.com/xonevn-ai/Xone-Studio-Desktop/blob/main/XONE_CHANGELOG.md" />
+
+Tài liệu này mô tả XONE Studio **0.1.0**, dựa trên Nota **0.64.1**. Những điểm XONE Studio khác
+với Nota được tổng hợp ở [XONE Studio khác gì](../../start-here/whats-different/).

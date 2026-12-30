@@ -1,0 +1,25 @@
+---
+title: "Chỉnh sửa"
+description: "Cài đặt ▸ Chỉnh sửa — tên nốt trong piano roll, fade khi cắt clip audio, chiều của lưới Session, và việc chọn có mở bảng chi tiết hay không."
+sidebar:
+  order: 12
+updated: "0.63.1"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/ClipEditorView.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/editing" alt="Cài đặt ▸ Chỉnh sửa" />
+
+| Cài đặt | Tác dụng |
+|---|---|
+| <At id="cmd:prefs.editing" /> **Hiện tên trên mọi nốt trong piano roll** | Mặc định tắt: cột phím của [piano roll](../../editing/piano-roll/) chỉ ghi tên các nốt C. Bật: ghi tên mọi nốt (C, C#, D …), giúp ích khi đang học tên nốt. Hàng quá thấp chỉ giữ C, để tên vẫn dễ đọc |
+| **Hiện thiết bị trong trình sửa clip tách rời** | Mặc định bật. Tắt: [bảng chi tiết trong cửa sổ riêng](../../views/detail-panel/#bảng-ở-cửa-sổ-riêng) chỉ hiện trình sửa clip. Công tắc **Thiết bị** trong cửa sổ đó đổi cùng cài đặt này |
+| **Tự fade clip audio khi cắt** | Mặc định bật. Cắt một [clip audio](../../editing/audio-clips/) sẽ ghi một fade 4 ms ở chỗ cắt, để không bị tiếng lách cách. Kéo tay cầm ở góc clip để fade dài hoặc ngắn hơn. Clip MIDI không bị ảnh hưởng |
+| **Lưới Session** | **Scene theo hàng** (mặc định): mỗi hàng một scene, mỗi cột một track. **Scene theo cột**: mỗi cột một scene, mỗi hàng một track. [Khung Session](../../views/session/#xoay-lưới) đang mở xoay ngay; nút xoay trên thanh công cụ đổi cùng cài đặt này |
+| **Mở bảng chi tiết khi chọn track hoặc clip** | Tắt (mặc định): bấm chỉ chọn, bấm đúp mới mở [bảng chi tiết](../../views/detail-panel/); bảng đang mở sẽ theo lựa chọn. Bật: mọi lần chọn đều mở bảng |

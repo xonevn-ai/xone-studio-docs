@@ -1,0 +1,72 @@
+---
+title: "Physical"
+description: "Tổng hợp modal: một dùi gõ hoặc một chùm noise đánh vào một hoặc hai bộ cộng hưởng bằng gỗ, kim loại, thuỷ tinh, dây hoặc da. Marimba, chuông, kalimba, tiếng gảy và kim loại gõ."
+sidebar:
+  order: 3
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/physical/PhysicalSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/PhysicalInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Physical tạo âm thanh theo cách đồ vật phát ra tiếng: có thứ **đánh** (một dùi gõ, một chùm noise)
+và có thứ **ngân** (một bộ cộng hưởng chỉnh như thanh dầm, phím marimba, dây đàn, mặt trống, tấm
+kim loại hay ống). Đây là nhạc cụ cho đàn gõ, chuông, tiếng gảy và bộ gõ phản ứng theo lực đánh.
+
+<Shot id="devices/instruments/physical/card" alt="Physical, thẻ Exciter" />
+
+**Đường tín hiệu:** dùi gõ + noise → bộ cộng hưởng 1 và bộ cộng hưởng 2 (nối tiếp hoặc song song) →
+đầu ra. Tối đa 8 giọng.
+
+## Exciter
+
+Thứ đánh vào các bộ cộng hưởng.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Mallet** — mức · **Stiff** · **Noise** · **Color** | Một cú gõ: dùi càng cứng càng kích nhiều hài âm cao; noise thêm tiếng tách của cú đánh |
+| **Noise** — kiểu · **Freq** · **Reso** · mức | Một chùm noise qua filter, cho tiếng hơi thở, tiếng vĩ hay tiếng cạo |
+| **Noise Env** — A · D · S · R | Chùm noise biến đổi ra sao; **Env** quét filter của nó |
+
+## Resonator
+
+<Shot id="devices/instruments/physical/resonator" alt="Physical, thẻ Resonator với các thành phần hài của bank" />
+
+Hai bank cộng hưởng đã chỉnh cao độ; bank 2 có thể tắt. Đồ thị hiện các thành phần hài của từng bank
+đúng như engine đang chỉnh — kéo ↔ để đổi **Ratio**, ↕ để đổi **Bright**.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Type** | Chất liệu: **Beam**, **Marimba**, **String**, **Membrane**, **Plate**, **Pipe** |
+| **Decay** | Ngân bao lâu |
+| **Material** | Hài âm cao tắt nhanh hơn hài âm thấp bao nhiêu — từ gỗ đến kim loại |
+| **Bright** | Nghe thấy bao nhiêu phần hài âm cao |
+| **Inharm** | Bẻ các thành phần hài lệch khỏi chuỗi hài âm chuẩn — nghe như chuông |
+| **Ratio** | Cao độ của các thành phần hài so với nốt |
+| **Hit** | Điểm gõ — ở giữa hay ở mép |
+| **Tune** | Cao độ của bank |
+| **Struct** | **1 → 2** (nối tiếp: bank 1 làm bank 2 ngân, như dây đàn trên thân đàn) hoặc **1 + 2** (song song: cả hai cùng bị gõ) |
+| **Mix 1+2** | Cân bằng giữa bank 1 và bank 2 |
+
+## Đầu ra
+
+**Poly** (8 giọng) hoặc **Mono** (cú gõ mới ngắt cú trước), **Tune**, **Fine**, **Note off** (âm
+thanh phản ứng thế nào khi nhả phím), **Volume** và **Pan**.
+
+## Preset
+
+32 preset có sẵn: đàn gõ (**Marimba**, **Vibraphone**, **Xylophone**, **Glockenspiel**,
+**Bass Marimba**, **Balafon**), chuông (**Glass Bell**, **Tubular**, **Church Bell**, **Music
+Box**, **Crystal Chime**, **Gamelan**, **Singing Bowl**, **Wind Chimes**), bộ gõ (**Wood
+Block**, **Hand Drum**, **Steel Drum**, **Log Drum**, **Cowbell**, **Clave**, **Sub Thump**),
+tiếng gảy (**Kalimba**, **Harp Pluck**, **Koto**, **Tine Keys**) và tiếng thổi hoặc kéo vĩ (**Pan
+Flute**, **Blown Bottle**, **Bowed Glass**, **Metal Plate**).
+
+## Mẹo
+
+- **Velocity rất quan trọng:** gõ mạnh hơn làm lộ nhiều hài âm hơn, nên hãy chơi bằng bàn phím hoặc
+  chỉnh velocity trong piano roll.
+- **Từ gỗ sang kim loại:** bắt đầu từ Marimba, tăng dần **Material** và **Inharm**.

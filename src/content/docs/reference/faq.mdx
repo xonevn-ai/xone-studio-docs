@@ -1,0 +1,63 @@
+---
+title: FAQ
+description: Short answers to the questions new XONE Studio users ask most — price, Nota, projects, plug-ins, Vietnamese, privacy.
+sidebar:
+  order: 4
+since: "0.1.0"
+status: done
+---
+
+import At from '@components/At.astro';
+
+## Is XONE Studio free?
+
+<At id="none" /> Yes. XONE Studio is free, and its source code is open under the AGPL-3.0 licence on
+[GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop). The XONE name and logo are XONE's trademarks.
+
+## How is it related to Nota?
+
+<At id="none" /> XONE Studio is developed by XONE from the open-source DAW Nota. It has its own name, icon, data folder,
+update channel and Vietnamese interface; the list is in [What's different](../../start-here/whats-different/).
+Both can be installed on the same computer without sharing settings.
+
+## Can I open projects made in Nota?
+
+<At id="none" /> Yes. Projects and presets keep working in both programs; built-in devices only show shorter names in
+XONE Studio (Volt instead of Nota Volt).
+
+## Which systems does it run on?
+
+<At id="none" /> macOS 12 or later (Apple Silicon and Intel), Windows 10 and 11 (x64 and ARM), and Linux with glibc 2.28 or
+newer (x64 and ARM). See [Install XONE Studio](../../start-here/install/).
+
+## Can I use my VST plug-ins?
+
+<At id="none" /> Yes: VST3, VST2 and, on macOS, Audio Units. See [Plug-ins](../../plugins/). If a project needs a plug-in you
+don't have, XONE Studio keeps its place and settings until you install it.
+
+## How do I switch the interface to Vietnamese?
+
+<At id="cmd:prefs.language" /> Choose **Tiếng Việt** in **Settings ▸ Language**, then restart. It is built in, no download needed. Device and
+control names stay in English.
+
+## Where are my projects and settings?
+
+<At id="none" /> Projects are folders ending in `.nota`, by default in `~/Documents/Nota Projects`. Settings are in
+`%APPDATA%\XONE Studio` (Windows), `~/Library/Application Support/XONE Studio` (macOS) or
+`~/.config/xone-studio` (Linux). See [Projects and saving](../../basics/projects/).
+
+## Will I lose work if it crashes?
+
+<At id="none" /> Rarely much. A recovery copy is kept every 30 seconds or so, and recordings go to disk while you play. See
+[Crash safety and recovery](../../basics/crash-safety/).
+
+## Does XONE Studio send my music anywhere?
+
+<At id="none" /> No. Your projects stay on your computer. XONE Studio goes online to check for updates (you can turn that
+off in [Settings ▸ Updates](../../preferences/updates/)) and when you download languages, plug-ins, sample
+packs, themes or AI models yourself. The MCP server and phone control are off until you turn them on.
+
+## Where do I report a problem?
+
+<At id="none" /> Open an issue on [GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop/issues/new). Attach the log file when
+you can — [Troubleshooting](../troubleshooting/) says where it is.

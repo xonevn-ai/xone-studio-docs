@@ -1,0 +1,67 @@
+---
+title: "Ngôn ngữ"
+description: "Cài đặt ▸ Ngôn ngữ — ngôn ngữ của menu, bảng và thông báo trong XONE Studio: tiếng Anh, hoặc một ngôn ngữ tải về từ nota-translations; áp dụng sau khi khởi động lại."
+sidebar:
+  order: 11
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Language.cs
+  - src/managed/Nota.Application/Localization/UiLanguage.cs
+  - src/managed/Nota.App/LanguageDownloads.cs
+  - src/managed/Nota.Infrastructure/Languages/LanguageCatalog.cs
+  - src/managed/Nota.Infrastructure/Languages/InstalledLanguages.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/language" alt="Cài đặt ▸ Ngôn ngữ" />
+
+
+<At id="cmd:prefs.language" /> Đặt ngôn ngữ cho menu, bảng, hộp thoại, chú thích, thông báo trạng thái và lỗi, cùng
+bảng lệnh của XONE Studio. XONE Studio có sẵn **English** và **Tiếng Việt**: cả hai chạy
+ngoại tuyến và không cần tải. Các ngôn ngữ khác được tải từ
+[nota-translations](https://github.com/nota-daw/nota-translations) của Nota, nơi các dịch giả duy trì chúng.
+Danh sách gồm tiếng Anh, các ngôn ngữ bạn đã có, và — khi XONE Studio đang trực tuyến — các ngôn ngữ có thể
+tải về, mỗi ngôn ngữ ghi bằng tên của chính nó, kèm mức độ phủ của phiên bản này (**99 %**: vài câu mới
+vẫn hiện tiếng Anh).
+
+Chọn một ngôn ngữ chưa có, XONE Studio tải nó về ngay tại chỗ (một thanh nhỏ hiện
+tiến độ), so với checksum đã công bố và lưu lại, nên từ đó trở đi nó chạy ngoại tuyến. Nếu tải
+thất bại, dòng đó ghi lý do và không có gì thay đổi. Khi có bản dịch tốt hơn cho ngôn ngữ của bạn,
+nút **Cập nhật** hiện cạnh danh sách; **Xoá** xoá ngôn ngữ
+đang chọn (XONE Studio quay về tiếng Anh từ lần khởi động sau).
+
+Lựa chọn được lưu và áp dụng ở lần khởi động XONE Studio sau. Ngay sau khi chọn, dòng đó hiện
+**Áp dụng sau khi khởi động lại**, kèm nút nhỏ **Khởi động lại** bên cạnh: nút này đóng XONE Studio theo cách thông thường
+(hỏi trước về thay đổi chưa lưu — huỷ câu hỏi đó thì XONE Studio vẫn mở) rồi mở lại bằng
+ngôn ngữ mới. Chọn lại ngôn ngữ đang chạy thì dòng ghi chú biến mất. Bản XONE Studio
+không tự khởi động lại được (bản dựng phát triển) hiện **Áp dụng ở lần khởi động XONE Studio sau**
+thay vào đó.
+
+Khi tắt **Tự động kiểm tra bản cập nhật** (Cài đặt ▸
+[Cập nhật](../updates/)), XONE Studio không bao giờ tự lên mạng: dòng đó có **Xem các ngôn ngữ
+có sẵn**, và bạn tải một ngôn ngữ bằng cách chọn nó.
+
+**Nạp tệp…** dành cho dịch giả: chọn một tệp ngôn ngữ trên ổ đĩa và XONE Studio chạy bằng ngôn ngữ đó sau
+khi khởi động lại, mỗi lần đều đọc từ chỗ đó, nên bạn có thể sửa rồi khởi động lại để xem thay đổi.
+Các mục nó không dùng được được liệt kê dưới dòng đó (và các mục ấy hiện tiếng Anh). Cách viết và
+công bố bản dịch có trong README của nota-translations.
+
+Những thứ ngôn ngữ không đụng tới:
+
+- **Tên thiết bị và tham số** — "Cutoff", "Attack", "Reverb", "Volt" — giữ tiếng Anh
+  ở mọi ngôn ngữ, như trong từ vựng phòng thu và các bài hướng dẫn. Chú thích và mô tả
+  xung quanh chúng thì được dịch.
+- **Tên do bạn đặt** cho dự án, track, clip, scene và đoạn không bao giờ bị dịch, và
+  ngôn ngữ không bao giờ thay đổi những gì được lưu trong dự án.
+- [XONE Studio Remote](../../control/nota-remote/), mô tả công cụ của [AI điều khiển](../../ai/mcp/) và
+  các tệp nhật ký không được dịch.
+
+Trên Mac, chữ của chính hệ thống — **Ẩn** và **Thoát** trong menu ứng dụng, bảng mở và
+lưu tệp — cũng theo ngôn ngữ, từ lần khởi động sau. Tiếng Anh là mặc định dù hệ điều hành
+dùng ngôn ngữ gì: không có gì thay đổi cho tới khi bạn chọn. Câu chưa có
+bản dịch sẽ hiện tiếng Anh. Trong tiếng Việt, tên thiết bị và các nút điều khiển của chúng giữ tiếng Anh, đúng như
+cách giới làm nhạc Việt vẫn gọi.

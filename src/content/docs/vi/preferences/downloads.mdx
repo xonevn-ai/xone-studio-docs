@@ -1,0 +1,76 @@
+---
+title: "Tải về"
+description: "Cài đặt ▸ Tải về — plug-in miễn phí, gói sample, model AI, giao diện màu cộng đồng và skill cho agent, cài chỉ với một cú bấm."
+sidebar:
+  order: 9
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Downloads.cs
+  - src/managed/Nota.App/PreferencesWindow.Store.cs
+  - src/managed/Nota.App/PreferencesWindow.Samples.cs
+  - src/managed/Nota.App/PreferencesWindow.Models.cs
+  - src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs
+  - src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs
+  - src/managed/Nota.App/SkillsPage.cs
+  - src/managed/Nota.Infrastructure/SkillStore/SkillStore.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+**Tải về** có nhóm riêng trong thanh bên của Cài đặt. Một trang chứa năm loại nội dung tải về,
+chọn bằng công tắc cạnh tiêu đề:
+
+| Mục | Có gì |
+|---|---|
+| **Plug-in** | Plug-in VST3 mã nguồn mở từ kho plug-in của Nota — xem [Tải plug-in](../../plugins/get-plugins/) |
+| **Gói sample** | Gói sample miễn phí, được cấp phép dùng cho mọi loại nhạc — xem [Gói sample](../../library/sample-packs/) |
+| **Model AI** | htdemucs và basic-pitch — xem [Model AI](../../ai/models/) |
+| **Giao diện màu** | Giao diện màu cộng đồng từ kho giao diện màu công khai — xem [Giao diện màu](#giao-diện-màu) |
+| **Skill** | Ghi chú cho agent AI về thiết bị, plug-in, thể loại và workflow — xem [Skill](#skill) |
+
+<Shot id="preferences/downloads" alt="Cài đặt ▸ Tải về ▸ Plug-in" />
+
+Mọi thứ đều tải từ bản phát hành của chính tác giả, được so với checksum đã ghim, rồi mới
+giải nén — không bao giờ chạy trình cài đặt. Bộ lọc và ô tìm kiếm nằm cố định phía trên khi cuộn danh sách.
+Tải về vẫn tiếp tục sau khi đóng Cài đặt: tiến độ chuyển xuống dòng trạng thái của cửa sổ chính,
+kèm dấu × để huỷ.
+
+## Giao diện màu
+
+**Giao diện màu** liệt kê các giao diện màu cộng đồng trong
+[kho giao diện màu của Nota](https://github.com/nota-daw/nota-themes-registry) công khai. Mỗi giao diện hiện
+thẻ xem trước giống trong [Giao diện](../appearance/), để bạn thấy màu trước khi cài. Không
+cần tài khoản GitHub để xem hay cài.
+
+- **Cài** lưu giao diện vào [thư mục giao diện màu](../appearance/#giao-diện-màu-của-riêng-bạn) của bạn. Sau đó thẻ
+  ghi **Đã có trong Giao diện**; bấm **Giao diện** ở trên cùng để sang đó và dùng nó.
+- **Một giao diện màu trên máy đang dùng ID này** nghĩa là bạn đã có một giao diện khác cùng id. XONE Studio
+  để nguyên tệp của bạn.
+- **Làm mới** đọc lại kho. Nếu không, XONE Studio giữ danh sách trong một ngày và dùng nó khi
+  bạn ngoại tuyến. Giao diện XONE Studio không nạp được sẽ bị bỏ qua, và trang cho biết bao nhiêu giao diện bị bỏ qua.
+
+Để chia sẻ giao diện bạn tự làm, xem
+[Gửi giao diện màu lên kho](../appearance/#gửi-giao-diện-màu-lên-kho).
+
+## Skill
+
+**Skill** liệt kê [kho skill của Nota](https://github.com/nota-daw/nota-skill-registry):
+các ghi chú ngắn cho agent AI làm việc trong XONE Studio ([Trợ lý](../../basics/assistant/) hoặc một
+client [MCP](../../ai/mcp/)) biết cách dùng một thiết bị hay plug-in, một thể loại thường được dựng ra sao, hoặc
+cách chạy một workflow như gain staging. Chúng chỉ là văn bản và dữ liệu — không có gì bên trong được chạy.
+
+XONE Studio đã có sẵn các skill về thiết bị, thể loại và workflow: chúng ghi **Có sẵn trong XONE Studio**, chạy được ngoại tuyến
+và không cần cài. Hãy cài những skill XONE Studio chưa có, như skill cho plug-in và thể loại mới.
+
+- Công tắc trên cùng lọc theo loại — **Thiết bị**, **Plug-in**, **Thể loại**, **Workflow** —
+  hoặc hiện những gì bạn **Đã cài**; ô tìm kiếm tìm trong tên, id, tóm tắt và thẻ.
+- **Cài** tải skill về, so với checksum của kho, và đặt nó vào thư mục
+  `skills` trong thư mục dữ liệu của XONE Studio (đường dẫn ở cuối trang). **Cập nhật lên**
+  hiện khi kho có phiên bản mới hơn.
+- **Xoá** xoá skill. Skill có sẵn mà bạn đã thay bằng bản tải về sẽ quay lại.
+- **Làm mới** đọc lại kho. Nếu không, XONE Studio giữ danh sách trong một ngày và dùng nó khi
+  bạn ngoại tuyến; trang cho biết khi nào nó đang hiện danh sách đã lưu.
+
+Agent cũng cài được skill; XONE Studio sẽ hỏi bạn trước — xem
+[Những gì agent xin cài](../../ai/mcp/#cài-đặt-do-agent-yêu-cầu).

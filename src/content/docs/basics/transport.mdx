@@ -1,0 +1,254 @@
+---
+title: Transport
+description: Play, stop and record; tempo, time signature and project key; loop, metronome, count-in, grid and follow.
+sidebar:
+  order: 3
+updated: "0.62.3"
+status: done
+sources:
+  - src/managed/Nota.App/DspMonitor.cs
+  - src/managed/Nota.App/DspAdvanced.cs
+  - src/managed/Nota.App/ClickPatternEditor.cs
+  - src/managed/Nota.App/MetronomeOptions.cs
+  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
+  - src/managed/Nota.App/MainWindow.axaml
+  - src/managed/Nota.App/MainWindow.axaml.cs
+  - src/managed/Nota.App/MainWindow.Input.cs
+  - src/managed/Nota.App/ArrangementView.Controls.cs
+  - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+  - src/managed/Nota.App/MainWindow.Metronome.cs
+  - src/managed/Nota.Application/Editing/SnapGrid.cs
+  - src/managed/Nota.Presentation/ViewModels/TransportViewModel.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+The transport bar runs along the top of the main window. It holds what plays the song and
+the settings that apply to the whole project.
+
+<Shot id="basics/transport-bar" alt="The transport bar" />
+
+## Play, stop, record
+
+| Control | Key | What it does |
+|---|---|---|
+| **Play** | <Kbd>Space</Kbd> | Start playback; <Kbd>Space</Kbd> again stops. |
+| **Pause** | <Kbd>⇧ Space</Kbd> | Stop and leave the playhead where it is; the next Play carries on from there. |
+| **Stop** | <Kbd>Return</Kbd> | Stop, Session clips included. Press it again to jump back to the start of the song. |
+| **Record** | <Kbd>⌘ R</Kbd> | Record onto the armed tracks — see [Recording](../../editing/recording/). |
+
+<At id="ui:transport.play" /> When you stop, the playhead returns to where playback started, so you can listen to the same
+passage again and again. To stop where you are instead, pause with <Kbd>⇧ Space</Kbd> (also
+**Transport ▸ Play / pause**). Click in the ruler to move the playhead somewhere else.
+
+The **position** readout shows bars.beats.sixteenths. Click it to switch to minutes:seconds
+and back. The rulers follow it: the Arrangement's and both clip editors' read in time while the
+readout does.
+
+## Tempo, time signature and key
+
+- <At id="ui:transport.tempo" /> **BPM** — drag up or down to change the tempo in whole steps, or double-click it and type a
+  value with up to two decimals. The range is 20–300 BPM. When the tempo changes during the
+  song — it is drawn on the master's [Tempo lane](../../editing/automation/#tempo) — BPM shows
+  the tempo under the playhead and can't be edited.
+- <At id="ui:transport.tap" /> **Tap** — tap the beat on it to set the tempo by ear. The tempo follows from the second tap
+  and settles as you go on (it averages the last eight); the four dots count the beats. Change
+  pace and it picks up the new tempo right away; pause for three seconds to start a new series.
+  It is also in the command palette as **Tap tempo**, and on a narrow window it is the first of
+  these cells to move into the [⋯ menu](#when-the-bar-is-too-narrow).
+- <At id="ui:transport.time-signature" /> **Time signature** — drag each number; the lower one moves in powers of two
+  (2, 4, 8, 16). The upper number is the beats in a bar: the metronome, the count-in and every
+  view that counts bars follow it — the Arrangement's bar lines and numbers, the clip editors'
+  grids and rulers, the position readout, and the bar.beat fields of the clip panel and Export.
+  Once the song has meter changes on the
+  [time signature track](../../views/arrangement/#time-signature-track), this cell shows the
+  meter under the playhead and can't be dragged: edit the changes on the track.
+- <At id="ui:transport.key" /> **Key** — the project key, saved with the project. Click it to pick a key: choose
+  **Major** or **Minor**, then click the key's note on the keyboard (switching between Major
+  and Minor keeps the note); the picker names the key and its relative. **No key** clears it.
+  With **Transpose to project key** on in the Files tab's menu, loops you drop on the
+  Arrangement are transposed to it; loops are always warped to the project tempo. The phone
+  keyboard of [XONE Studio Remote](../../control/nota-remote/) uses it too.
+
+## Loop
+
+<At id="ui:transport.loop" /> The **Loop** button (two arrows chasing each other) turns looping on or off for the range set
+on the ruler; <Kbd>⌘ L</Kbd> does the same — and
+if clips or a time range are selected, it first sets the loop to them. Drag along the ruler to
+draw a loop range by hand. Double-click the loop range on the ruler to turn looping off without
+losing the range: it stays on the ruler in grey, and another double-click turns it back on.
+
+To change the range, drag one of its ends on the ruler: the cursor turns into a sideways arrow
+and the edge brightens where you can grab it, and the other end stays put. Drag the range
+itself to move it without changing its length. Both snap to the grid; hold <Kbd>⌥</Kbd> to
+place them freely. While you drag, the ruler shows the start, the end and the length.
+
+**Right-click** the ruler to turn looping on or off, loop the selection, or **Clear loop
+region**. Clearing forgets the range (turning the loop off keeps it); clips, notes and
+automation are not touched.
+
+Notes you hold across the loop end keep sounding, and release tails ring on into the next pass.
+
+Open the arrow beside **Record** to check or change the loop recording mode.
+**Overdub** adds notes to earlier passes. In **Replace**, the first new note of a pass
+replaces earlier passes in this take. Opening the menu leaves recording off.
+<Kbd>⌘ ⇧ R</Kbd> switches modes. See [Recording over a loop](../../editing/recording/#recording-over-a-loop).
+
+## Metronome and count-in
+
+<At id="ui:transport.metronome" /> The metronome button (<Kbd>⌘ M</Kbd>) clicks on every beat while you play or record.
+
+**Right-click** it to open the **Metronome** popover. Its header names the part of the song it
+edits — the meter under the playhead, such as **Bar 1 · 4/4** — so with
+[meter changes](../../views/arrangement/#time-signature-track) each part keeps its own pattern
+and grid accents. It has three tabs.
+
+### Click pattern
+
+<Shot id="basics/metronome-pattern" alt="Click pattern with numbered pads, a preset picker and Preview" />
+
+Choose **Default**, a built-in grouping or a saved pattern. Set **Clicks per bar**
+from 1 to 32. Click a numbered pad to cycle through **Strong** (ring), **Normal**
+(dot) and **Muted** (dash). Right-click to choose a level directly.
+
+With the audio device running and playback stopped, choose **Preview** to hear the
+pattern at project tempo. The current pad lights up. **Stop** ends the preview.
+The playhead stays put and nothing is recorded.
+
+Click the bookmark beside the preset picker, enter a name and choose **Save preset**
+or press <Kbd>Return</Kbd>. Recalling the preset also restores both click sounds.
+
+### Sounds
+
+<Shot id="basics/metronome-sounds" alt="The Sounds tab: Strong and Normal rows, each with the sound's name and a Choose… button" />
+
+**Strong** and **Normal** each play the **Built-in click** until you **Choose…** a short audio
+file (up to 2 seconds) for them. The row then shows the file's name and a **×** that goes back
+to the built-in click.
+
+### Options
+
+<Shot id="basics/metronome-options" alt="The Options tab: Count-in, and Grid accents with Subdivisions and numbered chips" />
+
+- **Count-in** — off, 1, 2 or 4 bars of clicks before Play and Record from stop, and before a
+  Session slot records from stop. The count-in sounds even with the metronome off, the
+  position readout counts the bars before the start (−2.1, −1.4 …), and the clicks are never
+  recorded. Stop cancels a count-in. XONE Studio remembers the setting.
+- **Grid accents** — **Subdivisions** splits the bar (1 to 32), and each numbered chip you
+  pick draws a stronger grid line at that subdivision in the Arrangement and the piano roll,
+  say on 1 and 3 of a 4/4 bar. **Clear** appears once something is picked and removes them
+  all.
+
+With a second output pair you can keep the click out of the audience's ears: **Click** in
+[Settings ▸ Outputs](../../preferences/outputs/#output-pairs) sends the metronome and the
+count-in to **Main**, **Cue** or **Both**, and **Click level** sets its level (**Off**, or
+−18 to +6 dB). A click sent to Cue skips the master's devices and is never recorded or
+exported.
+
+## Grid, snap and follow
+
+- <At id="ui:transport.grid" /> **Grid** — the Arrangement's snap grid: it shows the step clips snap to right now (**Auto
+  grid** under it while it follows the zoom). Click it for the grid menu — see
+  [The snap grid](#the-snap-grid).
+- <At id="ui:transport.snap" /> **Snap** (the magnet) — clips snap to the grid while you drag them (<Kbd>⌘ 4</Kbd>). Hold
+  <Kbd>⌥</Kbd> while dragging to place a clip freely just this once.
+- <At id="ui:transport.follow" /> **Follow** — the Arrangement scrolls to keep the playhead in view, and so does the piano roll
+  for a clip in the Arrangement (while recording, on into empty time past the last clip). Also in
+  **View ▸ Follow playhead**. Scroll away while it plays and Follow pauses so you can look around: the button
+  turns into an outline, and <Kbd>P</Kbd>, a click on the button or the next Play picks it up
+  again. It never scrolls under a clip you are dragging.
+- **Show playhead** — <Kbd>P</Kbd> (or **View ▸ Show playhead**) scrolls the Arrangement to the
+  playhead without moving it. When the playhead is off screen, an arrow at that end of the
+  ruler points to it; click the arrow to do the same.
+- **Automation** — shows the automation lanes of the tracks (<Kbd>⌘ ⇧ A</Kbd>). The button
+  next to it hands controls you've moved by hand back to their automation — see
+  [Automation](../../editing/automation/).
+
+### The snap grid
+
+The Arrangement and the clip editors each have a snap grid — the Grid cell here, a chip in
+the clip editor's header there (the piano roll and the audio clip editor share one setting).
+The two settings are separate and XONE Studio remembers them.
+
+- **Auto** (the default) — the step follows the zoom, so you snap to the lines you see:
+  zoom in for eighths and sixteenths, zoom out and clips move by whole bars. **Narrow**,
+  **Medium** and **Wide** set how dense the lines get.
+- **A fixed step** — 1/32, 1/16, 1/8, 1/4, 1/2, 1 bar, 2 bars or 4 bars, whatever the zoom.
+  When it is finer than the lines on screen, its label dims: zoom in to see it.
+- **Triplets** — three steps where there were two (1/8T, 1/16T …), in Auto and fixed alike.
+- **Snap to grid** — the same switch as the magnet.
+
+| Keys | Do |
+|---|---|
+| <Kbd>⌘ 1</Kbd> · <Kbd>⌘ 2</Kbd> | Narrow · widen the grid (in Auto, the density) |
+| <Kbd>⌘ 3</Kbd> | Triplets on / off |
+| <Kbd>⌘ 4</Kbd> | Snap on / off |
+| <Kbd>⌘ 5</Kbd> | Switch between Auto and the last fixed step |
+
+The keys act on the editor you used last — the Arrangement, or the clip editor (piano roll
+or audio) once you've clicked into it — and the status bar says which. While the audio clip
+editor shows **ADSR** or an unwarped clip, nothing there follows a grid, so the keys act on the
+Arrangement. They are also in **Edit ▸
+Grid**.
+
+## The right side
+
+- **MIDI** — [MIDI Learn](../../control/midi-learn/): click it, click a control in XONE Studio, then
+  move a knob on your controller.
+- **Remote** — shows the QR code that connects a phone ([XONE Studio Remote](../../control/nota-remote/)).
+- **DSP** — how much of each audio buffer the engine needs. Near 100% you'll hear dropouts; raise
+  the buffer size or [freeze](../tracks/) a heavy track. Hover it to see the CPU used by the
+  whole XONE Studio process, in the same scale as your system monitor. When the window is narrow, the
+  meter folds to just its number and is the last thing on the row to move into the
+  [⋯ menu](#when-the-bar-is-too-narrow).
+- **Master** — master volume, with the master meter underneath.
+
+<Shot id="basics/dsp-monitor" alt="DSP monitor with buffer history, memory usage and the Audio settings button" />
+
+Click **DSP** on the bar or in **⋯**. In **Overview**, choose 10, 30 or 60 seconds.
+Hover over the graph or focus it and use the arrow keys to inspect a sample.
+The average, sampled peak and dropout count cover the selected interval.
+**Pause** freezes the display while measurements continue. **Reset history**
+clears only this window’s samples. **Audio settings** opens the device controls.
+
+DSP load compares estimated processing time with the time available per buffer.
+**XONE Studio CPU** covers the whole process. The RAM breakdown counts only private
+resident pages under XONE Studio. Shared memory is included once under **Other**.
+**Advanced** groups logical CPUs by core where available. The callback and
+each worker use a separate scale where 100% means one logical CPU.
+A dash means the reading is unavailable.
+
+<Aside type="tip">
+The transport keys work in every XONE Studio window, including a detached device window and the
+Mixer.
+</Aside>
+
+## When the bar is too narrow
+
+When the window is too narrow for the whole bar — or the interface scale too large — the bar
+hides the controls you need least, one after another: first the DSP meter's bar and the word
+**Remote**, then **Tap**, **Key**, **Remote**, **Follow**, **Automation**, **Mixer**, the time signature,
+**MIDI**, **Grid**, **Snap**, loop-record mode, **Loop**, **Master**, and last the **DSP**
+meter. Play, stop, record, the position, the tempo, the metronome and the view keys always
+stay.
+
+Nothing hidden is out of reach: the **⋯** key at the end of the bar lists every hidden
+control, left to right as they sit in the bar, and each works from there as it does on the
+bar. Switches (Loop, Follow, Snap, Automation, Mixer, MIDI learn) are check items with their
+shortcuts, **Grid** and **Time signature** open submenus, **Project key…** opens the key
+picker, **Tap tempo** keeps the menu open so you can tap on, and the **Master** fader drags
+right in the menu. An orange dot on **⋯** tells you something is in it. Widen the window and
+the controls go back to the bar.
+
+At any width the menu ends with **Interface scale** — the same setting as in
+[Settings ▸ Appearance](../../preferences/appearance/#interface-scale), one click away.
+
+## Launch quantize
+
+In the [Session](../../views/session/) view, clips and scenes start on the next bar (or
+another division) so they always land in time. That setting, **Quant**, lives in the Session
+toolbar.

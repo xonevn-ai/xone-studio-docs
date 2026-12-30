@@ -1,0 +1,93 @@
+---
+title: "Nhạc cụ tự viết"
+description: "Nhạc cụ do chính bạn viết: một giọng dưới dạng script ngắn, engine phát theo số nốt cùng lúc bạn chọn, dùng sample của riêng bạn."
+sidebar:
+  order: 18
+since: "0.62.3"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomInstrumentCard.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomInstrumentDsp.cpp
+  - src/native/nota.engine/modules/customdevice/src/intrinsics/Voice.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+
+**Nhạc cụ tự viết** là nhạc cụ do bạn viết. Bạn mô tả một giọng — nó phát gì từ lúc nốt bắt đầu cho
+tới khi tắt hẳn — và XONE Studio phát cùng lúc bao nhiêu giọng như vậy tuỳ bạn yêu cầu. Nó được viết
+bằng cùng một phần nhỏ của JavaScript như [Hiệu ứng tự viết](../../audio-effects/custom/) và chạy
+bên trong engine, nên chơi trực tiếp, clip và xuất tệp đều nghe giống nhau.
+
+Tìm nó trong Browser ở **Nhạc cụ › Custom**, hoặc gõ "custom" trong bảng lệnh. Nhạc cụ mới bắt đầu
+với hai sóng saw lệch cao độ qua một filter low-pass, 8 giọng, cùng các núm **Cutoff**, **Detune** và
+**Release**.
+
+## Thẻ
+
+Mỗi tham số script khai báo là một núm trên thẻ; các núm automation được, nhận MIDI Learn và được lưu
+cùng dự án. Thẻ cho biết đang có bao nhiêu giọng kêu so với số giọng script cho phép. Dưới các núm là
+mỗi hàng cho một sample mà script khai báo: tên, độ dài, **Nạp…** và **Xoá**. Khi script không chạy,
+thẻ cho biết lý do — chưa có script, script từ một XONE Studio khác mà bạn chưa cho phép (**Cho
+phép**), hoặc script đã bị tắt (**Bật**) — và nhạc cụ im lặng. **Sửa** trên đầu thẻ mở script.
+
+## Sửa script
+
+Trình soạn là cùng cửa sổ với các thiết bị tự viết khác; đầu cửa sổ cho biết script có bao nhiêu
+giọng. **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, trên Mac là <Kbd>⌘</Kbd>+<Kbd>S</Kbd>) thay phiên
+bản mới vào ngay khi đang phát: các nốt đang kêu tắt dần trong 10 ms và các nốt tiếp theo phát bằng
+script mới. Mỗi lần áp dụng là một bước hoàn tác.
+
+```js
+export default device({
+  kind: "instrument",
+  name: "Two saws",
+  voices: 8,
+  params: { cutoff: hz(2400, 40, 18000), release: ms(300, 5, 4000) },
+  voice: {
+    process() {
+      const env = adsr(note.gate, 5, 200, 0.7, release);
+      const osc = (saw(note.hz * 1.004) + saw(note.hz / 1.004)) * 0.25;
+      const out = lowpass(osc, smooth(cutoff), 0.7) * env * note.velocity;
+      return [out, out];
+    },
+  },
+});
+```
+
+- **`voices`** (1–64) là số nốt phát cùng lúc.
+- **`voice.process()`** chạy một lần mỗi sample cho mỗi giọng đang kêu và trả về một giá trị hoặc
+  `[left, right]`. **`voice.noteOn()`** chạy khi một nốt bắt đầu giọng của nó và
+  **`voice.noteOff()`** khi nốt được nhả; cả hai đều tuỳ chọn.
+- **`note`** là nốt của giọng: `pitch`, `hz`, `velocity` (0–1), `gate` (1 khi đang giữ, rồi về 0),
+  và với bộ điều khiển MPE thì có `pressure` và `slide`, riêng cho từng nốt — `hz` bám theo pitch bend
+  riêng của nốt.
+- Mỗi giọng có bản sao riêng của mọi oscillator, filter và envelope trong script, và của mọi thứ
+  `noteOn` gán; nốt mới khởi động tất cả lại từ đầu.
+- **`adsr(gate, attack, decay, sustain, release)`** là một envelope (thời gian tính bằng ms) bám theo
+  gate.
+
+Khi mọi giọng đều bận, nốt mới lấy một giọng theo cách các nhạc cụ có sẵn của XONE Studio vẫn làm:
+giọng đang phát đúng cao độ đó, rồi một giọng rảnh, rồi giọng đã nhả lâu nhất, rồi giọng cũ nhất. Một
+giọng kết thúc khi nốt của nó đã nhả và nó đã im lặng được 50 ms.
+
+## Sample
+
+`const kick = sample()` ở đầu script khai báo một ô sample, tối đa 8 ô. Mỗi ô là một hàng trên thẻ:
+**Nạp…** chọn một tệp âm thanh, hoặc thả tệp từ Browser lên hàng đó. Âm thanh được lưu dạng mono, dài
+tối đa 10 phút, và lưu cùng dự án, nên phát được cả trên máy khác. Trong một giọng:
+
+- `kick.play(speed, loop)` phát sample từ đầu nốt (`speed` 1 là cao độ gốc; `loop` 1 là lặp).
+  `const [l, r] = kick.play(1)` cho hai giá trị.
+- `kick.read(position, channel)` đọc một frame ở bất kỳ đâu trong sample.
+- `kick.length` (số frame) và `kick.rate` (tần số lấy mẫu gốc của nó).
+
+Ô trống phát ra im lặng. Nạp sample không phải là một bước hoàn tác, nhưng hoàn tác một lần sửa sẽ
+lấy lại sample nhạc cụ có lúc đó.
+
+## Patch và thẻ
+
+Mở **Patch** để dựng thiết bị bằng các hộp và dây nối, hoặc **Thẻ** để bố trí các núm. Xem [Patch và thẻ thiết bị](../../custom-devices/) để biết cách dùng trình soạn và thư viện.

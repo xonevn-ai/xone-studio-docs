@@ -1,0 +1,59 @@
+---
+title: "Flanger"
+description: "Flanger — filter răng lược trên một delay ngắn được LFO quét. Feedback dương cho tiếng phản lực kinh điển, âm cho tiếng ống rỗng; tự do hoặc theo nhịp, có độ lệch stereo."
+sidebar:
+  order: 23
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/flanger/Flanger.h
+  - src/managed/Nota.App/DeviceCards/Bodies/FlangerDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Flanger trộn âm thanh với một bản sao của chính nó, trễ từ một phần nhỏ mili giây tới vài
+mili giây. Độ trễ thay đổi liên tục, và một hàng khe notch hình răng lược quét lên quét xuống: tiếng vút của máy bay phản lực.
+
+<Shot id="devices/audio-effects/flanger/card" alt="Flanger: LFO, đáp tuyến răng lược trực tiếp và đường delay" />
+
+**Bố cục:** đáp tuyến răng lược, bên dưới là độ trễ qua hai chu kỳ, chiếm phần giữa; bên cạnh là
+**Delay**, **Feedback** và **Depth**, bên dưới là dạng sóng và các nấc feedback − / 0 / +.
+Bảng bên phải là **LFO**: Hz / Sync trên thanh tiêu đề, tốc độ viết chữ lớn,
+**Rate**, **Stereo**, khe notch đầu tiên và độ sâu khe. Dưới bảng là núm **Dry/Wet**. Công tắc
+**S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: răng lược nằm trên dạng sóng, cùng **Rate**,
+**Delay**, **Feedback** và **Dry/Wet**.
+
+## LFO
+
+| Điều khiển | Tác dụng |
+|---|---|
+| Dạng sóng | Sine, tam giác hoặc răng cưa |
+| **Hz** / **Sync** | Tự do, 0.02–8 Hz, hoặc theo nhịp từ 2 ô nhịp tới 1/16 (có nốt chấm dôi và chùm ba) |
+| **Rate** | Tốc độ, kèm chu kỳ của nó |
+| **Stereo** | LFO của kênh phải chạy sau kênh trái 0–180° — càng lớn càng rộng |
+
+## Cửa sổ
+
+Đáp tuyến răng lược trực tiếp của L và R — kéo một khe notch sang trái phải để đổi **Delay**, lên xuống để đổi
+**Feedback** — và bên dưới là độ trễ của cả hai kênh qua hai chu kỳ.
+
+## Đường delay
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Delay** | Độ trễ gốc, 0.1–8 ms — vị trí của răng lược |
+| **Depth** | LFO quét nó xa cỡ nào |
+| **Feedback** | Hai chiều, có các nấc − / 0 / +. **Dương** làm các đỉnh sắc hơn — tiếng phản lực kinh điển; **âm** lật ngược răng lược — rỗng, như tiếng trong ống. Gần ±95 % thì ngân như kim loại |
+| **Mix** | 0 là dry · 50 % cho khe notch sâu nhất · 100 % chỉ có wet, thành vibrato thuần |
+
+Cột bên phải hiện vùng quét của khe notch đầu tiên và độ sâu khe; dòng trạng thái ghi tên chế độ.
+
+## Preset
+
+31 preset có sẵn: phản lực (**Jet Plane**, **Slow Jet**, **Takeoff**, **Tape Flange**, **Negative Jet**,
+**Drum Bus Jet**), nhẹ nhàng (**Gentle Sweep**, **Subtle Motion**, **Wide Stereo**, **Mono Sweep**, **Vocal
+Air**, **Pad Space**), rỗng (**Hollow Bar**, **Hollow Tube**, **Inside Out**, **Half-Bar Hollow**),
+kim loại (**Tin Robot**, **Metal Ring**, **Laser Zap**, **Comb Drone**, **Siren**), theo nhịp (**Quarter
+Swirl**, **Two-Bar Sweep**, **Eighth Pulse**, **Dotted Drift**, **Triplet Shimmer**) và các preset khác
+(**Vibrato**, **Flange Chorus**, **Doubler Wobble**, **Guitar Classic**, **Bass Swirl**).

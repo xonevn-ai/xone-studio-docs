@@ -1,0 +1,53 @@
+---
+title: Hoàn tác và nhập giá trị
+description: Hoàn tác và làm lại, và các cách đặt giá trị chính xác — kéo, bước nhỏ, gõ số và đặt lại.
+sidebar:
+  order: 5
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/DeviceCardKit.cs
+  - src/managed/Nota.App/DeviceCards/DeviceParamControls.cs
+  - src/native/nota.engine/modules/engine/src/automation/EngineAutomation.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+
+## Hoàn tác và làm lại
+
+**Sửa ▸ Hoàn tác** (<Kbd>⌘ Z</Kbd>) và **Sửa ▸ Làm lại** (<Kbd>⌘ ⇧ Z</Kbd>) áp dụng cho mọi chỉnh sửa:
+nốt và clip, track, thiết bị và cài đặt của chúng, automation, clip và scene trong Session,
+các đoạn của Arrangement. Một thao tác là một bước — kéo nhiều clip, hay xoay một núm từ
+giá trị này sang giá trị khác, hoàn tác trong một lần. Tương tự với việc chuyển thiết bị giữa **A** và **B**,
+gõ một giá trị, một lần xoay núm trên bộ điều khiển MIDI (kết thúc khi núm đứng yên một
+giây), một lần chạm trên XONE Studio Remote, và mỗi thay đổi do trợ lý AI thực hiện.
+
+Send không nằm trong đó: send là mức tín hiệu trực tiếp, nên di chuyển send không phải là một bước, dù bạn chỉnh nó ở
+đầu track, Mixer, mixer của Session hay thẻ **Send**. Mute, solo và các
+thiết bị bên trong rack cũng vậy.
+
+Muốn quay lại xa hơn mức Hoàn tác với tới — chẳng hạn bản mix hôm qua — hãy dùng
+[lịch sử phiên bản](../version-history/).
+
+## Đặt giá trị
+
+Núm, thanh giá trị và ô số trong toàn XONE Studio đều hoạt động như nhau:
+
+| Làm thế này | Để |
+|---|---|
+| Kéo lên / xuống | Đổi giá trị |
+| Kéo trong khi giữ <Kbd>⌘</Kbd> hoặc <Kbd>⇧</Kbd> | Đổi theo bước nhỏ |
+| Bấm đúp vào núm | Đặt lại về mặc định |
+| <Kbd>⌥</Kbd>-bấm vào nút điều khiển, hoặc bấm đúp vào con số bên cạnh | Gõ giá trị chính xác |
+
+Khi gõ, có thể kèm đơn vị: `-6`, `1.5k`, `250 ms`, `-3 dB`, `L 30`, `1/16`. <Kbd>Return</Kbd>
+đặt giá trị, <Kbd>Esc</Kbd> để huỷ. Cách này dùng được trong thẻ thiết bị, trình sửa clip và macro
+của rack.
+
+Cần gạt và thanh pan của track cũng về mặc định khi bấm đúp.
+
+## Automation và MIDI
+
+Mọi giá trị xoay được cũng có thể [automation](../../editing/automation/) hoặc gán cho
+một nút phần cứng bằng [MIDI Learn](../../control/midi-learn/).

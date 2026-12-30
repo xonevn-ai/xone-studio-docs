@@ -1,0 +1,226 @@
+---
+title: Session
+description: Lưới clip để diễn live và phác ý tưởng — phát clip và scene, chế độ phát, follow action, tempo theo scene, thu Session và mixer dưới lưới.
+sidebar:
+  order: 2
+since: "0.50.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/SessionView.cs
+  - src/managed/Nota.App/SessionView.Grid.cs
+  - src/managed/Nota.App/SessionView.Inspector.cs
+  - src/managed/Nota.App/SessionView.Toolbar.cs
+  - src/managed/Nota.App/SessionView.Mixer.cs
+  - src/managed/Nota.App/SessionView.Axis.cs
+  - src/native/nota.engine/modules/engine/src/session/SessionPlayer.h
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Khung Session là một lưới clip: mỗi track một **cột**, mỗi scene một **hàng**. Mỗi clip lặp mãi cho tới
+khi bạn phát clip khác trong cùng cột, nhờ vậy có thể thử ghép các phần với nhau, jam, và dựng cả bài
+ngay lúc diễn.
+
+<Shot id="views/session" alt="Khung Session: các scene Intro, Verse và Drop, lưới clip, inspector bên phải và mixer dưới lưới" />
+
+## Phát clip
+
+- <At id="ui:session" /> **Bấm** một ô để chọn nó; bấm hình tam giác **▶** của ô để phát.
+- Phát cả một hàng bằng **▶** cạnh tên scene ở bên trái.
+- Nút **■** ở đáy mỗi cột dừng track đó; **Dừng tất cả** (hoặc **Dừng mọi clip** dưới lưới) dừng mọi
+  thứ. **Dừng** của transport (<Kbd>Return</Kbd>) cũng dừng các clip, ngay lập tức.
+- <Kbd>Return</Kbd> phát thứ đang được chọn.
+- Gán một pad hay một nút trên bộ điều khiển cho **▶** của clip hoặc scene bằng
+  [MIDI Learn](../../control/midi-learn/#clip-và-scene-trong-session).
+
+Clip và scene bắt đầu khớp nhịp với bài: ở ô nhịp kế tiếp, hoặc theo **Quant** trên thanh công cụ —
+**Không**, 1/16 … 1/2, **1 ô nhịp**, 2, 4 hoặc 8 ô nhịp. Hình bánh tiến độ của clip cho biết nó đang ở đâu
+trong vòng lặp của chính nó. Track đã mute (hoặc bị im vì track khác solo) cũng phát và dừng đúng lúc, và
+clip của nó giữ đúng vị trí, nên khi bỏ mute nó vẫn khớp nhịp. Khi loop của transport đang bật, điểm đầu
+loop cũng được tính là điểm phát, nên một loop ngắn không có vạch ô nhịp bên trong sẽ không bắt clip
+chờ mãi.
+
+### Huỷ lệnh phát chưa bắt đầu
+
+Cho tới điểm phát, clip hay scene vừa được phát chỉ đang chờ — **▶** của nó nhấp nháy. Lỡ chọn nhầm?
+**<Kbd>Alt</Kbd>-bấm** vào **▶** đang nháy (hoặc bấm chuột phải vào ô hay scene rồi chọn
+**Huỷ lệnh phát**) trước điểm phát. Nó sẽ không bao giờ bắt đầu, mọi thứ đang phát vẫn chạy tiếp ở đúng
+chỗ trong vòng lặp; transport vẫn chạy.
+
+- Huỷ một **scene** là rút lại toàn bộ: các clip của nó không bắt đầu, những track lẽ ra bị nó dừng
+  (ô trống có nút dừng) vẫn phát tiếp, thay đổi tempo / loại nhịp của nó không được áp dụng và follow
+  action của nó không bao giờ chạy. Một follow của scene đang chạy từ trước vẫn tiếp tục; nếu chính follow
+  đó đã phát scene bạn vừa huỷ thì follow của scene dừng tại đó và scene hiện tại tiếp tục phát.
+- <Kbd>Alt</Kbd>-bấm vào ô của một **group** để huỷ các lệnh phát đang chờ của những track trong group ở
+  scene đó.
+- Bấm **lần nữa** vào clip hay scene đang chờ thì nó vẫn chờ — bấm đúp vội vàng không bao giờ huỷ
+  thứ gì.
+- **■** của cột vẫn dừng track: lệnh phát đang chờ ở đó bị bỏ và clip đang phát dừng tại điểm phát.
+  **Dừng tất cả** cũng bỏ thay đổi tempo của scene đang chờ.
+- Khi clip đã bắt đầu thì không huỷ được nữa; dừng nó bằng **■** như thường.
+
+## Lưới
+
+Cột mang tên và màu của track; clip có tên, màu, bản xem trước nốt hoặc dạng sóng, và độ dài tính bằng ô
+nhịp. Track group là một cột phát được, và nó thu gọn các track bên trong. Return và master nằm cuối
+hàng.
+
+| Thao tác | Để |
+|---|---|
+| Phím mũi tên | Chuyển vùng chọn giữa các ô và scene, đúng như bạn thấy trên màn hình |
+| Bấm đúp một ô | Sửa clip; ô MIDI trống thì được thêm clip mới |
+| Kéo clip sang ô khác | Di chuyển — giữ <Kbd>⌥</Kbd> thì chép |
+| Kéo scene lên hoặc xuống (sang ngang khi lưới đã xoay) | Đổi thứ tự scene |
+| <Kbd>⌘ C</Kbd> <Kbd>⌘ X</Kbd> <Kbd>⌘ V</Kbd> | Chép, cắt, dán clip (clip đã cắt sẽ di chuyển khi dán) |
+| <Kbd>⌘ D</Kbd> | Nhân đôi clip xuống ô bên dưới, hoặc nhân đôi scene xuống ngay dưới nó |
+| <Kbd>⌘ I</Kbd> | Chèn một scene dưới vùng chọn |
+| <Kbd>F2</Kbd> | Đổi tên clip hoặc scene đang chọn |
+| <Kbd>Delete</Kbd> | Xoá clip hoặc scene đang chọn |
+| Bấm đúp đầu cột | Đổi tên track |
+| Bấm đầu cột của return hoặc master | Chọn nó: thiết bị của nó mở ở khung bên dưới |
+| Bấm chuột phải vào đầu cột, một ô hoặc chỗ trống của lưới | Thêm track nhạc cụ, audio hoặc return, đổi tên hay xoá track |
+
+Có thể chèn, nhân đôi, gom và di chuyển scene ngay khi nhạc đang phát. **Gom thành scene**
+chép các clip đang phát lúc đó vào một scene mới.
+
+Ô audio là clip audio đầy đủ: bấm đúp một ô để mở cùng
+[trình sửa clip audio](../../editing/audio-clips/) như trong Arrangement.
+
+## Xoay lưới
+
+<At id="ui:session" /> Lưới chạy được theo cả hai chiều. Chọn trong [Cài đặt ▸ Chỉnh sửa](../../preferences/editing/)
+ở mục **Lưới Session**, hoặc bấm phím xoay (hình một hàng xoay thành cột) trên thanh công cụ, cạnh
+phím inspector:
+
+| Lựa chọn | Bố cục |
+|---|---|
+| **Scene theo hàng** | Mỗi scene một hàng, mỗi track một cột (mặc định) |
+| **Scene theo cột** | Mỗi scene một cột, mỗi track một hàng — như các đoạn nối nhau trên trục thời gian |
+
+Với **Scene theo cột**, tên scene và **▶** của chúng chạy ngang phía trên, **+ Scene** ở cuối. Tên track
+nằm bên trái và đứng yên khi cuộn ngang. **■** của mỗi track và
+[các phần mixer](#mixer-dưới-lưới) của nó nằm ở đầu phải của hàng, phía trên có **Tất cả** (dừng mọi
+clip). Mọi thứ khác vẫn y như cũ, chỉ xoay đi: clip, group, return và master, kéo clip và scene (scene kéo
+sang ngang), thả từ Browser và inspector.
+
+Phím mũi tên đi theo những gì bạn thấy: ← và → chuyển giữa các scene, ↑ và ↓ giữa các track. Các lệnh
+**Chọn scene trước / kế tiếp** và **Chọn track trước / kế tiếp** giữ nguyên nghĩa dù xoay chiều nào, nên nút
+trên bộ điều khiển hay phím tắt gán cho chúng vẫn bước theo scene và theo track.
+
+Lựa chọn này thuộc về máy tính này, không thuộc về dự án. [XONE Studio Remote](../../control/nota-remote/#scenes)
+xoay lưới theo, trừ khi bạn chọn bố cục riêng ngay trên điện thoại.
+
+<Shot id="views/session-across" alt="Khung Session đã xoay: mỗi scene một cột với các nút phát chạy ngang phía trên, mỗi track một hàng, tên ở bên trái, nút Dừng và mixer ở bên phải" />
+
+## Inspector
+
+<At id="ui:session" /> Khung bên phải sửa thứ đang được chọn.
+
+**Một clip:**
+
+- **Độ dài** — clip lặp dài bao lâu. Chọn sẵn một mức từ mũi tên cạnh đó (1 phách tới
+  64 ô nhịp), kéo giá trị lên hoặc xuống (mỗi bước một phách; giữ <Kbd>⇧</Kbd> thì một nốt móc kép), hoặc
+  bấm đúp rồi gõ ô nhịp.phách — `3` là 3 ô nhịp, `1.1` là một ô nhịp và một phách. Clip lặp được
+  từ một phần tư phách tới 256 ô nhịp.
+- Chế độ **Phát** — **Trigger** (bắt đầu và phát mãi), **Gate** (phát trong lúc giữ),
+  **Toggle** (bắt đầu / dừng sau mỗi lần phát) hoặc **Repeat** (phát lại khớp nhịp trong lúc giữ).
+- **Quantize** — quantize khi phát riêng của clip, hoặc dùng mức chung.
+- **Legato** — tiếp quản từ clip đang phát ở cùng vị trí thay vì bắt đầu
+  từ đầu.
+- **Loop** — tắt thì clip chỉ phát một lần.
+- **Velocity %** — velocity khi phát (từ pad hay phím đàn) tác động lên clip bao nhiêu.
+- **Follow action** — điều xảy ra sau khi clip đã phát được một lúc: hai hành động **A** và
+  **B**, có tỉ lệ giữa hai bên và một khoảng thời gian. Các hành động: **Kế tiếp**, **Lặp lại**, **Trước đó**,
+  **Đầu tiên**, **Cuối cùng**, **Bất kỳ**, **Khác**, **Dừng** và **Nhảy tới** một scene.
+- **Màu**, **Đổi tên**, **Nhân đôi**, **Xoá**, **Sang Arrangement**.
+
+**Một scene:** tên và màu, **Tempo** và **Loại nhịp** được áp dụng khi scene phát
+(**Phát mà không đổi tempo** bỏ qua chúng), và **Kế tiếp sau** — chuyển sang scene kế tiếp
+sau một số ô nhịp.
+
+**Một ô trống:** **Chèn clip MIDI**, **Dán**, **Thu vào đây**, **Nút dừng** — tắt nó đi thì phát scene
+này sẽ để track đó phát tiếp thay vì dừng lại — và **Độ dài lượt thu**, độ dài của lượt thu kế tiếp
+vào ô này (xem [Độ dài lượt thu cho từng ô](#độ-dài-lượt-thu-cho-từng-ô)).
+
+### Đặt độ dài clip
+
+Độ dài của clip Session là độ dài vòng lặp của nó. Đặt được ở ba chỗ; mỗi lần đổi là một bước hoàn tác,
+và rút ngắn clip vẫn giữ các nốt nằm quá điểm cuối mới, nên chúng quay lại khi clip dài ra:
+
+- **Độ dài** của clip trong inspector (ở trên);
+- menu chuột phải của clip: **Gấp đôi độ dài** và **Giảm nửa độ dài** (clip MIDI), bị làm mờ
+  khi kết quả dài hơn 256 ô nhịp hoặc ngắn hơn một phần tư phách;
+- [trình sửa clip](../../editing/piano-roll/#giới-hạn-clip): kéo điểm cuối của clip trên
+  thước, hoặc đặt **Độ dài** ở phần **Clip** của khung bên.
+
+Công tắc **Follow** trên thanh công cụ bật hoặc tắt mọi follow action cùng lúc.
+
+Để giữ riêng một clip — chẳng hạn kéo dài một đoạn solo — dùng công tắc ở bên phải tiêu đề **Follow
+action** trong inspector, hoặc **Tạm tắt follow action** trong menu chuột phải của clip. Clip vẫn lặp
+và vẫn phát bằng tay được; mọi clip khác vẫn follow như thường. Hành động, tỉ lệ, đích Nhảy tới và thời
+gian của nó giữ nguyên (mờ đi dưới **Đang tạm tắt**, vẫn sửa được), và ô hiện một vòng tạm tắt cạnh độ dài.
+Bật lại (hoặc **Bật lại follow action**) thì hành động chạy đúng chỗ nó lẽ ra chạy nếu không tạm tắt: ở
+bội số kế tiếp của khoảng thời gian tính từ lúc clip được phát — khoảng 2 ô nhịp được bật lại ở ô nhịp 7
+sẽ chạy ở đầu ô nhịp 9, không bao giờ chạy ngay để đuổi kịp. Trạng thái tạm tắt được lưu cùng dự án.
+
+## Thu vào ô
+
+<At id="ui:session" /> Bật sẵn thu một track, chọn một scene, rồi bấm **Thu Session**: XONE Studio thu vào ô của
+track đó ở scene đã chọn. Bấm **Thu Session** lần nữa để giữ lượt thu — lượt thu không giới hạn sẽ được cắt
+tròn theo ô nhịp. Hoặc đặt **Cố định** là 1, 2, 4 hay 8 ô nhịp, lượt thu sẽ tự dừng.
+
+Khi transport đang dừng và có đặt [đếm trước](../../basics/transport/#máy-đếm-nhịp-và-đếm-trước),
+ô hiện **Thu sau…** trong lúc tiếng đếm vang lên và lượt thu bắt đầu khi đếm xong. Nốt bạn bắt đầu
+trong lúc đếm trước mà vẫn còn giữ khi đó sẽ được thu từ đầu lượt thu. Bấm Dừng trong lúc đếm trước thì
+huỷ lượt thu và để ô trống. Khi transport đã chạy sẵn thì không có đếm trước: lượt thu bắt đầu theo
+quantize khi phát — và dừng một lượt thu MIDI trước thời điểm đó cũng huỷ nó theo cách tương tự.
+
+### Độ dài lượt thu cho từng ô
+
+**Cố định** là một độ dài cho mọi lượt thu. Muốn có sẵn các ô cho những độ dài khác nhau — chẳng hạn
+3 ô nhịp ở ô này và 8 ở ô kia — chọn một ô trống rồi đặt **Độ dài lượt thu** của nó trong
+inspector (hoặc bấm chuột phải vào ô và chọn ở mục **Độ dài lượt thu**):
+
+- **Chung** — theo **Cố định** trên thanh công cụ; inspector hiện giá trị hiện tại của nó, ví dụ
+  **Chung (4 ô nhịp)**. Mọi ô đều bắt đầu ở đây.
+- **Để ngỏ** — thu cho tới khi bạn dừng, kể cả khi đang bật **Cố định**.
+- **1, 2, 3, 4, 8** hoặc **16 ô nhịp**, rồi tinh chỉnh ở **Ô nhịp · phách** (kéo hoặc
+  bấm đúp để gõ). Một ô nhận từ 1 phách tới 64 ô nhịp, tính theo loại nhịp đang có hiệu lực
+  khi lượt thu bắt đầu.
+
+Lưới hiện độ dài ngay trên ô trống. Lượt thu kế tiếp vào ô đó bắt đầu theo quantize khi phát như
+thường, tự dừng khi đủ độ dài rồi lặp lại — tempo, **Cố định**, các ô khác và các clip đã có vẫn giữ
+nguyên. Nhiều ô cùng thu thì mỗi ô dừng theo độ dài của riêng nó. Dừng lượt thu như vậy trước khi đủ độ
+dài thì phần đã thu được cắt tròn theo ô nhịp.
+
+Độ dài thuộc về ô, không thuộc về clip: huỷ lượt thu trong lúc đếm trước hay thu lại
+(<Kbd>⌘ .</Kbd>) đều không đổi nó, nó vẫn nằm ở ô bên dưới clip mà lượt thu để lại, và hiện lại khi bạn
+xoá clip đó hoặc hoàn tác lượt thu. Đổi độ dài là một bước hoàn tác, và được lưu cùng dự án. Thu đè lên
+clip (overdub) thì giữ độ dài của clip.
+
+## Mixer dưới lưới
+
+Dưới lưới là mixer cho từng cột (khi lưới đã xoay thì ở đầu phải mỗi hàng). Hiện hoặc ẩn các phần của nó
+bằng **I/O**, **Send** và **Mixer** trên thanh công cụ: đầu vào và đầu ra, send tới từng return, pan,
+âm lượng, mute, solo, [Cue](../mixer/#cue-bản-mix-của-riêng-bạn) và bật sẵn thu. Lượng send và âm lượng ghi ngay trong
+thanh của chúng. Clip phát trên track đang ở trong Cue sẽ được nghe trong Cue.
+
+## Session và Arrangement
+
+Một track phát hoặc clip Session, hoặc các clip Arrangement của nó. Phát một ô là track chuyển sang
+Session; **Về Arrangement** trả mọi track về, còn nhãn **Arr** trên một cột chỉ trả riêng track đó.
+
+Để biến một màn diễn thành bản Arrangement, hãy diễn khi đang bật **Thu**: mọi clip bạn phát đều
+nằm lại trên Arrangement đúng chỗ nó đã phát. Xem
+[Thu màn diễn Session](../../editing/recording/#thu-phần-biểu-diễn-session-vào-arrangement).
+
+Clip chép được theo cả hai chiều — <Kbd>⌘ ⇧ C</Kbd> gửi clip, ô group hoặc scene đang chọn sang
+Arrangement tại con trỏ phát. Xem [Chép, dán và kéo](../../editing/clipboard/).
+
+<Aside>
+Điện thoại cũng phát được clip và scene — xem [XONE Studio Remote](../../control/nota-remote/).
+</Aside>

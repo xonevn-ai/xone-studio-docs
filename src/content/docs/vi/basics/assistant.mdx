@@ -1,0 +1,114 @@
+---
+title: Trợ lý
+description: Hỏi cách làm một việc bằng lời của bạn — câu trả lời lấy từ sách hướng dẫn này, ngay trong XONE Studio, và Chỉ cho tôi trỏ đúng nút cần dùng.
+sidebar:
+  order: 7
+since: "0.61.0"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.Assistant.cs
+  - src/managed/Nota.App/Assistant/AssistantView.cs
+  - src/managed/Nota.App/Assistant/MarkdownView.cs
+  - src/managed/Nota.App/Assistant/ShowMeController.cs
+  - src/managed/Nota.Application/Assistant/ManualSearch.cs
+  - src/managed/Nota.Presentation/Assistant/AnchorRegistry.cs
+  - src/managed/Nota.App/PreferencesWindow.Assistant.cs
+  - src/managed/Nota.App/Assistant/AssistantTools.cs
+  - src/managed/Nota.App/Assistant/ConfirmationCard.cs
+  - src/managed/Nota.Infrastructure/Assistant/ChatStore.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Trợ lý trả lời câu hỏi về XONE Studio dựa trên sách hướng dẫn này, ngay trong ứng dụng. Nó nằm ở
+bên phải cửa sổ chính, cao bằng cả vùng làm việc, và chạy không cần mạng — sách hướng dẫn
+có sẵn trong XONE Studio, nên không cần internet hay model AI nào. Kết nối một
+[mô hình ngôn ngữ](#kết-nối-mô-hình-ngôn-ngữ) thì Trợ lý còn tự viết câu trả lời và có thể
+[làm việc trong dự án](#hỏi-và-thực-hiện).
+
+
+<Shot id="basics/assistant" alt="Bảng Trợ lý ở bên phải cửa sổ chính, trả lời “làm sao thu nhiều lượt” bằng các mục của sách hướng dẫn" />
+
+## Mở Trợ lý
+
+<At id="ui:transport.assistant" /> Bấm phím hình bong bóng thoại trên thanh transport, chọn
+**Xem ▸ Trợ lý**, hoặc nhấn <Kbd>⌘ ⇧ H</Kbd> (<Kbd>Ctrl Shift H</Kbd> trên Windows và Linux).
+Làm lại thao tác đó để đóng. Kéo mép trái để bảng rộng hay hẹp hơn; XONE Studio nhớ
+độ rộng và việc bảng đang mở hay đóng. Khi cửa sổ hẹp, phím này chuyển vào
+[menu ⋯](../transport/#khi-thanh-quá-hẹp) của thanh transport.
+
+## Đặt câu hỏi
+
+Gõ điều bạn muốn làm bằng lời của mình — *làm sao để bass nhỏ lại mỗi khi kick đánh*,
+*как записать несколько дублей* — rồi nhấn <Kbd>Return</Kbd> (<Kbd>⇧ Return</Kbd> để xuống
+dòng). Câu trả lời trích hai ba mục của sách hướng dẫn trả lời câu hỏi đó, mỗi mục kèm
+đường dẫn tới trang của nó. Câu hỏi tiếng Nga nhận sách hướng dẫn tiếng Nga, câu hỏi tiếng Anh nhận
+sách tiếng Anh. Gõ sai chính tả, nhầm bố cục bàn phím hay dùng dạng từ khác đều được bỏ qua. Nếu
+sách hướng dẫn không có gì phù hợp, câu trả lời sẽ nói vậy và dẫn tới sách hướng dẫn.
+
+Câu trả lời trình bày như sách hướng dẫn: tiêu đề, danh sách, bảng, phím tắt và các hộp ghi chú,
+mẹo và cảnh báo. Bôi đen chữ để chép một phần, hoặc dùng phím sao chép dưới câu trả lời để chép toàn bộ.
+<At id="ui:assistant.clear" /> Phím **+** ở trên cùng mở cuộc trò chuyện mới. Không có model thì
+cuộc trò chuyện không bao giờ được lưu và mất khi bạn thoát; có model, xem [Cuộc trò chuyện](#cuộc-trò-chuyện).
+
+## Chỉ cho tôi
+
+Dưới mục giải thích cách làm một việc, **Chỉ cho tôi** dẫn bạn đi từng bước. Mỗi bước
+mở thứ cần dùng — đúng khung xem, Mixer, bảng Detail hay một thẻ Browser — và
+viền cam nút điều khiển; bảng hiện *Bước 2/4* kèm **Quay lại**, **Kế tiếp** và
+**Xong**. Tự làm bước đó ngay trên nút điều khiển, rồi bấm **Kế tiếp**. Nếu một bước cần chuẩn bị
+trước, như chọn một track, bảng sẽ nói và trỏ tới chỗ cần làm. Chỉ cho tôi chỉ để
+chỉ: không bao giờ thay đổi dự án và không bao giờ bắt đầu hay dừng phát. <Kbd>Esc</Kbd> để
+dừng.
+
+
+<Shot id="basics/assistant-show-me" alt="Chỉ cho tôi đang dẫn một bước: thẻ hiệu ứng audio của Browser được viền, bảng hiện Bước 1/1" />
+
+## Tìm theo nghĩa
+
+Chỉ dùng từ khoá đã tìm được phần lớn câu trả lời. Với những câu hỏi diễn đạt rất khác sách hướng dẫn, hãy cài
+**Tìm trong hướng dẫn** ở [Cài đặt ▸ Tải về ▸ Model AI](../../preferences/downloads/) — model
+multilingual-e5-small, khoảng 135 MB, cũng chạy không cần mạng. Lần đầu bảng mở
+sau đó, XONE Studio đọc sách hướng dẫn một lượt ở chế độ nền (chưa tới một phút); trước khi xong,
+và trong lúc bạn thu, Trợ lý trả lời theo từ khoá.
+
+## Kết nối mô hình ngôn ngữ
+
+<At id="cmd:prefs.assistant" /> Mở **Cài đặt ▸ Model cho Assistant**. Ở **Nguồn trả lời**, chọn
+**Ollama** hoặc **Máy chủ tương thích OpenAI** (LM Studio, llama-server và các loại khác), gõ
+**Địa chỉ** của máy chủ rồi bấm **Kết nối**. Nếu máy chủ cần **Khoá API**, nhập vào rồi bấm **Lưu khoá**:
+XONE Studio giữ khoá trong kho mật khẩu của hệ thống. Các model của máy chủ được liệt kê kèm dung lượng và
+ngữ cảnh; **Công cụ** đánh dấu những model làm việc được trong dự án. Bấm vào một model để dùng. Máy chủ ở
+máy khác sẽ hỏi trước, vì câu hỏi của bạn và những gì Trợ lý đọc từ dự án
+sẽ được gửi tới đó.
+
+Bộ chọn ở trên cùng bảng cho biết câu trả lời lấy từ đâu — một model hay **Chỉ tìm kiếm**.
+Bấm vào để đổi model hoặc mở **Cài đặt model…**. Có model, câu trả lời được viết riêng cho
+câu hỏi của bạn từ các mục của sách hướng dẫn, kèm nguồn đánh số và **Chỉ cho tôi** bên dưới.
+**Dừng** để kết thúc câu trả lời sớm. Nếu máy chủ không phản hồi, sách hướng dẫn trả lời thay, như
+khi không có model.
+
+## Hỏi và Thực hiện
+
+<At id="none" /> Dưới khung trò chuyện, **Hỏi** và **Thực hiện** quyết định Trợ lý được làm gì. Ở **Hỏi**, nó
+xem dự án và giải thích cách làm. Ở **Thực hiện**, nó còn thay đổi dự án bằng chính các công cụ của
+XONE Studio: thêm và đổi tên track, đặt tempo, mix, thêm thiết bị và hơn thế. Mỗi lần gọi công cụ
+hiện thành một bước bấm mở xem được. Trước khi bỏ, ghi đè hay xuất bất cứ thứ gì, nó hỏi:
+**Cho phép**, **Cho phép trong yêu cầu này** hoặc **Từ chối**. Một lần <Kbd>⌘ Z</Kbd> hoàn tác toàn bộ
+yêu cầu, và Hoàn tác trong lúc nó đang làm sẽ dừng nó. Trong lúc bạn thu, Trợ lý ở lại chế độ Hỏi. Model
+không có công cụ chỉ giải thích được.
+
+Khi bạn nhắc tới một thể loại, một thiết bị hay một việc mix ("viết một loop UK garage"), XONE Studio đưa model
+ghi chú riêng về nó, một [skill](../../preferences/downloads/#skill), trước khi model bắt đầu. Khung
+trò chuyện cho biết skill nào. Các yêu cầu tiếp theo vẫn giữ skill đó. Với mọi việc khác, model được dặn xem
+qua các skill trước.
+
+## Cuộc trò chuyện
+
+<At id="none" /> Có model, mỗi dự án giữ các cuộc trò chuyện của mình. Phím danh sách ở trên cùng bảng
+hiện chúng kèm lần dùng gần nhất: bấm vào một cuộc để mở lại, hoặc đổi tên hay xoá. **+**
+mở cuộc trò chuyện mới; cuộc cũ vẫn ở trong danh sách. Cuộc trò chuyện được lưu trên máy này, không nằm trong
+tệp dự án.

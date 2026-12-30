@@ -1,0 +1,66 @@
+---
+title: "Vintage"
+description: "Làm cũ và bão hoà theo sáu thời kỳ — Vinyl, Cassette, Reel-to-Reel, VHS, Tube và Analog — với drive, âm sắc, wow, flutter, tiếng xì, tiếng lách tách và độ mòn."
+sidebar:
+  order: 10
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/vintage/Vintage.h
+  - src/managed/Nota.App/DeviceCards/Bodies/VintageDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Vintage làm âm thanh nghe cũ, ấm hoặc sờn: một đĩa than bám bụi, một cuộn cassette bị giãn, nhạc nền
+băng VHS, một preamp đèn, một bus bàn mixer.
+
+<Shot id="devices/audio-effects/vintage/card" alt="Vintage, tab Curve với đường truyền" />
+
+**Đường tín hiệu:** wow / flutter → bão hoà → tầng đầu ra → âm sắc, head bump và giới hạn dải → tiếng
+xì và tiếng lách tách → tự chỉnh gain → mix.
+
+**Bố cục:** phần giữa có ba đồ thị — **Curve** (**Drive** và **Tone** nằm cạnh, character và
+oversampling nằm dưới), **Wear** (**Wow**, **Flutter** và **Crackle** nằm cạnh, thứ đang hiển thị nằm
+dưới) và **Output** (các hài âm; kéo để chỉnh Drive, Even only nằm dưới) — cùng một bảng bên phải đổi
+theo tab: **Character** (bật, model âm sắc, các shelf), **Wear** (sync, các tốc độ, Wear, bám theo
+đầu vào, trôi stereo) và **Output** (tự bù mức, các số đo, noise, high-pass cho tiếng xì, tầng Tube /
+Analog). Dưới đó, ở mọi tab, là **Dry/Wet** và **Output**. Công tắc **S / L** trên đầu thẻ thu gọn
+thẻ về **S**: đường truyền trên character, cùng **Drive**, **Tone**, **Wow** và **Dry/Wet**.
+
+## Các thời kỳ
+
+Mỗi **character** có độ bão hoà, độ nghiêng âm sắc, head bump, giới hạn dải và mức tiếng xì, tiếng
+lách tách, wow nền riêng: **Vinyl**, **Cassette**, **Reel-to-Reel**, **VHS**, **Tube**, **Analog**.
+**Character off** giữ cài đặt của bạn nhưng bỏ chất tiếng của thời kỳ đó.
+
+## Curve
+
+Đường truyền mà phần bão hoà dùng — **Drive** đẩy nó mạnh hơn. **Chỉ hài âm bậc chẵn** cho màu ấm
+kiểu đèn mà không sạn.
+
+## Wear
+
+<Shot id="devices/audio-effects/vintage/wear" alt="Vintage, tab Wear với độ trôi cao độ" />
+
+Độ trôi cao độ trong bốn giây gần nhất. **Wow** (chậm, chạy tự do hoặc bám tempo) và **Flutter**
+(nhanh), mỗi cái có tốc độ riêng; **Wear** — macro độ cũ, tăng mọi thứ cùng lúc, và có thể bám theo
+đầu vào; **Stereo drift** để hai kênh trôi lệch nhau.
+
+## Output
+
+<Shot id="devices/audio-effects/vintage/output" alt="Vintage, tab Output với các hài âm và nền tiếng xì" />
+
+Các hài âm so với nền tiếng xì. **Noise** (tiếng xì, có bộ lọc **Hiss HP**) và **Crackle**; âm sắc —
+**Tone**, model **Warm**, **Flat** hoặc **Dark**, shelf **Low** và **High**; tầng đầu ra (**Tube**
+hoặc **Analog**), **Oversampling**, **Auto comp**, **Mix** và **Output**.
+
+## Preset
+
+30 preset có sẵn: đĩa than (**Dusty Vinyl**, **78 RPM Shellac**, **Clean Crackle**, **Warped Record**,
+**Gated Dust**), băng từ (**Lo-Fi Beat Tape**, **Warped Cassette**, **Worn Deck**, **Chewed Tape**,
+**Walkman**, **Reel Warmth**, **Tape Saturation**, **Mastering Tape**, **Tape Sway 1/2**, **Seasick 2
+Bars**), băng hình (**VHS Fever**, **VHS Dream**, **Broken Tracking**), đèn và analog (**Tube Glow**,
+**Tube Glue**, **Even Warmth**, **Hot Preamp**, **Parallel Tube**, **Analog Glue**, **Console Bus**,
+**Transformer Color**, **Crunch Drive**, **Neutral Saturator**) và radio (**Telephone Line**, **AM
+Radio**).

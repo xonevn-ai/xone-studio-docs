@@ -1,0 +1,111 @@
+---
+title: Bảng lệnh
+description: Một ô tìm kiếm cho mọi lệnh, track, thiết bị, plug-in và preset — ⌘⇧P từ bất kỳ cửa sổ nào, và thứ bạn chọn đi đúng vào chỗ bạn đã mở bảng.
+sidebar:
+  order: 6
+since: "0.51.1"
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/CommandPaletteView.cs
+  - src/managed/Nota.App/MainWindow.Palette.cs
+  - src/managed/Nota.App/MainWindow.Commands.cs
+  - src/managed/Nota.Application/Palette/CommandCatalog.cs
+  - src/managed/Nota.Application/Palette/PaletteTargets.cs
+  - src/managed/Nota.Application/Palette/SemanticVocabulary.cs
+  - src/managed/Nota.Presentation/DeviceInsertService.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="cmd:view.palette" /> Bảng lệnh tìm mọi thứ trong XONE Studio chỉ bằng cách gõ: một lệnh menu, một track, một thiết bị
+có sẵn, một plug-in, một preset hay một bộ kit. Nhấn <Kbd>⌘ ⇧ P</Kbd> (<Kbd>Ctrl Shift P</Kbd> trên
+Windows và Linux) ở bất kỳ cửa sổ nào — kể cả khi đang gõ trong một ô chữ — và nhấn lần nữa
+để đóng.
+
+<Shot id="basics/command-palette" alt="Bảng lệnh trên cửa sổ chính: từ khoá «тёплый пэд» liệt kê các preset pad ấm, mỗi kết quả kèm lý do được tìm thấy" />
+
+## Đặt thiết bị ngay chỗ bạn đang đứng
+
+<At id="cmd:view.palette" /> Thứ bạn chọn đi vào **chỗ bạn đã mở bảng lệnh**, và nhãn tròn ở bên phải
+ô tìm kiếm cho biết chỗ đó trước khi bạn nhấn <Kbd>Return</Kbd> — ví dụ
+**→ Bass · sau Compressor** hoặc **→ track MIDI mới**.
+
+| Mở từ | Thiết bị hoặc preset đi vào đâu |
+|---|---|
+| Bảng **Thiết bị** (gắn vào cửa sổ chính hoặc ở cửa sổ riêng) | Ngay sau thẻ đang chọn; nếu không chọn thẻ nào, vào cuối phần của nó (MIDI FX hoặc hiệu ứng audio) |
+| **Modular** | Track đang hiện trong Modular; một node Modular (LFO, ADSR, Math…) được đặt lên canvas, chưa nối, dưới con trỏ chuột hoặc ở giữa khung nhìn |
+| **Arrangement**, **Session**, **Mixer**, **Browser** | Track đang chọn, ở cuối chain của nó |
+| **Piano roll** | Track của clip đang sửa |
+
+Nhạc cụ đưa vào track đã có nhạc cụ sẽ **thay** nhạc cụ cũ — clip, các thiết bị khác
+và âm lượng vẫn giữ nguyên. Trên **Instrument Rack** nó thêm một chain, trên **Drum Rack** nó lấp
+pad trống kế tiếp. Không chọn track nào thì nhạc cụ hoặc preset nhạc cụ tạo track mới;
+hiệu ứng thì hiện **Chọn một track trước** và không áp dụng được. Hiệu ứng MIDI không đặt được
+lên track audio, và dòng kết quả sẽ nói vậy.
+
+<Shot id="basics/command-palette-replace" alt="Bảng lệnh khi giữ ⌥: nhãn tròn ghi «→ Bass · thay Compressor»" />
+
+Giữ một phím bổ trợ để đổi việc <Kbd>Return</Kbd> làm — nhãn tròn và dòng cuối thay đổi theo:
+
+- <Kbd>⌘ Return</Kbd> — nhạc cụ hoặc preset nhạc cụ lên **track mới**; với một track, mở nó trong **Thiết bị**.
+- <Kbd>⌥ Return</Kbd> — **thay** thiết bị đang chọn thay vì chèn sau nó.
+- <Kbd>⇧ Return</Kbd> — áp dụng và **giữ bảng lệnh mở**; thiết bị kế tiếp đi sau thiết bị vừa thêm.
+
+Mỗi lần áp dụng là một bước hoàn tác. Một dòng nhắn ngắn ở cuối cửa sổ xác nhận việc vừa
+làm và có nút **Hoàn tác** (hoặc nhấn <Kbd>⌘ Z</Kbd>).
+
+## Tìm theo tên hoặc theo nghĩa
+
+- **Tên, gõ gần đúng.** Gõ các chữ theo đúng thứ tự là đủ: **afl** ra **Auto Filter**, **nv**
+  ra **Vintage**. Các chữ khớp sẽ sáng lên. "XONE Studio" ở đầu tên không
+  được tính, nên hãy gõ từ đặc trưng.
+- **Mỗi từ sai một chữ** vẫn được bỏ qua (**reverv**, **compresor**).
+- **Nhầm bố cục bàn phím** cũng đọc được: **кумуки** gõ khi đang bật bố cục tiếng Nga vẫn ra
+  **reverb**, và một dòng dưới các bộ lọc sẽ nói vậy.
+- **Nghĩa, bằng tiếng Anh hoặc tiếng Nga.** Mọi thiết bị, plug-in và preset đều biết nó là gì, nghe
+  ra sao, đóng vai trò gì và dùng cho cái gì. Vì vậy **warm pad**, **тёплый пэд**,
+  **reverb for vocals**, **компрессор на барабаны**, **sidechain** hay **bass for techno** đều
+  tìm ra thứ gì đó — và kết quả tìm theo nghĩa chứ không theo tên sẽ cho biết lý do, ví dụ
+  **warm · pad**. Tên khớp chính xác luôn đứng đầu.
+
+## Lọc theo loại
+
+<At id="cmd:view.palette" /> Gõ một tiền tố, hoặc nhấn <Kbd>Tab</Kbd> / <Kbd>⇧ Tab</Kbd> để đi qua các chip phía trên danh sách:
+
+| Tiền tố | Tìm |
+|---|---|
+| `>` | Thao tác — lệnh menu và lệnh khung xem, transport, các trang Cài đặt, mỗi mục kèm phím tắt |
+| `@` | Track — kể cả group, return và master |
+| `+` | Thiết bị và plug-in (plug-in hiện hãng và định dạng) |
+| `#` | Preset — của nhà sản xuất, của bạn, và các bộ trống |
+| `~` | Node Modular (chỉ khi mở từ Modular) |
+
+Thao tác chưa chạy được lúc này (**Quantize nốt** khi chưa mở clip MIDI nào) sẽ ẩn
+trừ khi bạn gõ tên nó; khi đó nó hiện mờ kèm lý do.
+
+Khi chưa gõ gì, bảng lệnh hiện **Gần đây** — năm thứ bạn áp dụng gần nhất từ bảng —
+và gợi ý theo chỗ bạn đang đứng: hiệu ứng trong Thiết bị, node trong Modular, **Phát scene** và
+**Dừng mọi clip** trong Session. Thứ bạn hay dùng, từ bảng lệnh hay Browser, dần dần được xếp
+cao hơn.
+
+## Phím
+
+| Phím | Làm gì |
+|---|---|
+| <Kbd>↑ ↓</Kbd> <Kbd>PgUp PgDn</Kbd> <Kbd>Home End</Kbd> | Đi qua các kết quả |
+| <Kbd>Return</Kbd> | Áp dụng (xem các phím bổ trợ ở trên) |
+| <Kbd>Tab</Kbd> | Bộ lọc loại kế tiếp |
+| <Kbd>Esc</Kbd> | Đóng và quay về chỗ cũ |
+
+Chuột cũng dùng được: rê chuột lên một dòng để chọn, bấm để áp dụng, bấm ra ngoài để đóng
+bảng lệnh. <Kbd>Space</Kbd> gõ dấu cách vào ô tìm kiếm — nó không bắt đầu phát khi
+bảng lệnh đang mở.
+
+<Aside>
+Bảng lệnh, menu và phím tắt chạy cùng một lệnh, nên phím tắt hiện
+trong bảng lệnh cũng chính là phím tắt trong menu và trong **Cài đặt ▸ Phím tắt**.
+</Aside>

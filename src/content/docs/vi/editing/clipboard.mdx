@@ -1,0 +1,66 @@
+---
+title: Sao chép, dán và kéo thả
+description: Bộ nhớ tạm cho clip, nốt, track và thiết bị; chuyển clip giữa Arrangement và Session; kéo clip audio vào nhạc cụ.
+sidebar:
+  order: 6
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/ClipTransfer.cs
+  - src/managed/Nota.App/MainWindow.Dnd.cs
+  - src/managed/Nota.App/ArrangementView.ClipDrag.cs
+  - src/managed/Nota.App/DeviceChainView.Clipboard.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<Kbd>⌘ C</Kbd>, <Kbd>⌘ X</Kbd>, <Kbd>⌘ V</Kbd> và <Kbd>⌘ D</Kbd> (nhân đôi) tác động lên chỗ
+bạn bấm gần nhất:
+
+| Ở đâu | Sao chép gì |
+|---|---|
+| Làn Arrangement | Clip, hoặc một đoạn automation khi ở chế độ automation |
+| Đầu track | Cả track — group thì kèm các track của nó; track dán vào nằm sau track đang chọn |
+| Lưới Session | Một clip hoặc một scene |
+| Trình sửa clip | Nốt |
+| Chuỗi thiết bị | Thiết bị (bấm chuột phải vào đầu thiết bị ▸ **Sao chép**) |
+
+Mỗi lần dán là một bước hoàn tác.
+
+## Giữa Arrangement và Session
+
+Bộ nhớ tạm chuyển clip được cả hai chiều: sao chép clip trên trục thời gian rồi dán vào một ô
+Session, hoặc sao chép một ô rồi dán lên trục thời gian.
+
+**⌘ ⇧ C** đưa vùng chọn sang thẳng phía bên kia — cũng là **Sao chép sang Session** / **Chép sang
+Arrangement** trong menu chuột phải và menu Sửa:
+
+- **Arrangement → Session:** các clip vào hàng scene đầu tiên đủ chỗ cho tất cả — clip của mỗi
+  track xếp xuống cột của track đó theo thứ tự thời gian — thêm scene nếu cần. **Sao chép sang scene**
+  để tự chọn scene.
+- **Session → Arrangement:** một clip, một ô group hay cả một scene được đặt lên trục thời gian tại
+  con trỏ phát, không đè lên clip đã có ở đó.
+
+Nốt, envelope của clip, tên, warp, pitch và gain đi kèm theo.
+
+## Clip audio vào nhạc cụ
+
+<At id="ui:arrangement" /> Kéo một clip audio từ Arrangement thả vào hàng của track có **Sampler**, **Grain**, **Drum Rack** hoặc **Instrument Rack**, audio của nó được nạp vào đó — Drum Rack nhận nó
+vào pad trống kế tiếp. Dừng chuột trên một track nhạc cụ khi đang kéo, các thiết bị của nó sẽ mở ra,
+nên chỉ thêm một động tác là tới đúng pad mình muốn.
+
+Kéo một clip ra khỏi Arrangement, nó thành một **sample** thả được vào mọi chỗ nhận sample:
+pad của Drum Rack, Grain, một giọng của Rhythm, một ô Session. Bản thân clip vẫn ở chỗ cũ;
+sample là phần clip mà bạn nghe thấy.
+
+## Kéo từ Browser
+
+<At id="ui:browser" /> Mọi thứ trong Browser đều kéo được vào dự án: nhạc cụ và hiệu ứng vào track hoặc
+chuỗi thiết bị, sample và loop vào track hoặc ô, tệp MIDI vào track nhạc cụ,
+preset vào thiết bị. Xem [Browser](../../library/browser/).
+
+<Aside type="tip">
+Giữ <Kbd>⌥</Kbd> khi kéo một clip trong lưới Session để sao chép thay vì di chuyển.
+</Aside>

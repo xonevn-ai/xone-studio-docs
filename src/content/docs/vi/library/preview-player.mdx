@@ -1,0 +1,50 @@
+---
+title: "Trình nghe thử"
+description: "Nghe thử sample, preset, bộ trống và thiết bị từ Browser trước khi nạp — dạng sóng, phổ, loop, tự phát và track mẫu cho hiệu ứng."
+sidebar:
+  order: 2
+updated: "0.58.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreviewPlayer.cs
+  - src/native/nota.engine/modules/engine/src/io/Audition.h
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+
+Trình phát ở dưới cùng Browser cho bạn nghe một thứ trước khi nó vào dự án.
+Nó hiện ra khi bạn dùng một danh sách.
+
+<Shot id="library/preview-player" alt="Trình nghe thử với dạng sóng, nút điều khiển phát và âm lượng" width={300} />
+
+## Sample (thẻ Tệp)
+
+Dạng sóng thật của tệp — bấm vào để phát từ điểm đó, rê chuột để xem thời gian — cùng **Phát** /
+**Dừng**, thời gian, **Loop**, **Auto** (phát từng tệp khi bạn chọn nó) và âm lượng nghe thử
+(bấm đúp để đặt lại 0 dB). <Kbd>↑</Kbd> <Kbd>↓</Kbd> đi qua từng tệp; khi bật Auto,
+mỗi tệp phát khi bạn dừng ở nó.
+
+Dạng sóng chỉ theo một phần [Cài đặt ▸ Giao diện ▸ Dạng sóng](../../preferences/appearance/#dạng-sóng):
+**Đặc** vẽ mọi điểm ảnh, còn **Mượt** và **Bars** đều vẽ thành các thanh cách quãng.
+
+## Preset, kit và thiết bị
+
+Ở các thẻ **Nhạc cụ**, **Hiệu ứng audio**, **Hiệu ứng MIDI** và **Preset**, cùng trình phát này
+phát preset gốc, preset đã lưu, bộ trống hay thiết bị đang chọn. Các thẻ này có
+**Auto** riêng, mặc định tắt — bấm Phát, hoặc bật Auto để nghe từng mục khi chọn. Âm thanh được
+render trong vài mili giây và hàng kế tiếp được chuẩn bị trước, nên đi qua cả thư mục diễn ra
+tức thì.
+
+- **Nhạc cụ** phát một câu nhạc hợp với chúng — hợp âm cho pad, riff cho bass, một dòng giai điệu cho
+  lead, arpeggio cho pluck và bell.
+- **Bộ trống** (Drum Rack và Rhythm) phát một groove trên chính các pad của chúng.
+- **Hiệu ứng MIDI** phát một câu nhạc cho thấy chúng làm gì.
+- **Hiệu ứng audio** xử lý một **track mẫu** — Drums, Keys hoặc Bass, hay loop theo thể loại (Pop, House,
+  Techno, Hip-Hop, Trap, Drum & Bass, Synthwave, Ambient). Track hợp với hiệu ứng được chọn sẵn
+  cho bạn; nút track chọn track khác (cuộn chuột trên nút để đi qua từng track), hoặc sample bạn
+  chọn gần nhất trong thẻ Tệp.
+
+**Sóng / Phổ** chuyển cửa sổ giữa dạng sóng và phổ tần trực tiếp.
+
+Instrument Rack và preset plug-in không nghe thử được — trình phát sẽ báo lý do.

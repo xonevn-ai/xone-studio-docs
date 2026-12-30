@@ -1,0 +1,141 @@
+---
+title: "Tệp giao diện màu"
+description: "Tệp JSON đứng sau một giao diện màu tự làm: các khoá, token màu, kiểu chữ, độ bo góc, và những phép kiểm XONE Studio chạy trên nó."
+sidebar:
+  order: 4
+since: "0.59.2"
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.Application/Themes/ThemeFile.cs
+  - src/managed/Nota.Application/Themes/SkinGeometry.cs
+  - src/managed/Nota.Application/Themes/ThemeFolder.cs
+  - src/managed/Nota.Application/Looks.cs
+  - src/managed/Nota.App/Theme/token-roles.json
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Một giao diện màu tự làm là một tệp JSON trong thư mục giao diện màu (thư mục ở đâu và các thẻ hiện nó ra sao:
+[Giao diện ▸ Giao diện màu tự làm](../../preferences/appearance/#giao-diện-màu-của-riêng-bạn)). Trang này nói bên trong tệp
+có gì. Đừng viết từ con số không: **Nhân đôi** một giao diện màu gần với ý muốn rồi sửa bản sao — nó đã có
+sẵn mọi màu.
+
+```json
+{
+  "formatVersion": 2,
+  "id": "night-shift",
+  "name": "Night Shift",
+  "kind": "dark",
+  "font": { "family": "IBM Plex Sans" },
+  "radius": { "scale": 0.5, "steps": { "card": 4 } },
+  "colors": {
+    "SurfaceAbyss": "#08080A",
+    "BgApp": "#0F0F12",
+    "…": "one entry for every token"
+  }
+}
+```
+
+## Các khoá
+
+| Khoá | Chứa gì |
+|---|---|
+| `formatVersion` | `1` (chỉ màu), `2` (màu, thêm `font` và `radius`) hoặc `3` (thêm `font.values`) |
+| `id` | Thứ XONE Studio dùng để nhớ lựa chọn của bạn: chữ thường, chữ số và gạch nối đơn, như `night-shift`. Không được trùng id của giao diện màu có sẵn (`studio-dark`, `studio-light`, `ember-graphite`, `ember-paper`), không được là `system`, và không trùng id của tệp khác trong thư mục |
+| `name` | Tên trên thẻ, 1–40 ký tự |
+| `kind` | `dark` hoặc `light` — thẻ nằm ở hàng nào, và lấp được ô nào khi chọn **Theo hệ thống** |
+| `colors` | Một màu `#RRGGBB` cho mỗi token bên dưới. Vài token được phép trong suốt một phần và nhận `#AARRGGBB` |
+| `font` | Định dạng 2 hoặc 3, không bắt buộc. `{ "family": "<font name>" }`; định dạng 3 có thể thêm `"values": "<font name>"`, và khi đó được bỏ `family` |
+| `radius` | Định dạng 2 hoặc 3, không bắt buộc. `{ "scale": …, "steps": { … } }` |
+
+Tên tệp tuỳ ý; XONE Studio dựa vào `id` bên trong. Các tệp do XONE Studio tự ghi
+(**Nhân đôi**, hoặc AI lưu một giao diện màu) được đặt tên `<id>.json`. XONE Studio chỉ đọc tệp `.json` tối đa
+256 KB, và một khoá lạ được tính là lỗi, nên gõ sai không bị lọt qua im lặng.
+
+## Màu
+
+Mọi giao diện màu định nghĩa cùng 122 token, mỗi token một vai trò — không giao diện nào được bỏ sót token.
+Chúng chia thành các nhóm:
+
+| Nhóm | Tô màu cho gì |
+|---|---|
+| Surfaces | Cửa sổ, các bảng, làn, vùng nổi và vùng lõm |
+| Grid + graph lines | Vạch phách, vạch ô nhịp và vạch hàng; viền đồ thị |
+| Text | Từ tiêu đề xuống tới chữ bị vô hiệu và nhãn trục |
+| Borders | Viền mặc định và viền đậm, đường nối, đường kẻ |
+| Accent | Họ màu nhấn — được thay bằng [màu nhấn](../../preferences/appearance/#màu-nhấn) của bạn, trừ khi màu đó là **Cam** |
+| Status | Thu, thành công, cảnh báo, mute, solo, và màu chữ vẽ trên chúng |
+| Data + modulation | Đường cong đồ thị, điều biến, ngưỡng, mốc |
+| Tinted chrome | Đầu track đang chọn và đã freeze, lớp phủ mute, màn che sau hộp thoại, chú thích nổi |
+| Wells and depth | Rãnh núm, rãnh trượt, phần và đầu của thiết bị, gờ nổi |
+| Piano keys | Phím trắng và phím đen, cỡ đủ và cỡ nhỏ |
+| Track palette | Chín màu track, master và hai return |
+| Track-shade mix targets | Màu mà màu track được pha về phía đó để ra sắc sáng hơn và tối hơn |
+| Fluent accent ramp | Màu nhấn theo cách các điều khiển chuẩn dùng |
+| Shadows | Bóng gờ, bóng popover và bóng hộp thoại — trong suốt một phần |
+
+Tệp liệt kê chúng theo đúng thứ tự này. Trợ lý AI kết nối với XONE Studio có thể đưa danh sách đầy đủ kèm
+công dụng của từng token (`get_theme_catalogue`, xem [AI điều khiển qua MCP](../../ai/mcp/#thiết-kế-giao-diện-màu)).
+
+## Kiểu chữ
+
+`font.family` thay Geist, kiểu chữ riêng của XONE Studio, cho toàn bộ chữ của XONE Studio — menu, các bảng, thẻ
+thiết bị, piano roll — với cùng cỡ chữ và độ đậm. Dùng tên font mà hệ điều hành hiện cho một font đã cài, như
+`Helvetica Neue` hoặc `Segoe UI`. Biểu tượng, cửa sổ plug-in và
+[XONE Studio Remote](../../control/nota-remote/) giữ dáng vẻ riêng.
+
+Font chưa cài trên máy này không phải là lỗi: XONE Studio dùng Geist và thẻ ghi rõ điều đó. Không có `font`
+thì giao diện màu dùng Geist.
+
+`font.values` (định dạng 3) là kiểu chữ cho giá trị và chỉ số: tempo, vị trí, dB, Hz, bộ đếm. Không có nó, giá
+trị hiện bằng Geist ở kiểu dáng mới và bằng Geist Mono ở
+[kiểu dáng cổ điển](../../preferences/appearance/#kiểu-classic). Font giá trị chưa cài cũng chỉ là cảnh báo, và
+kiểu chữ riêng của kiểu dáng đó được dùng.
+
+```json
+"font": { "family": "IBM Plex Sans", "values": "IBM Plex Mono" }
+```
+
+## Góc bo
+
+`radius.scale` nhân mọi góc bo trong XONE Studio: `1` là theo thiết kế (mặc định), `0` làm mọi thứ vuông
+góc, `2` bo tròn gấp đôi. Nhận mọi giá trị từ 0 đến 2.
+
+`radius.steps` đặt chính xác từng bậc của thang góc bo, tính bằng pixel từ 0 đến 24, và được ưu tiên hơn
+`scale` ở bậc đó:
+
+| Bậc | Px theo thiết kế | Ở đâu |
+|---|---|---|
+| `card` | 9 | Thẻ thiết bị, nhóm thanh công cụ, hộp thoại |
+| `group` | 7 | Nút biểu tượng, chip, nhóm phân đoạn, phần thiết bị, ô tìm kiếm, menu |
+| `field` | 6 | Ô nhập, danh sách thả xuống, clip, công tắc bật/tắt, dòng tô sáng |
+| `cell` | 5 | Ô phân đoạn, nút track, chú thích nổi, slot Session |
+| `valueBar` | 4 | Thanh giá trị, thanh trượt, mũ cần gạt |
+| `switch` | 3 | Rãnh công tắc |
+| `fine` | 2 | Núm công tắc, nốt, thanh trong đồ thị, kênh đồng hồ mức |
+
+Bậc không có giá trị riêng thì bằng giá trị thiết kế nhân `scale`, làm tròn tới pixel nguyên. Các bảng gắn
+cạnh luôn vuông góc ở mọi giao diện màu.
+
+Giao diện màu có khoá `radius` giữ góc bo của nó cả ở
+[kiểu dáng cổ điển](../../preferences/appearance/#kiểu-classic). Không có khoá này thì ở đó nó nhận góc bo cổ
+điển: 3 px cho `card`, `group` và `field`, 2 px cho phần còn lại.
+
+## Kiểm tra
+
+XONE Studio kiểm tra tệp giao diện màu khi đọc thư mục. Có hai loại kết quả:
+
+- **Lỗi** — tệp không dùng được: không phải JSON, thiếu khoá hoặc có khoá lạ, màu không phải mã hex, thiếu
+  token, id đã bị dùng, `font` hoặc `radius` xuất hiện ở định dạng 1, một con số nằm ngoài khoảng cho phép.
+  Mỗi lỗi được liệt kê dưới các thẻ kèm token hoặc khoá liên quan, tất cả cùng một lúc.
+- **Cảnh báo** — giao diện màu nạp được, nhưng có chỗ khó đọc. XONE Studio đo đúng những cặp màu mà nó dùng để
+  kiểm các giao diện màu của chính mình: chữ thân bài so với các bề mặt chính (độ tương phản 4.5 trở lên), chữ
+  nhạt hơn (3.0 và 2.5), màu nhấn sáng trên nền, chữ trên màu nhấn, mute, solo, thu và màu track, và liệu các
+  màu track — cùng màu nhấn, mute, solo và thu — có đủ khác nhau để phân biệt hay không. Thiếu font cũng là
+  cảnh báo.
+
+<Aside>
+Cảnh báo là lời khuyên, không phải luật: giao diện màu có một hai cảnh báo vẫn có thể trông đúng như ý bạn.
+Rê chuột lên con số trên thẻ để xem đã đo những gì.
+</Aside>

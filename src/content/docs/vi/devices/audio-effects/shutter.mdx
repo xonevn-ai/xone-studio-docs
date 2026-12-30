@@ -1,0 +1,87 @@
+---
+title: "Shutter"
+description: "Noise gate và ducker có trễ ngưỡng (hysteresis), look-ahead, dạng đóng mở, sidechain có lọc và chế độ trigger — cùng một mẫu step bám tempo, vẽ được, để gate theo nhịp."
+sidebar:
+  order: 19
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/shutter/Shutter.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ShutterDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Shutter mở và đóng tín hiệu. Dùng làm **gate**, nó dọn tiếng ồn và tiếng lọt giữa các cú đánh; đảo
+lại, nó **duck** tiếng này xuống dưới tiếng kia; còn tab **Pattern** biến nó thành một gate theo
+nhịp, bám tempo, do bạn tự vẽ.
+
+<Shot id="devices/audio-effects/shutter/card" alt="Shutter, tab Signal với đầu vào và đầu ra đã gate" />
+
+**Bố cục:** phần giữa có bốn đồ thị — **Signal** (đầu vào và đầu ra đã gate; kéo để chỉnh
+**Threshold** và **Return**, look-ahead, Peak hold và Live nằm dưới), **Envelope** (một lần mở;
+**Attack**, **Hold** và **Release** nằm cạnh, dạng đóng mở và Retrig nằm dưới), **Sidechain** (bộ lọc
+thông dải của detector; **SC HP** và **SC LP** nằm cạnh, SC EQ và Listen nằm dưới) và **Pattern** —
+cùng một bảng bên phải đổi theo tab: **Detector** (trạng thái và số đo, Reset), **Lần mở** (các thời
+gian và số lần mở mỗi ô nhịp), key (**External sidechain**, nguồn, mức và dải của nó) và **Rhythm**
+(Sync / Free, **Rate**, **Depth**, Copy / Paste / Clear, các tuỳ chọn MIDI và gate). Dưới đó, ở mọi
+tab, là công tắc **Gate / Duck** cùng **Floor**, **Threshold** và **Return**. Công tắc **S / L** trên
+đầu thẻ thu gọn thẻ về **S**: đồ thị Signal trên Gate / Duck, cùng **Threshold**, **Attack**,
+**Release** và **Floor**.
+
+## Gate
+
+Shutter **mở** khi mức vượt **Threshold** và **đóng** khi mức tụt lại qua **Return** — khoảng cách
+giữa hai mức giúp nó không đóng mở lập cập.
+
+| Núm | Tác dụng |
+|---|---|
+| **Threshold** · **Return** | Mức mở và mức đóng |
+| **Attack** · **Hold** · **Release** | Nắn từng lần mở |
+| Shape | **Linear**, **Log** (kiểu cổ điển) hoặc **Snap** (mở yên rồi đóng gắt) |
+| **Floor** | Tín hiệu tụt bao nhiêu khi đóng — −∞ là im hẳn, cao hơn thì vẫn lọt một phần |
+| **Lookahead** | Mở ngay trước transient |
+| **Flip** | Biến gate thành ducker |
+| **Retrigger** | Mỗi cú đánh kích một envelope attack → hold → release (chế độ trigger) |
+
+## Envelope
+
+<Shot id="devices/audio-effects/shutter/envelope" alt="Shutter, tab Envelope với một lần mở được vẽ ra" />
+
+Một lần mở, vẽ từ attack, hold, release, dạng đóng mở và floor.
+
+## Sidechain
+
+Detector nghe chính track này hoặc một **External sidechain** (track khác), qua bộ lọc thông dải
+riêng (**SC EQ**), có **Listen** để nghe tín hiệu đó và **Peak hold**. Lấy kick làm key cho gate để
+băm một pad; duck bass xuống dưới kick.
+
+## Pattern
+
+<Shot id="devices/audio-effects/shutter/pattern" alt="Shutter, tab Pattern với mẫu gate 16 step" />
+
+Một mẫu step gain bám tempo — một **gate theo nhịp**:
+
+- Vẽ step bằng **Draw**, **Line**, **Erase** và **Flip** trên lưới **8**, **16** hoặc **32** step.
+- Lật qua các hình mẫu, hoặc gieo xúc xắc cùng **Complexity** để tạo mẫu mới.
+- **Smooth** làm mượt đoạn vào mỗi step, **Swing** làm trễ các step lệch phách.
+- **Rate** chạy từ nốt đen tới 4 ô nhịp ở **Sync** (hoặc 4 tới 0.25 Hz ở **Free**); **Depth** đặt
+  mức tụt của một step trống.
+- Một nốt MIDI trên track có thể cho mẫu chạy lại từ đầu; **Gated** chỉ phát mẫu khi gate theo
+  threshold đang mở.
+- **Target**: **Volume** (gate âm thanh) hoặc **Map** — âm thanh giữ nguyên và mẫu trở thành nguồn CV
+  cho [khung Modular](../../../views/modular/).
+
+Mọi step và cài đặt mẫu đều automation được.
+
+## Preset
+
+45 preset có sẵn: gate trống (**Tight Drums**, **Kick Gate**, **Snare Gate**, **Tom Gate**, **Hi-Hat
+Cleanup**, **Overhead Tamer**, **Room Mic Gate**, **Hard Slice**, **Gated Reverb**, **Drum Trigger**),
+giọng (**Vocal Gate**, **Gentle Cleanup**, **Podcast Voice**, **Breath Softener**, **Dialogue Room
+Tone**, **Soft Expander**), nhạc cụ (**Guitar Noise Gate**, **High-Gain Chug**, **Bass DI Gate**,
+**Pad Tail Cut**), ducking (**Kick Duck**, **Sidechain Pump**, **Bass Under Kick**, **Voice-Over
+Duck**) và 15 mẫu (**Trance 16ths**, **Offbeat Pump**, **Four-Floor Pump**, **Stutter Bar**,
+**Halftime Chop**, **Ramp Up**, **Chop Shop**, **Swung Gate**, **Dotted Eighths**, **Slow Pad Gate**,
+**Free Tremolo**, **32nd Roll**, **Gate Rider**, **MIDI Retrig Chop**, **Map Sequencer**), cùng nhiều
+preset khác.

@@ -1,0 +1,114 @@
+---
+title: "MIDI controllers"
+description: "Playing XONE Studio from a MIDI keyboard or the computer keyboard, choosing which MIDI inputs XONE Studio listens to, and recording what you play."
+sidebar:
+  order: 1
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
+  - src/native/nota.engine/modules/io/include/nota/io/midi/IMidiInput.h
+  - src/managed/Nota.App/MainWindow.Input.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/native/nota.engine/modules/io/include/nota/io/midi/MpeInput.h
+  - src/managed/Nota.App/MidiInputPick.cs
+  - src/managed/Nota.App/MidiInputPortsWindow.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Plug in a MIDI keyboard or controller and play: XONE Studio listens to every connected MIDI input by
+default. Notes go to the selected instrument track; arm the track and press Record to
+[record](../../editing/recording/) them.
+
+## Choosing inputs
+
+**Settings ▸ MIDI** lists the connected MIDI inputs. Switch one off to stop XONE Studio listening to it; new
+devices are on by default. Plug a controller in while Settings is open and reopen it to see it.
+
+<Shot id="preferences/midi" alt="Settings ▸ MIDI with the list of MIDI inputs" />
+
+The **MIDI** button in the transport bar has a dot that flashes when a controller sends something —
+handy for checking a controller that's connected but silent.
+
+XONE Studio listens to **16 MIDI inputs**. An input switched on past the sixteenth isn't connected: Settings
+marks it **not connected**, and it sends nothing until you switch another one off.
+
+## Which inputs a track listens to
+
+<At id="ui:arrangement" /> An armed instrument track plays — and records — what its **MIDI input** lets through. Pick it in the
+track's **MIDI input** menu (the track header, the Mixer's I/O row, or the track's right-click menu):
+
+- **All inputs** — every device, the computer keyboard, a gamepad and XONE Studio Remote, on all channels or
+  one **Channel**.
+- **One device** and a **Channel** (all, or 1–16).
+- **Ports and channels…** — any set of channels on as many ports as you like. Each row is a port with
+  sixteen channel keys; switch on the ones this track plays. Two keyboards can play one instrument
+  (Port A on 3, Port B on 7), or one controller's zones can go to different tracks (channels 3, 7 and
+  11 here, 4 on another track). Channel 7 on one port is a separate choice from channel 7 on another.
+
+What the track records is exactly what it plays. Take a port or a channel off while you hold notes
+and those notes (and that input's sustain pedal) end at once — the rest keep sounding. The same key
+held on two listed ports sounds once and ends when the last one lets go. A port that isn't connected
+keeps its place in the list, shown by its name as **not connected**, and plays again when it's back.
+With several tracks armed, each records its own take from its own inputs.
+
+## Playing an external synth
+
+To play a hardware synth, a drum machine or a software synth in another app from a track, put
+[External MIDI](../../devices/instruments/external-midi/) on the track instead of an instrument.
+
+## Pitch wheel, aftertouch and MPE
+
+A keyboard's **pitch wheel**, **aftertouch** and **CC74** reach XONE Studio's synths and plug-ins: the wheel
+bends the whole instrument by the synth's own bend range (2 semitones, or the patch's **Bend Range**
+where it has one).
+
+An **MPE controller** (Seaboard, LinnStrument, Osmose, Sensel and the like) gives every note its own
+channel, so each finger bends, presses and slides its note on its own. XONE Studio understands it out of the
+box: channels 2–16 carry one note each, channel 1 stays an ordinary keyboard. These synths play per-note
+expression:
+
+| Synth | Bend | Pressure | Slide (CC74) |
+|---|---|---|---|
+| [Synth](../../devices/instruments/synth/), [Volt](../../devices/instruments/volt/) | The note's pitch | Louder, filter opens | Filter cutoff |
+| [Aurora](../../devices/instruments/aurora/) | The note's pitch | Louder, filter opens | Wavetable position |
+| [Operator](../../devices/instruments/operator/) | The note's pitch | Louder, more FM | FM depth |
+| [Pentad](../../devices/instruments/pentad/) | The note's pitch | Poly aftertouch: louder, filter opens by **Aftertouch Cutoff** | Filter cutoff |
+| [Physical](../../devices/instruments/physical/) | Retunes the ringing body | Bows it — a held note sustains | How long it rings |
+| [Keys](../../devices/instruments/keys/) | Retunes the tine | Drives the tine harder into the pickup — more bark | Shifts the pickup's symmetry |
+
+An Instrument Rack passes expression to its chains. A plug-in gets every controller — the wheel,
+channel pressure, polyphonic aftertouch, the sustain pedal and any other CC, so a piano plug-in can
+half-pedal — but not per-note bend. Switch MPE off, or change the per-note bend range, in
+[Settings ▸ MIDI](../../preferences/midi/); a controller that announces its own range overrides it.
+When you [record](../../editing/recording/), each note keeps its bend, pressure and slide: the take
+plays back as you played it, the expression travels with the note when you move, copy or quantize it,
+and the [piano roll](../../editing/piano-roll/#recorded-mpe) draws it. The pitch wheel, channel pressure,
+the sustain pedal and other controllers are recorded into the clip with the notes.
+
+A keyboard's **sustain pedal** (CC64) works on every melodic built-in instrument: while it is down,
+the keys you let go keep sounding, and they are released when the pedal comes up. Striking a
+held key again restarts it. [Keys](../../devices/instruments/keys/) and
+[Mosaic](../../devices/instruments/mosaic/) model the pedal themselves, plug-ins receive it,
+and drums ([Drum Rack](../../devices/racks/drum-rack/), [Rhythm](../../devices/instruments/rhythm/)) ignore it. A pedal recorded
+or drawn in a clip does the same on playback.
+
+## No MIDI keyboard? Use the computer keyboard
+
+| Keys | Play |
+|---|---|
+| <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> <Kbd>F</Kbd> <Kbd>G</Kbd> <Kbd>H</Kbd> <Kbd>J</Kbd> <Kbd>K</Kbd> | White keys, from C4 |
+| <Kbd>W</Kbd> <Kbd>E</Kbd> · <Kbd>T</Kbd> <Kbd>Y</Kbd> <Kbd>U</Kbd> | Black keys |
+| <Kbd>Z</Kbd> / <Kbd>X</Kbd> | Octave down / up |
+| <Kbd>C</Kbd> / <Kbd>V</Kbd> | Velocity down / up |
+
+It works even while a plug-in's window has focus. The pressed key lights up on the piano roll.
+
+## Knobs and faders
+
+To make a controller's knobs, faders and pads move XONE Studio's controls, use [MIDI Learn](../midi-learn/).
+A gamepad and your phone can play and control XONE Studio too — see [Gamepads](../gamepads/) and
+[XONE Studio Remote](../nota-remote/).

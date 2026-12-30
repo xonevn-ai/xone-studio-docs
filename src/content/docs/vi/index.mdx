@@ -1,0 +1,34 @@
+---
+title: XONE Studio
+description: Hướng dẫn sử dụng XONE Studio — thu âm, sáng tác, mix và xuất bài với phần mềm làm nhạc miễn phí, mã nguồn mở cho macOS, Windows và Linux.
+template: splash
+hero:
+  tagline: Hướng dẫn sử dụng XONE Studio, phần mềm làm nhạc miễn phí của XONE — từ track đầu tiên tới từng núm thiết bị cuối cùng. Có bản English và Tiếng Việt.
+  image:
+    file: ../../../assets/hero-icon.svg
+    alt: XONE Studio
+  actions:
+    - text: Bắt đầu nhanh trong 10 phút
+      link: start-here/quick-start/
+      icon: right-arrow
+    - text: Cài đặt XONE Studio
+      link: start-here/install/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="XONE Studio có gì khác" description="Thu âm an toàn hơn, khôi phục sau sự cố, có sẵn tiếng Việt, bản cập nhật có chữ ký." href="start-here/whats-different/" />
+  <LinkCard title="Track đầu tiên" description="Từ dự án mới tới tệp WAV đã xuất, từng bước một." href="start-here/first-track/" />
+  <LinkCard title="Bắt đầu" description="Cài XONE Studio, làm quen giao diện và làm track đầu tiên." href="start-here/install/" />
+  <LinkCard title="Các khung xem" description="Arrangement, Session, Modular và Mixer." href="views/arrangement/" />
+  <LinkCard title="Chỉnh sửa" description="Nốt, clip audio, thu âm, automation và đoạn thời gian." href="editing/piano-roll/" />
+  <LinkCard title="Thiết bị" description="Mọi nhạc cụ, hiệu ứng, hiệu ứng MIDI và rack có sẵn." href="devices/" />
+  <LinkCard title="Browser và thư viện" description="Sample, preset, tag thông minh và gói sample." href="library/browser/" />
+  <LinkCard title="Bộ điều khiển và Remote" description="MIDI, MIDI Learn, tay cầm chơi game và điện thoại làm bộ điều khiển." href="control/midi/" />
+  <LinkCard title="AI" description="Tách stem, chuyển audio sang MIDI và điều khiển qua MCP." href="ai/models/" />
+  <LinkCard title="Phím tắt" description="Mọi phím và thao tác ở cùng một chỗ." href="reference/shortcuts/" />
+  <LinkCard title="Xử lý sự cố âm thanh" description="Không có tiếng, rè hoặc độ trễ trên Windows và macOS." href="reference/audio-troubleshooting/" />
+  <LinkCard title="Hỏi đáp" description="Trả lời ngắn cho những câu người mới hay hỏi nhất." href="reference/faq/" />
+</CardGrid>

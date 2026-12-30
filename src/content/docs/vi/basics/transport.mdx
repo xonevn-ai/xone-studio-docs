@@ -1,0 +1,254 @@
+---
+title: Transport
+description: Phát, dừng và thu; tempo, loại nhịp và tông dự án; loop, máy đếm nhịp, đếm trước, lưới và bám theo.
+sidebar:
+  order: 3
+updated: "0.62.3"
+status: done
+sources:
+  - src/managed/Nota.App/DspMonitor.cs
+  - src/managed/Nota.App/DspAdvanced.cs
+  - src/managed/Nota.App/ClickPatternEditor.cs
+  - src/managed/Nota.App/MetronomeOptions.cs
+  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
+  - src/managed/Nota.App/MainWindow.axaml
+  - src/managed/Nota.App/MainWindow.axaml.cs
+  - src/managed/Nota.App/MainWindow.Input.cs
+  - src/managed/Nota.App/ArrangementView.Controls.cs
+  - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+  - src/managed/Nota.App/MainWindow.Metronome.cs
+  - src/managed/Nota.Application/Editing/SnapGrid.cs
+  - src/managed/Nota.Presentation/ViewModels/TransportViewModel.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Thanh transport chạy dọc phía trên cửa sổ chính. Nó chứa các nút phát bài hát và
+những cài đặt áp dụng cho cả dự án.
+
+<Shot id="basics/transport-bar" alt="Thanh transport" />
+
+## Phát, dừng, thu
+
+| Nút | Phím | Làm gì |
+|---|---|---|
+| **Phát** | <Kbd>Space</Kbd> | Bắt đầu phát; nhấn <Kbd>Space</Kbd> lần nữa để dừng. |
+| **Tạm dừng** | <Kbd>⇧ Space</Kbd> | Dừng và để con trỏ phát nằm yên tại chỗ; lần Phát kế tiếp chạy tiếp từ đó. |
+| **Dừng** | <Kbd>Return</Kbd> | Dừng, kể cả clip trong Session. Nhấn lần nữa để nhảy về đầu bài. |
+| **Thu** | <Kbd>⌘ R</Kbd> | Thu vào các track đã bật sẵn thu — xem [Thu âm](../../editing/recording/). |
+
+<At id="ui:transport.play" /> Khi dừng, con trỏ phát trở về chỗ bắt đầu phát, nên bạn nghe lại được
+cùng một đoạn nhiều lần. Muốn dừng ngay tại chỗ, hãy tạm dừng bằng <Kbd>⇧ Space</Kbd> (hoặc
+**Transport ▸ Phát / tạm dừng**). Bấm vào thước để dời con trỏ phát sang chỗ khác.
+
+Ô **vị trí** hiện ô nhịp.phách.móc kép. Bấm vào để chuyển sang phút:giây
+và ngược lại. Các thước đi theo: thước của Arrangement và của cả hai trình sửa clip hiện theo thời gian khi
+ô vị trí hiện theo thời gian.
+
+## Tempo, loại nhịp và tông
+
+- <At id="ui:transport.tempo" /> **BPM** — kéo lên hoặc xuống để đổi tempo theo từng bước nguyên, hoặc bấm đúp rồi gõ
+  giá trị có tới hai chữ số thập phân. Khoảng là 20–300 BPM. Khi tempo thay đổi trong
+  bài — được vẽ trên [làn Tempo](../../editing/automation/#tempo) của master — BPM hiện
+  tempo tại con trỏ phát và không sửa được.
+- <At id="ui:transport.tap" /> **Tap** — gõ theo phách lên nút này để đặt tempo bằng tai. Tempo đi theo từ lần gõ thứ hai
+  và ổn định dần khi bạn gõ tiếp (nó lấy trung bình tám lần gõ cuối); bốn chấm đếm phách. Đổi
+  nhịp độ là nó bắt ngay tempo mới; ngừng ba giây để bắt đầu một loạt mới.
+  Nó cũng có trong bảng lệnh dưới tên **Gõ nhịp lấy tempo**, và khi cửa sổ hẹp, đây là ô đầu tiên
+  trong nhóm này chuyển vào [menu ⋯](#khi-thanh-quá-hẹp).
+- <At id="ui:transport.time-signature" /> **Loại nhịp** — kéo từng con số; số dưới đổi theo luỹ thừa của hai
+  (2, 4, 8, 16). Số trên là số phách trong một ô nhịp: máy đếm nhịp, phần đếm trước và mọi
+  khung xem có đếm ô nhịp đều theo nó — vạch và số ô nhịp của Arrangement, lưới và thước của
+  trình sửa clip, ô vị trí, và các trường ô nhịp.phách của bảng clip và Xuất.
+  Khi bài đã có thay đổi loại nhịp trên
+  [track loại nhịp](../../views/arrangement/#track-loại-nhịp), ô này hiện
+  loại nhịp tại con trỏ phát và không kéo được: hãy sửa các thay đổi trên track đó.
+- <At id="ui:transport.key" /> **Tông** — tông của dự án, lưu cùng dự án. Bấm vào để chọn tông: chọn
+  **Trưởng** hoặc **Thứ**, rồi bấm vào nốt chủ âm trên bàn phím (chuyển giữa Trưởng
+  và Thứ vẫn giữ nốt đó); bộ chọn gọi tên tông và tông tương ứng của nó. **Không có tông** để bỏ tông.
+  Khi bật **Dịch giọng theo tông dự án** trong menu của thẻ Tệp, các loop bạn thả vào
+  Arrangement được dịch giọng theo tông đó; loop luôn được warp theo tempo dự án. Bàn phím trên
+  điện thoại của [XONE Studio Remote](../../control/nota-remote/) cũng dùng tông này.
+
+## Loop
+
+<At id="ui:transport.loop" /> Nút **Loop** (hai mũi tên đuổi nhau) bật hoặc tắt lặp cho vùng đặt
+trên thước; <Kbd>⌘ L</Kbd> cũng vậy — và
+nếu đang chọn clip hay một khoảng thời gian, nó đặt loop theo vùng chọn trước. Kéo dọc thước để
+vẽ vùng loop bằng tay. Bấm đúp vào vùng loop trên thước để tắt lặp mà không
+mất vùng: nó vẫn nằm trên thước màu xám, và bấm đúp lần nữa để bật lại.
+
+Để đổi vùng, kéo một đầu của nó trên thước: con trỏ chuột thành mũi tên ngang
+và mép sáng lên ở chỗ bạn nắm được, còn đầu kia đứng yên. Kéo chính vùng loop
+để dời nó mà không đổi độ dài. Cả hai đều bám lưới; giữ <Kbd>⌥</Kbd> để
+đặt tự do. Trong lúc kéo, thước hiện điểm đầu, điểm cuối và độ dài.
+
+**Bấm chuột phải** vào thước để bật hoặc tắt lặp, lặp vùng chọn, hoặc **Xoá vùng
+loop**. Xoá thì quên luôn vùng (tắt loop thì vẫn giữ); clip, nốt và
+automation không bị đụng tới.
+
+Nốt bạn giữ qua điểm cuối loop vẫn kêu, và đuôi release ngân tiếp sang vòng sau.
+
+Mở mũi tên cạnh **Thu** để xem hoặc đổi chế độ thu loop.
+**Overdub** thêm nốt vào các vòng trước. Ở **Thay thế**, nốt mới đầu tiên của một vòng
+thay các vòng trước trong lượt thu này. Mở menu không bật thu.
+<Kbd>⌘ ⇧ R</Kbd> chuyển chế độ. Xem [Thu đè trên loop](../../editing/recording/#thu-trên-loop).
+
+## Máy đếm nhịp và đếm trước
+
+<At id="ui:transport.metronome" /> Nút máy đếm nhịp (<Kbd>⌘ M</Kbd>) gõ click trên mỗi phách khi bạn phát hoặc thu.
+
+**Bấm chuột phải** vào nó để mở bảng **Máy đếm nhịp**. Đầu bảng ghi phần của bài đang
+sửa — loại nhịp tại con trỏ phát, như **Ô nhịp 1 · 4/4** — nên khi có
+[thay đổi loại nhịp](../../views/arrangement/#track-loại-nhịp), mỗi phần giữ mẫu click và
+vạch lưới nhấn riêng. Bảng có ba thẻ.
+
+### Mẫu click
+
+<Shot id="basics/metronome-pattern" alt="Mẫu click với các pad đánh số, bộ chọn preset và Nghe thử" />
+
+Chọn **Mặc định**, một cách nhóm phách có sẵn hoặc một mẫu đã lưu. Đặt **Số click mỗi ô nhịp**
+từ 1 đến 32. Bấm vào một pad đánh số để đổi lần lượt **Mạnh** (vòng tròn), **Thường**
+(chấm) và **Tắt tiếng** (gạch). Bấm chuột phải để chọn mức trực tiếp.
+
+Khi thiết bị âm thanh đang chạy và đang dừng phát, chọn **Nghe thử** để nghe
+mẫu ở tempo dự án. Pad hiện tại sáng lên. **Dừng** kết thúc phần nghe thử.
+Con trỏ phát nằm yên và không có gì được thu.
+
+Bấm biểu tượng dấu trang cạnh bộ chọn preset, nhập tên rồi chọn **Lưu preset**
+hoặc nhấn <Kbd>Return</Kbd>. Gọi lại preset cũng khôi phục cả hai tiếng click.
+
+### Âm thanh
+
+<Shot id="basics/metronome-sounds" alt="Thẻ Âm thanh: hai hàng Mạnh và Thường, mỗi hàng có tên âm thanh và nút Chọn…" />
+
+**Mạnh** và **Thường** đều phát **Tiếng click có sẵn** cho tới khi bạn **Chọn…** một tệp âm thanh
+ngắn (tối đa 2 giây) cho chúng. Hàng đó khi ấy hiện tên tệp và một dấu **×** để quay về
+tiếng click có sẵn.
+
+### Tuỳ chọn
+
+<Shot id="basics/metronome-options" alt="Thẻ Tuỳ chọn: Đếm trước, và Vạch lưới nhấn với Vạch chia nhỏ và các chip đánh số" />
+
+- **Đếm trước** — tắt, 1, 2 hoặc 4 ô nhịp click trước khi Phát và Thu từ trạng thái dừng, và trước khi một
+  ô Session thu từ trạng thái dừng. Đếm trước vẫn kêu khi máy đếm nhịp tắt, ô
+  vị trí đếm các ô nhịp trước điểm bắt đầu (−2.1, −1.4 …), và tiếng click không bao giờ bị
+  thu vào. Dừng sẽ huỷ đếm trước. XONE Studio nhớ cài đặt này.
+- **Vạch lưới nhấn** — **Vạch chia nhỏ** chia ô nhịp (1 đến 32), và mỗi chip đánh số bạn
+  chọn kẻ một vạch lưới đậm hơn tại vạch chia đó trong Arrangement và piano roll,
+  chẳng hạn ở phách 1 và 3 của ô nhịp 4/4. **Bỏ hết** hiện ra khi đã chọn ít nhất một vạch và xoá tất
+  cả.
+
+Khi có cặp đầu ra thứ hai, bạn giữ được tiếng click khỏi tai khán giả: **Click** trong
+[Cài đặt ▸ Đầu ra](../../preferences/outputs/#cặp-đầu-ra) gửi máy đếm nhịp và phần
+đếm trước tới **Main**, **Cue** hoặc **Cả hai**, còn **Mức click** đặt mức của nó (**Tắt**, hoặc
+−18 tới +6 dB). Click gửi tới Cue bỏ qua các thiết bị trên master và không bao giờ bị thu hay
+xuất ra.
+
+## Lưới, bám lưới và bám theo
+
+- <At id="ui:transport.grid" /> **Lưới** — lưới bám của Arrangement: nó hiện bước mà clip đang bám vào lúc này (**Lưới
+  tự động** bên dưới khi lưới đi theo mức zoom). Bấm vào để mở menu lưới — xem
+  [Lưới bám](#lưới-bám).
+- <At id="ui:transport.snap" /> **Snap** (nam châm) — clip bám lưới khi bạn kéo (<Kbd>⌘ 4</Kbd>). Giữ
+  <Kbd>⌥</Kbd> khi kéo để đặt clip tự do riêng lần đó.
+- <At id="ui:transport.follow" /> **Follow** — Arrangement cuộn theo để giữ con trỏ phát trong tầm nhìn, piano roll cũng vậy
+  với clip trong Arrangement (khi đang thu, cuộn tiếp cả vào khoảng trống sau clip cuối). Cũng có ở
+  **Xem ▸ Bám theo con trỏ phát**. Cuộn đi chỗ khác trong lúc phát thì Follow tạm ngưng để bạn nhìn quanh: nút
+  chuyển thành dạng viền, và <Kbd>P</Kbd>, một lần bấm vào nút hay lần Phát kế tiếp sẽ bám theo
+  lại. Nó không bao giờ cuộn dưới clip bạn đang kéo.
+- **Hiện con trỏ phát** — <Kbd>P</Kbd> (hoặc **Xem ▸ Hiện con trỏ phát**) cuộn Arrangement tới
+  con trỏ phát mà không dời nó. Khi con trỏ phát ở ngoài màn hình, một mũi tên ở đầu tương ứng của
+  thước chỉ về phía nó; bấm mũi tên để làm điều tương tự.
+- **Automation** — hiện các làn automation của track (<Kbd>⌘ ⇧ A</Kbd>). Nút
+  bên cạnh trả các nút điều khiển bạn đã chỉnh tay về lại automation của chúng — xem
+  [Automation](../../editing/automation/).
+
+### Lưới bám
+
+Arrangement và các trình sửa clip mỗi bên có một lưới bám — ở đây là ô Lưới, còn ở trình sửa clip là
+một chip trên đầu (piano roll và trình sửa clip audio dùng chung một cài đặt).
+Hai cài đặt tách biệt và XONE Studio nhớ cả hai.
+
+- **Tự động** (mặc định) — bước đi theo mức zoom, nên bạn bám vào đúng các vạch đang thấy:
+  phóng to để có móc đơn và móc kép, thu nhỏ thì clip di chuyển theo cả ô nhịp. **Hẹp**,
+  **Vừa** và **Rộng** đặt độ dày của các vạch.
+- **Bước cố định** — 1/32, 1/16, 1/8, 1/4, 1/2, 1 ô nhịp, 2 ô nhịp hoặc 4 ô nhịp, bất kể mức zoom.
+  Khi bước mịn hơn các vạch trên màn hình, nhãn của nó mờ đi: phóng to để thấy.
+- **Liên ba** — ba bước thay cho hai (1/8T, 1/16T …), ở cả Tự động lẫn bước cố định.
+- **Bám lưới** — cùng công tắc với nam châm.
+
+| Phím | Làm gì |
+|---|---|
+| <Kbd>⌘ 1</Kbd> · <Kbd>⌘ 2</Kbd> | Thu hẹp · nới rộng lưới (ở Tự động là độ dày) |
+| <Kbd>⌘ 3</Kbd> | Bật / tắt liên ba |
+| <Kbd>⌘ 4</Kbd> | Bật / tắt bám lưới |
+| <Kbd>⌘ 5</Kbd> | Chuyển giữa Tự động và bước cố định gần nhất |
+
+Các phím tác động lên trình sửa bạn dùng gần nhất — Arrangement, hoặc trình sửa clip (piano roll
+hay audio) khi bạn đã bấm vào đó — và thanh trạng thái cho biết là cái nào. Khi trình sửa clip audio
+đang hiện **ADSR** hoặc một clip chưa warp, không gì ở đó theo lưới, nên các phím tác động lên
+Arrangement. Chúng cũng có trong **Sửa ▸
+Lưới**.
+
+## Phía bên phải
+
+- **MIDI** — [MIDI Learn](../../control/midi-learn/): bấm vào, bấm một nút điều khiển trong XONE Studio, rồi
+  xoay một núm trên bộ điều khiển của bạn.
+- **Remote** — hiện mã QR để kết nối điện thoại ([XONE Studio Remote](../../control/nota-remote/)).
+- **DSP** — engine cần bao nhiêu phần thời gian của mỗi bộ đệm âm thanh. Gần 100% là bạn sẽ nghe ngắt tiếng; hãy tăng
+  cỡ bộ đệm hoặc [freeze](../tracks/) một track nặng. Rê chuột lên để xem CPU mà
+  cả tiến trình XONE Studio dùng, cùng thang đo với trình theo dõi hệ thống. Khi cửa sổ hẹp,
+  đồng hồ thu lại chỉ còn con số và là thứ cuối cùng trên hàng chuyển vào
+  [menu ⋯](#khi-thanh-quá-hẹp).
+- **Master** — âm lượng master, với đồng hồ mức master bên dưới.
+
+<Shot id="basics/dsp-monitor" alt="Theo dõi DSP với lịch sử bộ đệm, mức dùng bộ nhớ và nút Cài đặt âm thanh" />
+
+Bấm **DSP** trên thanh hoặc trong **⋯**. Ở **Tổng quan**, chọn 10, 30 hoặc 60 giây.
+Rê chuột lên biểu đồ hoặc đưa tiêu điểm vào đó rồi dùng phím mũi tên để xem từng mẫu đo.
+Giá trị trung bình, peak lấy mẫu và số lần ngắt tiếng tính trên khoảng đã chọn.
+**Tạm dừng** đóng băng phần hiển thị trong khi việc đo vẫn tiếp tục. **Xoá lịch sử**
+chỉ xoá các mẫu đo của cửa sổ này. **Cài đặt âm thanh** mở phần điều khiển thiết bị.
+
+Tải DSP so thời gian xử lý ước tính với thời gian có sẵn cho mỗi bộ đệm.
+**CPU của XONE Studio** tính cho cả tiến trình. Phần chia RAM chỉ tính các trang bộ nhớ
+thường trú riêng của XONE Studio. Bộ nhớ dùng chung được tính một lần trong **Khác**.
+**Nâng cao** nhóm các CPU logic theo nhân khi có thể. Callback và
+từng worker dùng thang đo riêng, trong đó 100% nghĩa là một CPU logic.
+Dấu gạch nghĩa là không có số đo.
+
+<Aside type="tip">
+Các phím transport dùng được trong mọi cửa sổ XONE Studio, kể cả cửa sổ thiết bị tách riêng và
+Mixer.
+</Aside>
+
+## Khi thanh quá hẹp
+
+Khi cửa sổ quá hẹp cho cả thanh — hoặc tỉ lệ giao diện quá lớn — thanh sẽ
+ẩn dần những nút ít cần nhất, lần lượt từng cái: đầu tiên là thanh đồng hồ DSP và chữ
+**Remote**, rồi **Tap**, **Tông**, **Remote**, **Follow**, **Automation**, **Mixer**, loại nhịp,
+**MIDI**, **Lưới**, **Snap**, chế độ thu loop, **Loop**, **Master**, và cuối cùng là đồng hồ
+**DSP**. Phát, dừng, thu, vị trí, tempo, máy đếm nhịp và các phím khung xem luôn
+ở lại.
+
+Không gì bị ẩn mà ngoài tầm với: phím **⋯** ở cuối thanh liệt kê mọi nút
+bị ẩn, từ trái sang phải đúng như vị trí trên thanh, và mỗi nút dùng từ đó y như trên
+thanh. Các công tắc (Loop, Follow, Snap, Automation, Mixer, MIDI learn) là mục đánh dấu kèm phím
+tắt, **Lưới** và **Loại nhịp** mở menu con, **Tông dự án…** mở bộ chọn
+tông, **Gõ nhịp lấy tempo** giữ menu mở để bạn gõ tiếp, và cần gạt **Master** kéo được
+ngay trong menu. Chấm cam trên **⋯** cho biết trong đó có nút. Nới rộng cửa sổ là
+các nút trở lại thanh.
+
+Ở mọi độ rộng, menu kết thúc bằng **Tỉ lệ giao diện** — cùng cài đặt với
+[Cài đặt ▸ Giao diện](../../preferences/appearance/#tỉ-lệ-giao-diện), chỉ cách một cú bấm.
+
+## Launch quantize
+
+Trong khung [Session](../../views/session/), clip và scene bắt đầu ở ô nhịp kế tiếp (hoặc
+một vạch chia khác) để luôn vào đúng nhịp. Cài đặt đó, **Quant**, nằm trên thanh công cụ
+của Session.

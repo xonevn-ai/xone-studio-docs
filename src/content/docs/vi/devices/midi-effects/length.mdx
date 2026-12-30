@@ -1,0 +1,47 @@
+---
+title: "Length"
+description: "Đặt độ dài cho mọi nốt — một phân nhịp theo tempo, mili giây hoặc phần trăm thời gian giữ phím — tạo hình theo velocity, phím và ngẫu nhiên, có legato và giới hạn theo ô nhịp."
+sidebar:
+  order: 4
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/note_length/MidiNoteLength.h
+  - src/managed/Nota.App/DeviceCards/Midi/LengthMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Length quyết định nốt kéo dài bao lâu, bất kể đã chơi thế nào: staccato gọn, các nốt móc đơn đều
+nhau, nốt ngân dài từ những cú chạm ngắn — hoặc nốt bắt đầu khi bạn **nhả** phím.
+
+<Shot id="devices/midi-effects/length/card" alt="Length: chế độ độ dài, cửa sổ gate và các bộ điều chỉnh" />
+
+## Độ dài
+
+| Chế độ | Nốt kéo dài |
+|---|---|
+| **Sync** | Một phân nhịp theo tempo (có tám loại) |
+| **ms** | Một khoảng thời gian cố định |
+| **Gate %** | Một phần thời gian giữ phím — có thể rút ngắn hoặc kéo dài |
+
+**Start from** — **Note-on** (bình thường) hoặc **Note-off**: nốt phát ra khi nhả phím.
+
+## Bộ điều chỉnh
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Vel → Len** | Hai chiều: nốt to hơn thì dài hơn (+) hoặc ngắn hơn (−) |
+| **Key → Len** | Hai chiều: nốt thấp hơn thì dài hơn (+) hoặc ngắn hơn (−) |
+| **Random** | Độ lệch ± mỗi nốt |
+| **Legato** | Kéo mỗi nốt tới điểm bắt đầu của nốt kế tiếp |
+| **Giới hạn độ dài clip** | Nốt không bao giờ vượt qua vạch ô nhịp mà nó bắt đầu |
+
+Cửa sổ **Gate** hiện một ô nhịp nốt mẫu — đầu vào vẽ viền, đầu ra tô đầy, khoảng của Random là một dải.
+
+## Preset
+
+32 preset có sẵn: phân nhịp (**Staccato**, **Eighths**, **Tenuto 1/4**, **Half Notes**, **Whole
+Bar**, **Dotted Eighth**, **Quarter Triplet**, **32nd Blips**), thời gian cố định (**Blip 40ms**, **Fixed
+120ms**, **Fixed 250ms**, **Fixed 500ms**, **One Second**), gate (**Half Gate**, **Tight Quarter
+Gate**, **Almost Legato**, **Stretch 150%**, …) và nhiều hơn nữa.

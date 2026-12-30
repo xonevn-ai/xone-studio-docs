@@ -1,0 +1,86 @@
+---
+title: "Đồ hoạ"
+description: "Cài đặt ▸ Đồ hoạ — cách XONE Studio vẽ cửa sổ: bằng card đồ hoạ hay CPU, dùng card đồ hoạ nào và khung hình tới màn hình ra sao; áp dụng sau khi khởi động lại."
+sidebar:
+  order: 10.5
+updated: "0.63.1"
+since: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Graphics.cs
+  - src/managed/Nota.App/GraphicsStartup.cs
+  - src/managed/Nota.App/GraphicsInUse.cs
+  - src/managed/Nota.Application/Graphics/GraphicsChoice.cs
+  - src/managed/Nota.Application/Graphics/GraphicsStartMarker.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/graphics" alt="Cài đặt ▸ Đồ hoạ" />
+
+<At id="cmd:prefs.graphics" /> Chọn cách XONE Studio vẽ cửa sổ. Hiếm khi cần đến: **Tự động**
+chạy tốt trên hầu hết máy tính. Hãy vào đây khi cửa sổ cứ đen hoặc nhấp nháy, khi XONE Studio tự đóng lúc
+khởi động, hoặc khi con trỏ phát và đồng hồ mức bị giật.
+
+## Dựng hình
+
+<At id="cmd:prefs.graphics" /> Một danh sách: **Tự động**, các cách hệ thống của bạn vẽ được bằng card đồ hoạ, và **CPU**.
+
+| Hệ điều hành  | Lựa chọn |
+|---------|---------|
+| Windows | **Tự động**, **ANGLE (Direct3D)**, **OpenGL**, **Vulkan (thử nghiệm)**, **CPU** |
+| macOS   | **Tự động**, **Metal**, **OpenGL**, **CPU** |
+| Linux   | **Tự động**, **EGL**, **GLX**, **Vulkan (thử nghiệm)**, **CPU** |
+
+Trên Linux, **Tự động** và **EGL** dùng Wayland gốc khi compositor hỗ trợ.
+Nếu không, XONE Studio dùng X11. **GLX**, **Vulkan**, **CPU** và chế độ đồ hoạ an toàn cần X11
+hoặc XWayland.
+
+- **Tự động** vẽ bằng card đồ hoạ theo cách thông thường của hệ thống và lùi về CPU
+  khi cách đó không khởi động được.
+- Cách được chọn đích danh sẽ được thử trước. Nếu nó không khởi động được trên máy bạn, XONE Studio lặng lẽ
+  chuyển sang các cách thông thường và cuối cùng là CPU — nên lựa chọn mà driver không hỗ trợ không bao giờ để
+  bạn không có cửa sổ.
+- **CPU** vẽ không cần card đồ hoạ. Nó chạy ở mọi nơi, nhưng khung lớn và đồng hồ mức nhanh
+  tốn nhiều thời gian xử lý hơn. Chọn nó nếu cửa sổ cứ đen hoặc XONE Studio tự đóng khi khởi động.
+
+## Card đồ hoạ và cách xuất khung hình (Windows)
+
+- **Card đồ hoạ** — trên laptop có hai card đồ hoạ: **Tiết kiệm điện** (card tích hợp, để
+  đỡ tốn pin) hoặc **Hiệu năng cao** (card rời, nhanh hơn). **Tự động** để Windows
+  chọn. Chỉ chọn được card khi dựng hình bằng **Tự động** hoặc **ANGLE (Direct3D)**; với
+  các cách khác, danh sách bị mờ đi và một dòng bên dưới giải thích lý do.
+- **Cách xuất khung hình** — cách khung hình đã vẽ xong tới màn hình. **Độ trễ thấp** có thể giúp
+  con trỏ phát và đồng hồ mức mượt hơn; **Tương thích** hợp với driver cũ và chương trình quay màn hình
+  hiện cửa sổ đen. **Tự động** phù hợp với hầu hết máy tính.
+
+## Áp dụng thay đổi
+
+<At id="cmd:prefs.graphics" /> Cách XONE Studio vẽ được cố định khi nó khởi động, nên mỗi lựa chọn được lưu ngay và có hiệu lực sau khi
+khởi động lại. Khi cài đặt khác với cài đặt XONE Studio đang chạy, trang hiện **Áp dụng sau khi khởi động
+lại**, kèm nút nhỏ **Khởi động lại** để đóng XONE Studio theo cách thông thường (hỏi trước về
+thay đổi chưa lưu) rồi mở lại. Đặt mọi thứ về như cũ thì dòng ghi chú biến mất. Bản XONE Studio
+không tự khởi động lại được thì hiện **Áp dụng ở lần khởi động XONE Studio sau** thay vào đó.
+
+## Đang dùng
+
+**Đang vẽ bằng** cho biết lần chạy này thực sự vẽ bằng gì, và trên card đồ hoạ nào khi XONE Studio
+biết được — ví dụ **ANGLE (Direct3D) · NVIDIA GeForce RTX 3060** hoặc **CPU**, hoặc **Không rõ** khi
+XONE Studio không tìm ra. Nó có thể khác lựa chọn ở trên: một dòng bên dưới giải thích khi cách đã chọn
+không khởi động được ở đây, khi lần khởi động trước thất bại, hoặc khi XONE Studio chạy ở chế độ đồ hoạ an toàn.
+
+## Nếu XONE Studio không mở được sau khi đổi
+
+XONE Studio nhận ra khi một lần khởi động với cài đặt đồ hoạ của bạn không hề hiện cửa sổ. Lần
+khởi động sau nó dùng **Tự động** thay vào đó, đặt trang về **Tự động** và báo cho bạn trong thông báo
+**Đã đặt lại đồ hoạ**, kèm nút mở các cài đặt này. Không cài đặt nào khác của bạn
+bị thay đổi.
+
+<Aside title="Chế độ đồ hoạ an toàn">
+Để khởi động XONE Studio một lần bằng cách vẽ qua CPU, bất kể lựa chọn ở đây, hãy khởi động với `--safe-graphics` trên
+dòng lệnh, hoặc với biến môi trường `NOTA_SAFE_GRAPHICS=1`. Lựa chọn đã lưu của bạn
+giữ nguyên, nên bạn có thể mở trang này và đổi nó. Xem
+[Khắc phục sự cố](../../reference/troubleshooting/#cửa-sổ-đen-nhấp-nháy-hoặc-xone-studio-tự-tắt-khi-mở).
+</Aside>

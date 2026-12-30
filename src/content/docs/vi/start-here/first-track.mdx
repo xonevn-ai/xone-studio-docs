@@ -1,0 +1,139 @@
+---
+title: Track đầu tiên
+description: Từ dự án mới đến tệp WAV đã xuất trong mười phút — một nhạc cụ, vài nốt, một hiệu ứng, một loop.
+sidebar:
+  order: 4
+updated: "0.51.2"
+status: done
+sources:
+  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
+  - src/managed/Nota.App/MainWindow.Browser.cs
+  - src/managed/Nota.App/PianoRollView.cs
+  - src/managed/Nota.App/ExportWindow.cs
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Bài hướng dẫn này đi từ một dự án mới đến một loop ngắn xuất thành tệp WAV.
+Chỉ dùng những gì có sẵn trong XONE Studio — không plug-in, không sample.
+
+## 1. Tạo dự án
+
+Ở cửa sổ khởi đầu, bấm **Dự án mới** (hoặc bấm <Kbd>⌘ N</Kbd> trong cửa sổ chính). Bạn có một
+Arrangement ở 120 BPM, nhịp 4/4, với một track nhạc cụ (Volt), một track audio
+và hai track return là **Reverb** và **Delay**. Bài này sẽ tự thêm track nhạc cụ riêng;
+xoá track Volt (<Kbd>Delete</Kbd>) nếu không cần.
+
+## 2. Thêm nhạc cụ
+
+<Steps>
+
+1. <At id="ui:browser.tab.instruments" /> Trong Browser, mở tab **Nhạc cụ** (biểu tượng bàn phím ở đầu dải tab).
+
+2. Bấm đúp **Volt**. XONE Studio thêm một track nhạc cụ có Volt và một clip MIDI trống dài
+   một ô nhịp ở đầu bài.
+
+</Steps>
+
+<Shot id="start-here/browser-instruments" alt="Tab Nhạc cụ của Browser" width={300} />
+
+Muốn nghe thử tiếng nhạc cụ trước? Chọn nó rồi bấm nút phát ở dải nghe thử dưới cùng Browser.
+
+## 3. Viết vài nốt
+
+<Steps>
+
+1. <At id="ui:arrangement" /> Bấm đúp clip trên trục thời gian. Nó mở ra ở tab **Clip** của bảng phía
+   dưới.
+
+2. <At id="ui:clip-editor" /> Bấm đúp vào chỗ trống trên lưới để thêm nốt ở đó; bấm đúp vào một nốt để xoá
+   nó. Kéo nốt để dời chỗ, kéo mép nốt để kéo dài hoặc rút ngắn.
+
+3. <At id="ui:clip-editor" /> Làn dưới các nốt là velocity — kéo một cọc lên hoặc xuống để nốt đó vang to
+   hơn hoặc nhỏ hơn.
+
+</Steps>
+
+<Shot id="start-here/clip-editor" alt="Một clip MIDI mở trong trình sửa clip, với các nốt và cọc velocity" />
+
+Nốt bám theo lưới đang thấy — ô nhỏ ở phần đầu trình sửa cho biết bước lưới; **Quantize**
+bên trái kéo các nốt về bước lưới riêng của nó. Khi đang chọn nốt, phím mũi tên dời nốt theo lưới (<Kbd>←</Kbd> <Kbd>→</Kbd>) hoặc
+theo nửa cung (<Kbd>↑</Kbd> <Kbd>↓</Kbd>), còn <Kbd>⇧ ↑</Kbd> / <Kbd>⇧ ↓</Kbd> dời một quãng tám.
+
+<Aside type="tip">
+Không có bàn phím MIDI? Chơi nốt bằng bàn phím máy tính: <Kbd>A</Kbd> đến <Kbd>K</Kbd> là các
+phím trắng từ C4, <Kbd>W</Kbd> <Kbd>E</Kbd> <Kbd>T</Kbd> <Kbd>Y</Kbd> <Kbd>U</Kbd> là phím đen,
+<Kbd>Z</Kbd> / <Kbd>X</Kbd> đổi quãng tám.
+</Aside>
+
+## 4. Nghe lặp lại
+
+<Steps>
+
+1. <At id="cmd:transport.loop" /> Bấm clip trên trục thời gian để chọn rồi bấm <Kbd>⌘ L</Kbd> — vùng loop được đặt
+   khớp với clip và bật lên.
+
+2. <At id="ui:transport.play" /> Bấm <Kbd>Space</Kbd> để phát, bấm lần nữa để dừng. Cứ sửa nốt trong lúc phát —
+   mỗi thay đổi nghe được ngay.
+
+</Steps>
+
+Muốn đoạn nhạc dài hơn, chọn clip rồi bấm <Kbd>⌘ D</Kbd> để đặt một bản sao ngay sau nó,
+hoặc kéo mép phải của clip.
+
+## 5. Thêm hiệu ứng
+
+<Steps>
+
+1. <At id="ui:browser.tab.audio-effects" /> Vẫn chọn track Volt, mở tab **Hiệu ứng audio** của Browser.
+
+2. Bấm đúp **Delay**. Nó xuất hiện trong chuỗi thiết bị của track, sau Volt.
+
+3. Vặn các núm của nó trong lúc loop đang phát. Kéo núm lên hoặc xuống; giữ <Kbd>⇧</Kbd> để chỉnh
+   tinh; bấm đúp để về giá trị mặc định.
+
+</Steps>
+
+<Shot id="start-here/browser-effects" alt="Tab Hiệu ứng audio của Browser" width={300} />
+
+<Aside type="tip">
+Muốn thêm tiếng vọng hay độ vang mà không đổi chính track, dùng các return: mở
+[Mixer](../../views/mixer/) và tăng send của track Volt sang **Delay** hoặc **Reverb**.
+</Aside>
+
+Thiết bị nào cũng có preset nhà sản xuất — bấm tên preset ở phần đầu thiết bị để duyệt
+chúng.
+
+## 6. Lưu
+
+<At id="cmd:file.save" /> Bấm <Kbd>⌘ S</Kbd>, đặt tên dự án và chọn nơi lưu. Dự án lưu trong
+**Documents ▸ Nota Projects** cũng hiện ở tab **Dự án** của Browser. Một dự án là một thư mục
+`.nota` duy nhất chứa mọi thứ nó dùng, kể cả sample, nên có thể dời chỗ hay sao lưu nó như một
+món. Mỗi lần lưu còn giữ một [phiên bản](../../basics/version-history/) để quay lại.
+
+## 7. Xuất WAV
+
+<Steps>
+
+1. <At id="cmd:file.export" /> Chọn **Tệp ▸ Xuất audio…** (<Kbd>⌘ ⇧ E</Kbd>).
+
+2. Ở **Dải**, để **Loop** để chỉ xuất phần loop, hoặc chọn **Cả bài**.
+
+3. Để nguyên **WAV**, **48 000** và **24-bit**, hoặc đổi, rồi bấm **Xuất WAV**.
+
+</Steps>
+
+<Shot id="export/export-window" alt="Cửa sổ Xuất audio" width={280} />
+
+**Thêm 1 ô nhịp cho đuôi vang** để tiếng delay ngân hết sau nốt cuối. **Xuất stem**
+ghi mỗi track một tệp thay vì bản mix. Xem thêm ở [Xuất audio](../../export/export-audio/).
+
+## Tiếp theo đi đâu
+
+- [Cửa sổ chính](../main-window/) — mọi thứ trên màn hình làm gì.
+- [Arrangement](../../views/arrangement/) và [Session](../../views/session/) — hai cách
+  dựng một bài.
+- [Thiết bị](../../devices/) — mọi nhạc cụ và hiệu ứng trong XONE Studio.

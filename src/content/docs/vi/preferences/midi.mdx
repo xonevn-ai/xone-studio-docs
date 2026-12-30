@@ -1,0 +1,32 @@
+---
+title: "MIDI"
+description: "Cài đặt ▸ MIDI — các đầu vào MIDI mà XONE Studio lắng nghe, và MPE."
+sidebar:
+  order: 4
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Controllers.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/midi" alt="Cài đặt ▸ MIDI" />
+
+**Đầu vào MIDI** liệt kê mọi bộ điều khiển đang kết nối, mỗi cái có một công tắc. Tắt một cái để XONE Studio thôi lắng nghe
+nó; thiết bị mới mặc định bật. Nếu danh sách trống, hãy cắm một bộ điều khiển rồi mở lại Cài đặt.
+
+**Bộ điều khiển** — mỗi cổng đang kết nối cùng profile XONE Studio dùng để nhận ra nó (hoặc profile khác bạn
+chọn, **Mackie Control** / **HUI** cho mọi bàn điều khiển, hoặc **Không — MIDI thường**), công tắc **Pickup**
+và công tắc bật / tắt; **Thiết lập…** dạy XONE Studio một bộ điều khiển nó chưa biết, **Sửa
+bảng gán…** đổi việc các nút điều khiển của bộ đã có profile làm. Bên dưới là **Nạp lại
+profile**, **Mở thư mục profile**, và mọi lỗi trong các tệp profile của bạn. Xem
+[Bộ điều khiển](../../control/controllers/#cài-đặt--midi--bộ-điều-khiển).
+
+**MPE** — **Expression** bật biểu cảm theo từng nốt từ bộ điều khiển MPE (mặc định bật: bàn phím
+trên kênh 1 vẫn chơi như khi không có nó). **Dải bend** là mức nốt bend khi đẩy hết cỡ trên các kênh
+2–16: ±12, ±24, ±48 (mặc định) hoặc ±96 nửa cung. Bộ điều khiển tự báo dải của mình sẽ
+ghi đè giá trị này. Xem [Pitch wheel, aftertouch và MPE](../../control/midi/#pitch-wheel-aftertouch-và-mpe).
+
+Xem [Bộ điều khiển MIDI](../../control/midi/), [Bộ điều khiển](../../control/controllers/) và [MIDI Learn](../../control/midi-learn/).

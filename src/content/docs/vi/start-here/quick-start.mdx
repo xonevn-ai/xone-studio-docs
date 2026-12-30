@@ -1,0 +1,95 @@
+---
+title: Bắt đầu nhanh trong 10 phút
+description: Đường ngắn nhất từ lúc vừa cài xong đến khi nghe được loop của chính mình — ngôn ngữ, card âm thanh, track đầu tiên, thu âm và xuất file.
+sidebar:
+  order: 2
+since: "0.1.0"
+status: done
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Mới dùng XONE Studio, hay mới làm nhạc trên máy tính? Cứ làm lần lượt năm bước dưới đây. Mỗi bước chỉ mất
+vài phút, và có đường dẫn sang trang nói kỹ hơn.
+
+## Chọn ngôn ngữ
+
+<Steps>
+
+1. <At id="cmd:prefs.language" /> Mở **Tệp ▸ Cài đặt… ▸ Ngôn ngữ** và chọn **Tiếng Việt** nếu muốn giao diện tiếng Việt.
+   Tiếng Việt có sẵn trong máy, không phải tải gì thêm.
+
+2. Bấm **Khởi động lại** ở cạnh dòng đó. XONE Studio hỏi về các thay đổi chưa lưu, rồi mở lại bằng ngôn ngữ
+   mới.
+
+</Steps>
+
+Tên thiết bị và tên núm (Volt, Cutoff, Attack…) luôn giữ tiếng Anh, ở mọi ngôn ngữ. Xem
+[Cài đặt ▸ Ngôn ngữ](../../preferences/language/).
+
+## Cài card âm thanh
+
+<Steps>
+
+1. <At id="cmd:prefs.audio" /> Mở **Tệp ▸ Cài đặt… ▸ Audio**. Trên Windows, chọn **ASIO** nếu sound card có driver ASIO;
+   nếu không thì để **WASAPI**.
+
+2. <At id="cmd:prefs.outputs" /> Ở mục **Đầu ra**, chọn tai nghe hoặc loa rồi bấm **Phát âm thử**.
+
+3. Khi thu âm, chọn bộ đệm **128** hoặc **256** sample. Dòng **Độ trễ** cho biết con số đó bằng bao nhiêu
+   mili giây.
+
+</Steps>
+
+Không có tiếng, hay bị rè lụp bụp? Xem [Xử lý sự cố âm thanh](../../reference/audio-troubleshooting/).
+
+## Làm loop đầu tiên
+
+<Steps>
+
+1. Bấm <Kbd>⌘ N</Kbd> (Windows và Linux: <Kbd>Ctrl N</Kbd>) để tạo dự án mới.
+
+2. <At id="ui:browser.tab.instruments" /> Trong Browser, mở tab **Nhạc cụ** và bấm đúp **Volt**.
+
+3. <At id="ui:arrangement" /> Bấm đúp clip trên trục thời gian để mở nó ở bảng bên dưới, rồi bấm đúp vào chỗ trống trên lưới để thêm vài nốt.
+
+4. <At id="ui:transport.play" /> Bấm <Kbd>Space</Kbd> để phát.
+
+</Steps>
+
+Hướng dẫn đầy đủ, có thêm hiệu ứng và loop, nằm ở [Track đầu tiên](../first-track/).
+
+## Thu giọng hát hoặc guitar
+
+<Steps>
+
+1. <At id="cmd:prefs.audio" /> Kiểm tra đầu vào của micro đã được bật trong **Cài đặt ▸ Đầu vào**.
+
+2. <At id="ui:arrangement" /> Bật sẵn thu cho track audio: bấm nút **●** ở đầu track.
+
+3. <At id="ui:transport.record" /> Bấm **Thu** trên thanh transport, hát hoặc đàn, rồi bấm <Kbd>Space</Kbd> để dừng.
+
+</Steps>
+
+XONE Studio ghi lượt thu xuống ổ đĩa ngay trong lúc thu, nên lỡ máy treo thì bản thu vẫn còn. Xem
+[Thu âm](../../editing/recording/).
+
+## Lưu và xuất file
+
+<Steps>
+
+1. Bấm <Kbd>⌘ S</Kbd> để lưu dự án. Mỗi lần lưu cũng là một phiên bản để quay lại sau này.
+
+2. Chọn **Tệp ▸ Xuất audio…** (<Kbd>⌘ ⇧ E</Kbd>), chọn **WAV**, **FLAC** hoặc **MP3**, rồi bấm **Xuất**. File
+   bắt đầu đúng phách đầu tiên, kể cả khi plug-in gây độ trễ.
+
+</Steps>
+
+Xem [Dự án và lưu](../../basics/projects/) và [Xuất audio](../../export/export-audio/).
+
+<Aside type="tip">
+Gặp từ nào chưa rõ nghĩa? Trang [Thuật ngữ Anh–Việt](../../reference/terms/) liệt kê các từ dùng trong tài liệu
+này, còn [Hỏi đáp](../../reference/faq/) trả lời những câu người mới hay hỏi nhất.
+</Aside>

@@ -1,0 +1,57 @@
+---
+title: "Orbit"
+description: "Auto-pan và tremolo trên cùng một LFO — độ lệch pha giữa trái và phải quét từ tremolo sang auto-pan. Sine, triangle, saw, square hoặc S&H; chạy tự do hoặc bám tempo."
+sidebar:
+  order: 11
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/auto_pan/AutoPan.h
+  - src/managed/Nota.App/DeviceCards/Bodies/AutoPanDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Orbit dùng một LFO để làm âm thanh chuyển động cả về âm lượng lẫn vị trí. **Phase** giữa kênh trái
+và kênh phải quyết định cái bạn nghe: ở **0°** hai kênh cùng nhỏ xuống — tremolo; ở **180°** bên này
+to thì bên kia nhỏ — auto-pan; ở giữa, âm thanh xoay vòng.
+
+<Shot id="devices/audio-effects/orbit/card" alt="Orbit: LFO, gain của hai kênh qua hai chu kỳ và các núm chuyển động" />
+
+**Bố cục:** khung đồ thị — gain của hai kênh qua hai chu kỳ, bên dưới là đường pan — chiếm phần
+giữa, **Amount** và **Phase** nằm cạnh, dạng sóng và các nút bám 0° / 90° / 180° nằm dưới. Bảng bên
+phải là **LFO**: Hz / Sync trên thanh tiêu đề, tốc độ hiện chữ lớn, **Rate**, **Shape** và đồng hồ
+mức OUT L / R. Dưới đó là núm **Dry/Wet**. Công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**:
+khung đồ thị trên dạng sóng, cùng **Rate**, **Amount**, **Phase** và **Dry/Wet**.
+
+## LFO
+
+| Núm | Tác dụng |
+|---|---|
+| Wave | **Sine**, **Triangle**, **Saw**, **Square** hoặc **S&H** (bậc ngẫu nhiên) |
+| **Hz** / **Sync** | Tự do, 0.01–40 Hz, hoặc bám theo trường độ từ 4 ô nhịp tới 1/32, có nốt chấm dôi và liên ba |
+| **Rate** | Tốc độ (hiện chữ lớn, kèm chu kỳ) |
+| **Shape** | Làm các sóng mượt vuông dần; với S&H thì là **Glide** giữa các bậc |
+
+Khi bật Sync, LFO khoá theo vị trí trong bài và chạy lại từ đầu mỗi ô nhịp.
+
+## Khung đồ thị
+
+<At id="ui:device.audio-effects.orbit" /> Gain của hai kênh qua hai chu kỳ, có con trỏ chạy và mức đáy theo độ sâu. Kéo lên xuống để
+chỉnh **Amount**, trái phải để chỉnh **Phase**. Bên dưới là vị trí stereo trên một đường L–R.
+
+## Chuyển động
+
+**Amount** (độ sâu), **Phase** với các nút bám **0°**, **90°** và **180°**, **Mix** (dry / wet) và
+đồng hồ mức đầu ra. Dòng trạng thái cho biết chế độ đang tạo ra — tremolo, auto-pan hay một độ lệch
+ở giữa.
+
+## Preset
+
+31 preset có sẵn: nhóm pan (**Classic Pan**, **Slow Sweep**, **Hard Square**, **Wide Drift**, **Gentle
+Sway**, **Quarter Circle**, **Ping Pong**, **Eighth Swirl**, **Bar Sweep**, **Two-Bar Drift**, **Quarter
+Pan**, **Dotted Bounce**, **Triplet Roll**, **Saw Rotor**), nhóm tremolo (**Tremolo**, **Chop Gate**, **Chop
+Trem**, **Vintage Amp Trem**, **Deep Throb**, **Helicopter**, **Sidechain Pump**, **Stutter 32**) và nhóm
+ngẫu nhiên, chuyển động (**Random Space**, **Random Steps**, **Drifting Cloud**, **Glitch Gate**, **Wander**,
+**Stereo Breath**, **Mix Motion**, **Offset Swirl**).

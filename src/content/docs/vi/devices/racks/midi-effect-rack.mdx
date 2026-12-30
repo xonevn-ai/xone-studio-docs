@@ -1,0 +1,67 @@
+---
+title: "MIDI Effect Rack"
+description: "Nhiều chain hiệu ứng MIDI trong một thiết bị — chia nốt theo phím, velocity hoặc selector, tạo hình từng phần bằng Arp, Chord hay Scale riêng, rồi gộp lại trước nhạc cụ."
+sidebar:
+  order: 4
+updated: "0.57.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/MidiRack.h
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackCore.h
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Zones.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.RightPanel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+MIDI Effect Rack đứng cùng các hiệu ứng MIDI khác, trước nhạc cụ của track. Mỗi **chain** của nó
+nhận một phần những gì bạn chơi và đưa qua các hiệu ứng MIDI riêng — arpeggio phía trên C3, hợp âm
+phía dưới, nhấn mạnh chỉ ở những cú đánh mạnh — rồi nốt của chúng gộp vào một nhạc cụ.
+
+<Shot id="devices/racks/midi-effect-rack/card" alt="MIDI Effect Rack: ba chain — Arp lead, Chords, Accents — với Arp và Scale của chain Arp lead" />
+
+Nó dùng cùng thẻ với [Instrument Rack](../instrument-rack/): [macro](../macros/), các thẻ **Chains**,
+**Zones** và **Macros**, bảng **Chain** và **Đầu ra**. Tìm nó trong Browser ở **Hiệu ứng MIDI ·
+Racks**. Hiệu ứng MIDI của một chain di chuyển, sao chép và dán như trong Instrument Rack — giữa các
+chain, các rack và hiệu ứng MIDI của chính track.
+
+## Chain
+
+<At id="ui:device.racks.midi-effect-rack" /> Một chain là một hàng hiệu ứng MIDI tích hợp (Arp, Chord, Scale, Length, Velocity, Random) chạy từ
+trái sang phải. Thả chúng từ Browser lên chain hoặc lên ô nét đứt; thả hiệu ứng MIDI lên danh sách
+chain sẽ tạo chain mới. Một rack chứa tối đa 16 chain.
+
+Trong bảng **Chain**, **Volume** chỉnh velocity các nốt của chain (100 % để nguyên, 0 % làm câm
+chain) và **Transpose** dời chúng lên hoặc xuống tối đa 48 nửa cung.
+
+## Vùng (Zones)
+
+<Shot id="devices/racks/midi-effect-rack/zones" alt="Thẻ Zones: vùng phím và vùng velocity, selector và các khoảng chọn" />
+
+Mỗi chain nhận các nốt nằm trong vùng **phím** và vùng **velocity** của nó; kéo mép để đặt và rê chuột
+để xem một nốt sẽ tới những chain nào. Ở chế độ Select, **Selector** và **khoảng chọn** mảnh của mỗi
+chain nằm dưới vùng phím sẽ quyết định chain nào nhận nốt — gán selector cho một macro để chuyển
+phần chơi từ bộ điều khiển.
+
+## Đầu ra
+
+<Shot id="devices/racks/midi-effect-rack/output" alt="Đầu ra: Chains run, Gộp nốt trùng và Cho qua nốt ngoài vùng" />
+
+| Thiết lập | Tác dụng |
+|---|---|
+| **Parallel** | Nốt đi tới mọi chain có vùng chứa nó |
+| **Select** | Chỉ các chain có khoảng chọn chứa selector mới nhận nốt |
+| **Gộp nốt trùng** | Hai chain gửi cùng một cao độ thì chỉ phát một lần |
+| **Cho qua nốt ngoài vùng** | Nốt không chain nào nhận sẽ tới nhạc cụ nguyên vẹn |
+
+## Mẹo
+
+- **Từ hiệu ứng MIDI của track:** chọn chúng (<Kbd>⇧</Kbd>-bấm để chọn một dãy) rồi nhấn
+  <Kbd>⌘ G</Kbd> để gom vào một MIDI Effect Rack mới; <Kbd>⌘ ⇧ G</Kbd> lấy chúng ra lại.
+- **Chia arp:** một chain Arp từ C3 trở lên, một chain Chord phía dưới, cả hai vào một synth.
+- **Nhấn mạnh:** một chain velocity 110–127 có Random, để chỉ những cú đánh mạnh mới lang thang.
+- **Đổi phần chơi bằng macro:** chế độ Select, các chain có khoảng chọn nối tiếp nhau, selector gán
+  cho một macro.

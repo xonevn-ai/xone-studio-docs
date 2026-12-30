@@ -1,0 +1,46 @@
+---
+title: "Plug-in"
+description: "Cài đặt ▸ Plug-in — các thư mục XONE Studio quét plug-in VST3 và VST2, Quét lại, plug-in nào được đưa ra dùng, và định dạng nào được ưu tiên khi bạn có hai bản."
+sidebar:
+  order: 8
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PluginScan.cs
+  - src/managed/Nota.App/PreferencesWindow.Plugins.cs
+  - src/managed/Nota.App/PreferencesWindow.PluginManagement.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/plugins" alt="Cài đặt ▸ Plug-in" />
+
+- **Thư mục quét plug-in** — các thư mục thêm để tìm plug-in, ngoài các thư mục chuẩn của hệ thống
+  và thư mục plug-in riêng của XONE Studio. Công tắc **VST3 | VST2** chọn định dạng mà danh sách
+  hiển thị thư mục: mỗi định dạng có danh sách riêng. **Thêm thư mục…** và **Xoá**. Plug-in AU lấy từ
+  sổ đăng ký của hệ thống.
+- **Quét lại plug-in** — nạp mọi plug-in chưa có trong danh mục, vừa nạp vừa đếm
+  (**Đang quét plug-in · 312/1.000 · …**), rồi báo XONE Studio biết bao nhiêu plug-in và bao nhiêu plug-in
+  không nạp được. Nó cũng thử lại các plug-in từng lỗi, vốn bị bỏ qua ở các lần quét thường.
+
+Xem [Quét plug-in](../../plugins/scanning/).
+
+## Plug-in đã phát hiện
+
+Mỗi plug-in lần quét tìm thấy là một dòng: **Đang bật**, **Tên**, **Hãng**, **Định dạng** và **Loại**
+(nhạc cụ hoặc hiệu ứng). Bỏ chọn **Đang bật** để ẩn plug-in khỏi Browser và những chỗ khác
+dùng để thêm thiết bị — chọn lại để hiện lại. Lựa chọn được giữ qua các lần quét lại và khởi động lại.
+Dự án đang dùng plug-in bị ẩn vẫn nạp nó, cùng trạng thái của nó.
+
+## Định dạng trùng
+
+Nhiều plug-in được cài cả dạng VST3 lẫn VST2 (và AU trên macOS), nên Browser liệt kê chúng hai lần.
+**Thứ tự ưu tiên định dạng** xếp hạng các định dạng — mặc định VST3 đứng đầu; **Chuyển lên** và **Chuyển xuống** đổi
+thứ tự.
+
+**Xem bản trùng** cho thấy những gì sẽ thay đổi: với mỗi plug-in bạn có ở nhiều hơn một
+định dạng đang bật, cùng một hãng, định dạng xếp hạng cao nhất được đánh dấu **Giữ** và các định dạng còn lại
+**Vô hiệu hoá**. Lúc này chưa có gì thay đổi: **Vô hiệu hoá bản trùng** áp dụng cả danh sách một lần, còn
+**Huỷ** để mọi ô đánh dấu như cũ. Plug-in không có hãng, hoặc có hai bản dựng cùng
+định dạng, để bạn tự xử lý bằng tay.

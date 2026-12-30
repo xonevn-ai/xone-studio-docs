@@ -1,0 +1,71 @@
+---
+title: "Utility"
+description: "Công cụ cho trường stereo và mức — định tuyến kênh, độ rộng với hai cách tính, bass mono, balance, đảo pha, gain và khớp mức theo LUFS, peak hoặc RMS, cùng limiter an toàn true-peak."
+sidebar:
+  order: 7
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/utility/Utility.h
+  - src/managed/Nota.App/DeviceCards/Bodies/UtilityDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Utility lo những việc đơn giản mà thiết yếu: làm rộng hoặc hẹp lại, đưa bass về mono, đảo cực tính,
+chỉnh mức — hoặc giữ mức ở một độ lớn mục tiêu.
+
+<Shot id="devices/audio-effects/utility/card" alt="Utility, tab Field với trường stereo theo tần số" />
+
+**Bố cục:** bảng giữa có ba tab — **Field**, **Mono**, **Levels**, mỗi tab là một đồ thị với các núm
+tương ứng nằm cạnh — cùng một bảng bên phải đổi theo tab: **Phase** ở Field (Ø L, Ø R, Mute và độ
+tương quan), **Mono** ở Mono (bật / tắt và độ dốc), **Match** ở Levels (Level match, Gain match, các
+số đo và limiter true-peak). Dưới đó, ở mọi tab, là núm **Gain**. Công tắc **S / L** trên đầu thẻ thu
+gọn thẻ về **S**: trường stereo trên **Gain**, **Width**, **Balance** và **Mono**.
+
+## Field
+
+Trường stereo theo tần số — mỗi dải nằm ở đâu, rộng bao nhiêu, tương quan thế nào.
+
+## Mono
+
+<Shot id="devices/audio-effects/utility/mono" alt="Utility, tab Mono" />
+
+Độ rộng theo tần số, có đánh dấu vùng mono. **Mono below** một tần số (**Mono f**), ở 6, 12 hoặc
+24 dB/oct, giữ dải trầm ở giữa.
+
+## Levels
+
+<Shot id="devices/audio-effects/utility/levels" alt="Utility, tab Levels" />
+
+Đầu vào và đầu ra trong 8 giây gần nhất so với mục tiêu, theo đơn vị **Meter** đã chọn: **LUFS-S**,
+sample peak hoặc RMS.
+
+## Định tuyến và đầu ra
+
+| Núm | Tác dụng |
+|---|---|
+| **Channel** | **Stereo**, **Left**, **Right** hoặc **Swap** |
+| **Width** | Độ rộng stereo; hai cách tính — **L/R** (co giãn phần side; càng rộng càng to) hoặc **M/S** (đổi qua lại giữa mid và side; 200 % = chỉ còn side) |
+| **Balance** | Cân bằng trái / phải |
+| **Invert L** · **Invert R** | Đảo cực tính một kênh |
+| **Mute** | Mute đầu ra |
+| **Gain** | Gain đầu ra |
+| **Gain match** | Khớp một lần: đặt Gain để đầu ra bằng đầu vào (hoặc bằng mục tiêu) |
+| **Level match** | Tự khớp liên tục, theo mức đầu vào hoặc theo **Target** |
+| **Ceiling** | Limiter an toàn true-peak ở cuối, kèm mức trần |
+
+## Preset
+
+31 preset có sẵn: độ rộng (**Stereo Widener**, **Wide**, **Wide Master**, **Wide Pad**, **Narrow**,
+**Mono**, **Side Only**), dải trầm (**Bass Mono**, **Mono Maker**, **Club Low End**, **Sub Mono 60**,
+**Vinyl Safe**), định tuyến và cực tính (**Swap L/R**, **Left Only**, **Right Only**, **Polarity Flip**,
+**Fix Left Polarity**, **Mute**), gain (**Trim −6 dB**, **Boost +6 dB**, **Gain Match −9**) và độ lớn
+(**Level Held**, **Level Match**, **RMS Match**, **Streaming −14 LUFS**, **Podcast −16 LUFS**,
+**Broadcast −23 LUFS**, **Peak Target −3 dB**, **True-Peak Safety**).
+
+## Mẹo
+
+- **So A/B công bằng:** đặt Utility sau một chuỗi và dùng **Gain match** để nghe đúng tác dụng của
+  hiệu ứng, chứ không phải chênh lệch âm lượng.
+- **Cho streaming:** cần công cụ độ lớn cuối chuỗi có điều chỉnh gain liên tục, xem [Level](../level/).

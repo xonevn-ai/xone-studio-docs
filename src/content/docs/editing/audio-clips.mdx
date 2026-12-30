@@ -1,0 +1,232 @@
+---
+title: Audio clips and warp
+description: Editing audio clips — the edit tools, trimming, gain, pitch, reverse, warping to the tempo with markers, volume and pan envelopes, splitting, and the clip ADSR.
+sidebar:
+  order: 2
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/AudioClipEditorView.cs
+  - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/ClipAdsrKit.cs
+  - src/managed/Nota.App/ClipEnvelopeEditor.cs
+  - src/managed/Nota.App/EnvelopeMenus.cs
+  - src/managed/Nota.App/EnvelopeFields.cs
+  - src/managed/Nota.App/EnvelopePointsSection.cs
+  - src/managed/Nota.App/EnvelopeShapesSection.cs
+  - src/managed/Nota.App/EnvelopeCleanUpSection.cs
+  - src/managed/Nota.App/EnvelopeCommands.cs
+  - src/managed/Nota.App/ClipPropsView.cs
+  - src/managed/Nota.App/MainWindow.AudioImport.cs
+  - src/native/nota.engine/modules/media/include/nota/media/Warp.h
+  - src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h
+  - src/managed/Nota.App/LocateMenu.cs
+  - src/managed/Nota.App/ClipToolPalette.cs
+  - src/managed/Nota.App/ClipSidePanel.cs
+  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:arrangement" /> Audio gets into a project by dragging files from the browser or your file manager, with
+**File ▸ Import audio…**, or by [recording](../recording/). Double-click an audio clip — in the
+Arrangement or a Session slot — to open it in the clip editor.
+
+<Shot id="editing/audio-clip-editor" alt="An audio clip in the clip editor: one header row with the tool palette, the side panel with Clip, Playback and Warp, the waveform beside it" />
+
+## The editor
+
+<At id="ui:audio-editor" /> The audio clip editor is laid out like the [piano roll](../piano-roll/#the-editor). The
+**header**, from left to right: the clip's name, **Sample | Envelope** (with the list of
+**Volume**, **Pan** and **ADSR** while you edit one), the [tool palette](#edit-tools), the snap grid chip, the **Warp** chip
+— its switch and the clip's tempo; click the tempo to set it in the panel — and the button that
+hides or shows the side panel.
+
+The **side panel** has a section rail with **Clip**, **Playback** and **Warp** (in **Envelope**,
+the sections for the shape you edit instead). It never scrolls, and sits on the left unless
+[Settings ▸ Layout](../../preferences/layout/) ▸ **Clip editor panel** says **Right**. The **status
+line** under the waveform says what the picked tool does, and shows the file.
+
+## Tempo and key when you drop a file
+
+XONE Studio analyses every file it imports. A **loop** (or a long take with a clear tempo) is warped
+to the project tempo as it lands, and the status line says so — "loop warped 124 → 120 BPM".
+With **Transpose to project key** on (the Files tab's ⋮ menu), it is also moved to the
+[project key](../../basics/transport/#tempo-time-signature-and-key) the shorter way round. A
+**one-shot** — a kick, a hit — is never warped.
+
+Long files decode in the background: the track appears straight away and its waveform fills in.
+Warping runs in the background too — the track says "Processing…" until the clip is stretched to
+the tempo. When you change a clip's tempo, markers, trim, pitch or warp mode, it keeps playing its
+previous version until the new one is ready.
+
+## Sample
+
+<At id="ui:audio-editor" /> The chip in the header is the clip editors' [snap grid](../../basics/transport/#the-snap-grid),
+shared with the piano roll: it shows the step (**Auto · 1/16**) and opens the grid menu. The
+trim brackets, the warp markers and the envelope points land on the lines in the waveform —
+in **Auto** they get finer as you zoom in. Hold <Kbd>⌥</Kbd> while dragging to place one
+freely. An unwarped clip has no beat grid, so in **Sample** nothing snaps until you turn on
+**Warp** — the status line says so.
+
+The **Sample** tab shows the waveform with the part of the file the clip plays. It always draws the
+**Smooth** style — an outline of the peaks around a body that follows the loudness — whatever
+**Waveform** is set to in [Settings ▸ Appearance](../../preferences/appearance/#waveform). Its ruler reads
+where each moment plays in the Arrangement — in bars, or in time while the transport's position
+readout shows time. Click or drag the ruler, or drag the playhead line, to move the playhead
+there (on the grid on a warped clip; hold <Kbd>⌥</Kbd> to place it freely). The playhead shows
+while stopped too.
+
+The side panel's sections:
+
+- **Clip** — **Start** and **Length**, side by side. Drag the brackets on the waveform to trim;
+  on a warped clip they land on the grid.
+- **Playback** — **Gain**, a bar with its value inside (drag or double-click to type), and
+  **Pitch** in semitones. **Reverse** plays the clip backwards.
+- **Warp** — the switch sits on the section's title row, with its state (**off**, or how many
+  markers the clip has) and the stretch mode menu; then **Tempo**, **Detect tempo** beside **To
+  transients**, and the **Detected** tempo. See below.
+
+## Warp
+
+<At id="ui:audio-editor" /> **Warp** stretches the audio to the project tempo without changing its pitch, and keeps it in
+time when you change the tempo later. Turn it on with the switch beside the **Warp** title,
+and choose how it stretches in the menu at the right of that row:
+
+| Mode | Best for |
+|---|---|
+| **Beats** | Drums and percussive loops — keeps the hits sharp |
+| **Tones** | Monophonic, pitched material — vocals, bass, leads |
+| **Texture** | Pads, ambiences, noisy sounds |
+| **Re-Pitch** | Like tape: speed and pitch change together |
+| **Complex** | Full mixes and dense material |
+| **Complex Pro** | Full mixes, with more care for formants |
+
+**Tempo**, under the Warp switch, is the tempo the audio was recorded at. Drag it or
+double-click to type one: XONE Studio stretches the clip from that tempo to the project's, and your
+markers keep their timing. A tempo detected at half or double speed is one click away — **÷2**
+or **×2**. On an unwarped clip, setting a tempo turns **Warp** on.
+
+**Detect tempo** reads the file's tempo and conforms it to the project. For finer control, use
+**markers**: double-click the waveform to pin a marker, then drag it to line that moment up with
+the grid — the waveform stretches as you drag, and the clip is re-warped when you let go.
+<Kbd>Esc</Kbd> during the drag puts the marker back. **To transients** pins a marker on every
+hit, so a drum loop locks to the grid.
+
+Turning **Warp** off keeps the markers. Turn it back on and the clip plays as you left it — the
+same goes for undo, a saved project and a clip you split or trim while warp is off.
+
+A clip with **Warp** off keeps its place in time when you change the BPM. Recordings you lined up
+by hand stay lined up, whatever the tempo, but they move against the bars, MIDI and warped clips.
+The same goes for drum hits placed as audio: turn **Warp** on for those that should follow the
+tempo.
+
+## Envelope
+
+<At id="ui:audio-editor" /> **Envelope** edits the clip's **Volume**, **Pan** and [**ADSR**](#adsr). Pick one in the list beside the tabs, which
+also says how many points Volume and Pan have. While you edit one shape the other is a faint dashed line.
+**Reset** beside the list puts one envelope back to its default, or all of them.
+
+The wave is drawn as it sounds, with Volume and ADSR applied. The untouched sample stays behind it as a
+pale shape, so a quiet part still shows what is there.
+
+Click to add a point, drag
+to move it, right-click to delete it. Drag the line between two points to bend it; double-click
+it to straighten it. Points snap in time to the grid, which here follows the clip as it plays —
+from its start, left to right even when the clip is reversed. On a looped clip the points lie over one pass.
+You hear the change while you drag, the point you hold shows its value, and <Kbd>Esc</Kbd> puts the envelope back.
+
+### Several points at once
+
+Drag empty space to frame points. <Kbd>⇧</Kbd>-click adds a point to the selection, <Kbd>⌘</Kbd>-click
+switches it. Then:
+
+- **Move** — drag any selected point. The group keeps its shape and stops as a whole at the clip's
+  edges and at the top and bottom of the range. While you drag, <Kbd>⇧</Kbd> holds one direction, <Kbd>⌘</Kbd>
+  moves finely and <Kbd>⌥</Kbd> leaves the grid. The arrow keys move the points too.
+- **Stretch, scale, tilt** — drag a side of the frame to stretch time, its top or bottom to scale the
+  values, a top corner to tilt. The far side, marked **Anchor**, stays.
+- **Transform**, in the side panel, does the same with **Time**, **Tilt** and **Values** to drag or type.
+  There you also choose the anchor, **Scale in** dB or Linear for a volume, **Reverse time** and
+  **Flip values**.
+- **Points**, in the side panel, has the exact position and value, and the **Line** between points:
+  **Straight**, **Curve** or **Step**. Type a number after a plus to shift every point by it: `+2`, `+−2`.
+
+### A stretch of time
+
+<Kbd>⇧</Kbd>-drag empty space to select time, then drag inside it to move that part up or down. Points are
+added at its edges, so the line outside stays where it was. **Reset range**, in the right-click menu,
+puts only that part back to its default.
+
+### Copy and paste
+
+**Cut**, **Copy**, **Paste** and **Duplicate** act on the selected points or time while the envelope has the
+keyboard. A paste goes to the selected time, to the pointer when you use the right-click menu, or to the
+playhead, and replaces what it covers. **Paste between points** keeps both. You can paste into another
+clip, or into another kind of envelope.
+
+### Shapes and clean up
+
+**Shapes**, in the side panel, draws a **Ramp**, **Sine**, **Triangle**, **Square** or **ADSR**, repeated 1 to 16
+times, into the selected time, the selected points or the whole clip. You see it before **Insert** puts it
+in. **Replace** takes the place of the points there, **Combine** applies the shape on top of them.
+
+**Clean up** thins an envelope with too many points, such as a recorded fader ride: **Smooth** evens out
+jitter, **Simplify** leaves out points the line does not need. The new line and the count before and after
+show at once, and nothing changes until **Apply**.
+
+All of these are also in the [command palette](../../basics/command-palette/), and you can give them keys in
+[Settings ▸ Shortcuts](../../preferences/shortcuts/).
+
+## Edit tools
+
+<At id="ui:audio-editor" /> The audio editor's palette has five of the [piano roll's tools](../piano-roll/#edit-tools), on the
+same keys, with the same secondary tool (<Kbd>⇧</Kbd> + its number, hold <Kbd>Tab</Kbd>):
+
+| Tool | Key | What it does |
+|---|---|---|
+| **Select** | <Kbd>1</Kbd> | Everything described above: trim, markers, points |
+| **Draw** | <Kbd>2</Kbd> | In **Sample**, a click pins a warp marker on the grid; in **Envelope**, a click adds a point and a drag moves one |
+| **Line** | <Kbd>4</Kbd> | In **Envelope**, drag a ramp in the shape you picked (**Line**, **Curve**, **Steps**). Start it at the clip's edge on **Volume** and the ramp starts from silence: a fade in or out |
+| **Erase** | <Kbd>5</Kbd> | Click or drag across envelope points, or warp markers in **Sample**, to delete them |
+| **Split** | <Kbd>6</Kbd> | Click to split the clip there — on the warp grid when the clip is warped (not in a Session slot) |
+
+With any tool but **Select**, a right-click deletes the point or warp marker under the pointer.
+
+## ADSR
+
+<At id="ui:audio-editor" /> **ADSR**, in the **Envelope** tab's list, shapes the clip's start and end: **Attack** fades it in, **Decay** and **Sustain** set
+how it settles, **Release** fades it out. You can also shape it right on the timeline: hover an
+audio clip and drag the handles in its top corners (or the dot that appears). <Kbd>⌥</Kbd>-click
+a handle to type its time (the dot: decay, then sustain after <Kbd>Tab</Kbd>); double-click it to
+reset that stage.
+
+To bend a stage, <Kbd>⌥</Kbd>-drag its line, here or on the timeline, or set **Curve** beside its slider
+in the side panel: above zero the stage gets to its end level sooner, below zero later. Double-click
+a bent line to straighten it.
+
+Splitting an audio clip also writes a 4 ms fade at the cut — **Release** on the left piece,
+**Attack** on the right — so the cut does not click. Drag those handles to make it longer or
+shorter. [Settings ▸ Editing](../../preferences/editing/) ▸ **Fade audio clips when splitting** turns that off. **Fade at
+splits**, in the command palette or on the clip's menu, writes the same fade where two audio
+clips already touch.
+
+## On the timeline
+
+<At id="ui:arrangement" /> Right-click an audio clip for **Fade at splits**, **Reverse**, **Separate stems…** (split it into drums, bass,
+vocals and the rest — see [Separate Stems](../../ai/separate-stems/)) and **Convert** (turn its
+melody, harmony or drums into MIDI — see [Convert audio to MIDI](../midi-tools/)). **Locate ▸ In browser / In Finder**
+finds the file the clip was made from — see [The browser](../../library/browser/#finding-a-clips-file).
+
+Drag an audio clip onto a track with a Sampler, Grain, Drum Rack or Instrument Rack and its
+audio loads there; drag it out of the Arrangement and it becomes a sample you can drop anywhere —
+see [Copy, paste and drag](../clipboard/#audio-clips-into-instruments).
+
+<Aside type="tip">
+A clip plays only the part between its brackets, but the whole file stays in the project — trim
+generously, you can always open it back up.
+</Aside>

@@ -1,0 +1,329 @@
+---
+title: Arrangement
+description: The song on a timeline — moving and trimming clips, selecting, zooming, the overview strip, sections, clip names and which side the track headers sit on.
+sidebar:
+  order: 1
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/ArrangementView.LaneControl.cs
+  - src/managed/Nota.App/ArrangementView.ClipDrag.cs
+  - src/managed/Nota.App/ArrangementView.Overview.cs
+  - src/managed/Nota.App/ArrangementView.Sections.cs
+  - src/managed/Nota.App/ArrangementView.Meter.cs
+  - src/managed/Nota.App/ArrangementView.Sizing.cs
+  - src/managed/Nota.App/ArrangementView.Sends.cs
+  - src/managed/Nota.Application/Editing/SectionNames.cs
+  - src/managed/Nota.App/ArrangementView.Controls.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+The Arrangement lays the song out left to right: one row per track, time running along the
+ruler. It is where a song gets its final shape.
+
+<Shot id="views/arrangement-timeline" alt="The Arrangement with the whole demo song in view: the Rhythm group, Keys, Lead and Texture" />
+
+From top to bottom: the **Overview** strip, the **Sections** lane, the [time signature
+track](#time-signature-track) when it is shown, the ruler with the
+**Zoom** buttons, the tracks, and — pinned at the bottom — the return tracks and the master.
+
+## Clips
+
+<At id="ui:arrangement" /> Audio clips show their waveform in the style you pick under
+[Settings ▸ Appearance ▸ Waveform](../../preferences/appearance/#waveform) — **Smooth** by
+default.
+
+| Do this | To |
+|---|---|
+| Double-click empty space on an instrument track | Create a MIDI clip there |
+| Click a clip | Select it |
+| Drag a clip | Move it — along the track, or to another track of the same kind |
+| Drag clips into the empty space below the last track | Move them to a new track — one per source track, with the same instrument, devices and mix |
+| <Kbd>←</Kbd> <Kbd>→</Kbd> | Nudge the selected clips by the grid step (<Kbd>⌥</Kbd>: by a 64th note) |
+| <Kbd>⌥ ↑</Kbd> <Kbd>⌥ ↓</Kbd> | Move the selected clips to the next track up or down that takes them, at the same beats |
+| Drag a clip's left or right edge | Trim it |
+| <Kbd>⌥</Kbd>-drag an edge of a MIDI clip | Stretch or squeeze its notes, controllers, envelopes and per-note expression; the other edge stays put. For a clip that isn't looped or linked |
+| Drag with <Kbd>⌥</Kbd> | Ignore the grid for this drag |
+| Double-click a clip | Open it in the [clip editor](../../editing/piano-roll/) |
+| <Kbd>⌘</Kbd>-click | Add or remove a clip from the selection |
+| Drag across empty space, on a track or below the last one | Select every clip the rectangle touches |
+| <Kbd>⌘ A</Kbd> | Select all clips |
+| <Kbd>⌘</Kbd>-drag a clip's body | Place independent copies of the selected clips — see [Copies and linked clips](#copies-and-linked-clips) |
+| <Kbd>⌘ ⇧</Kbd>-drag a clip's body | Place linked copies |
+| Drag a clip's bottom-right corner | Repeat the clip — see [Looping a clip](#looping-a-clip) |
+
+Clips snap to the [snap grid](../../basics/transport/#the-snap-grid) while you drag them —
+in **Auto** it follows the zoom, so they land on the lines you see — and the edges of
+neighbouring clips pull them in. The magnet button (<Kbd>⌘ 4</Kbd>) switches snapping off. Dragging several selected clips moves them together, as one undo step.
+
+While you drag clips below the last track, a **New track** ring shows where they will land.
+On release each track the clips came from gets a new track like it, placed above the returns,
+and the clips move there; one undo takes back both. The arrow keys move the whole selection
+as a block too: a nudge left stops at the song start, and <Kbd>⌥ ↑</Kbd> / <Kbd>⌥ ↓</Kbd> skip
+tracks that can't hold the clips (audio clips go on audio tracks, MIDI clips on instrument
+tracks). Each key press is one undo step.
+
+Right-click a clip for **Split here**, **Duplicate**, **Delete**, **Deactivate clip**,
+**Reverse** (audio), **Consolidate**, **Copy** / **Cut** / **Paste**, **Rename…**, **Loop
+selection**, **Copy to Session** / **Copy to scene**, and — on audio — **Separate stems…** and
+**Convert** ([Convert audio to MIDI](../../editing/midi-tools/)). Most of these work on the
+whole selection at once.
+
+### Copies and linked clips
+
+Hold <Kbd>⌘</Kbd> (<Kbd>Ctrl</Kbd> on Windows and Linux) and drag a clip's body: a preview shows
+where the copies will land, and on release the selected clips are copied there — audio and MIDI
+alike, on several tracks at once, keeping their distance in time and between tracks. Each copy
+lands on a track that can hold it; if any can't, nothing is placed. The copies are independent:
+edit one and the others stay as they were.
+
+Add <Kbd>⇧</Kbd> as you start the drag to place **linked** copies instead. Linked MIDI clips share
+their notes — edit the notes of one and every linked copy follows — while each keeps its own place
+and length. A small link mark on the clip shows it's linked, and the link is saved with the project.
+
+From a linked clip's right-click menu:
+
+- **Make unique** — unlinks this clip, so its notes can go their own way.
+- **Select all linked clips** — selects every clip that shares its source.
+- **Make all unique** — unlinks the whole group.
+
+Each is one undo step.
+
+### Looping a clip
+
+Drag a clip's **bottom-right corner** to repeat its content to the new end — a two-bar drum loop
+across a whole verse. The repeats are marked on the clip, and the last one can stop part-way. They
+are repeats of one source, not copies: edit the notes and every repeat changes. The loop is saved
+with the project.
+
+- **Make this repeat unique** in the clip's menu turns the repeat you clicked into a clip of its
+  own, to vary that one bar.
+- <Kbd>⌥</Kbd>-drag the body of a looped clip to **slip** its content inside the loop without
+  moving the clip; **Reset loop offset** puts it back to the start.
+- **Loop settings…** sets the loop exactly: **Source start** and **Source end** (in beats), the
+  **Playback offset**, and a **Repeat count** — or **Keep current clip length**; then **Apply**.
+- **Set loop from time selection** takes the loop from the [time range](#time-ranges) you
+  selected.
+- **Consolidate loops** writes a looped MIDI clip's repeats out as ordinary notes.
+
+<Aside type="tip">
+<Kbd>0</Kbd> deactivates the selected clips: they stay in place, greyed out, and play
+nothing. <Kbd>0</Kbd> again switches them back on. A quick way to try a part without it.
+</Aside>
+
+## Time ranges
+
+<Kbd>⇧</Kbd>-drag anywhere in the lanes — even starting on a clip — to select a stretch of
+time across tracks instead of whole clips. A range is what [Duplicate time, Insert silence,
+Split and Consolidate](../../editing/time-ranges/) work on, and <Kbd>⌘ L</Kbd> loops it.
+
+## Moving around
+
+| Do this | To |
+|---|---|
+| <At id="ui:arrangement" /> <Kbd>⌘</Kbd> + scroll, over the tracks or any row above them — **Overview**, **Sections**, time signature, ruler | Zoom in and out around the mouse pointer |
+| <Kbd>⇧</Kbd> + scroll, or a sideways swipe | Scroll along the song |
+| Scroll | Over the tracks, scroll through them; over the rows above, scroll along the song |
+| **Zoom −** / **+** | Zoom out / in |
+| Click in the ruler | Move the playhead |
+| Drag along the ruler | Draw a loop range |
+| Double-click the loop range | Turn looping off or on; the range stays |
+
+### The overview strip
+
+The **Overview** above the ruler shows the whole song in miniature, with the part on screen
+as a window over it. Drag the window sideways to scroll, drag it up or down — or drag its
+edges — to zoom, and double-click the strip to fit the whole song on screen. The label next to
+it reads which bars you're looking at ("bar 1–8 / 36"). **View ▸ Toggle overview** hides it.
+
+## Sections
+
+The **Sections** lane names the parts of the song — Intro, Verse, Drop — so the structure is
+readable at a glance.
+
+- <At id="ui:arrangement" /> Drag along the empty lane to mark a section over those bars. It gets an automatic name.
+- Click a section to jump the playhead to its start; double-click it to rename it.
+- Drag a section's edge to resize it, in whole bars. <Kbd>⌥</Kbd>-drag the section itself to
+  move just its marker, also in whole bars — the music under it stays.
+- Right-click it for **Loop section**, **Select section** (as a time range across every track),
+  **Duplicate**, **Rename…**, **Reset to default name** and **Delete**. These act on the marker,
+  not the music under it. **Duplicate** puts an empty copy of the section, with its name, right
+  after it and makes room for it: the sections, clips and automation after it move later by its
+  length. A section that overlaps another only gets the copy's marker.
+
+Each of these edits is one undo step. Sections are saved with the project. **View ▸ Toggle
+sections** hides the lane.
+
+### Section names
+
+A new section is named **Section N**, where N is its place in the song counted from the left.
+This is an *automatic* name: it renumbers when you add, move, duplicate or delete sections. A
+section you named yourself is counted too — if the second section is "Chorus", the third is
+still **Section 3** — and its name never changes on its own.
+
+Double-click a section (or right-click ▸ **Rename…**) to open the rename box:
+
+- For an automatic section the box opens empty, with the automatic name shown as a hint. A
+  caption under the box reads **Automatic name** or **Custom name**, following what you type.
+- <Kbd>Return</Kbd> keeps the name. It is one undo step, or none if nothing changed. Leading and
+  trailing spaces are trimmed, and an empty name goes back to automatic.
+- <Kbd>Esc</Kbd>, or a click anywhere else, cancels and changes nothing.
+- **Reset to default** in the box gives the section its automatic name back. It is available
+  only for a custom name.
+
+**Reset to default name** in the section's right-click menu does the same, and is greyed out
+while the name is already automatic. From the keyboard, open the [command
+palette](../../basics/command-palette/) and run **Reset section name**: it acts on the section
+under the playhead and says in the status bar what it did.
+
+Undo and redo bring back both the name and whether it was automatic. Sections you named in
+earlier versions of XONE Studio — including ones called "Section 2" — load as custom names; reset one
+to make it automatic.
+
+### Rearranging the song
+
+Drag a section to another place and the music goes with it: every audio and MIDI clip in its
+span (clips crossing its edges are cut there), the automation on every track and the master,
+and take lanes. While you drag, a ghost of the section follows the pointer, an orange bar
+marks the boundary between sections where it will land, and the other sections show where
+they will end up. Let go to move it; drop it back on its own place, or press <Kbd>Esc</Kbd>, and
+nothing changes.
+
+The sections it passes close up to make room, so the song keeps its length and nothing before
+or after the rearranged part moves. To put the chorus before the verse, drag the chorus left
+until its middle passes the verse's.
+
+The section's right-click menu does the same without dragging, and works on the section and
+everything in it:
+
+| Item | Does |
+|---|---|
+| **Move earlier** / **Move later** | Swap it with the section before / after |
+| **Duplicate with content** | Put a copy of it, with its music, right after it; the rest of the song moves later |
+| **Delete with content** | Remove it and its music; the rest of the song moves up to close the gap |
+
+The command palette has the same four — **Move section earlier**, **Move section later**,
+**Duplicate section with content**, **Delete section with content** — for the section under the
+playhead. Each is one undo step.
+
+<Aside>
+A section that overlaps another can't take its music along — whose is the shared part? Its
+drag moves only the marker and the menu items are off; move its edge so the sections no longer
+overlap.
+</Aside>
+
+## Time signature track
+
+<At id="ui:arrangement" /> When a song changes meter — a 3/4 bridge in a 4/4 song, a single 7/8 bar — mark each change
+on the **Time signature** track. It sits under **Sections** and is hidden until you show it
+with **View ▸ Toggle time signature track** or its button in the transport bar. Hiding it
+again keeps the changes playing.
+
+<Shot id="views/arrangement-time-signature-track" alt="The Time signature track under Sections, with 4/4 at bar 1 and 3/4 at bar 5" />
+
+Each change is a marker at the start of a bar, and it lasts until the next one. Bar lines,
+bar numbers, the clip editors' grids, the metronome and the count-in all follow it, and the
+transport's [time signature](../../basics/transport/#tempo-time-signature-and-key) shows the
+meter under the playhead.
+
+- **+ Add**, on the right of the track's header, adds a change at the playhead's bar — or
+  edits the one already there.
+- Double-click empty space on the track, or right-click it, to add or edit a change at the
+  nearest bar.
+- Click a marker to edit it. Drag it to move the change to another bar; the first marker
+  stays at bar 1.
+
+<Shot id="views/arrangement-time-signature-editor" alt="The time signature editor: Bar 5, Meter 3 / 4, Delete and Apply" />
+
+The editor takes the **Bar** and the **Meter**, typed the way the transport shows it:
+**3 / 4**. The lower number steps through powers of two. **Apply** (or <Kbd>Return</Kbd>) sets
+it; **Delete**, shown for a change that already exists after bar 1, removes it. A bar that
+already has a change can't take a second one — the editor says so. Changes are saved with
+the project, and each part of the song keeps its own
+[click pattern and grid accents](../../basics/transport/#metronome-and-count-in).
+
+## Track sizes
+
+<At id="ui:arrangement" /> Make tracks short to see a big song at once, or tall to work on one part.
+
+| Do this | To |
+|---|---|
+| Drag a track's bottom edge (in its header or its lane) | Make it taller or shorter, from 30 to 256 px; it snaps lightly to the three sizes below |
+| The same with several tracks selected | Resize them all together |
+| <Kbd>⌥</Kbd> + drag a bottom edge | Resize every track at once |
+| Double-click a bottom edge | Go back to the standard height |
+| <Kbd>⌘ ⌥</Kbd> + wheel over a track header | Make that track taller or shorter |
+| <Kbd>⌘ ⌥</Kbd> + wheel anywhere else in the Arrangement | Scale every track's height together, keeping their proportions; the track under the pointer stays in place |
+| Right-click a track ▸ **Track height** | Pick **Compact**, **Standard** or **Large** for the selection, or for all tracks |
+| Drag the seam between the track headers and the lanes | Widen or narrow the headers (160–480 px); double-click it to reset |
+
+The header shows what fits. Its buttons — mute, solo, [Cue](../mixer/#cue-your-own-mix) (while
+a Cue output is set), record-arm and, on an audio track, the headphones **monitor** button — stay together at the right edge, against the level meter, at
+every height, so they don't move when you resize a track. A **compact** track keeps its name and
+those buttons on one line; volume, pan and the input stay in the [Mixer](../mixer/) and the
+track's menu. A **standard** track has the usual three rows, with the input (or MIDI source) on
+the left of the button row. A **large** track puts the buttons under the name, then gives the
+input (or MIDI source), the volume fader and the pan a row each — or puts volume and pan side
+by side when it shows [sends](#sends-in-the-track-headers). Clips, waveforms and automation
+grow with the row.
+
+The return and master rows pinned at the bottom resize the same way — drag their bottom
+edge, or right-click ▸ **Height** — and start **compact**. <Kbd>⌘</Kbd>- or <Kbd>⇧</Kbd>-click
+returns to select several and size them together. A return shows its mute from the
+standard height and its pan when large. <Kbd>⌥</Kbd>-drag and the all-tracks sizes leave them
+alone. When they would take more than about half the arrangement, the pinned part scrolls.
+
+Track, return and master heights and the header width are saved with the project. They don't
+go into the undo history.
+
+**View ▸ Track headers on the right** puts the track list on the right, so the timeline
+starts at the left edge, next to the browser. The return and master headers, and the strips
+beside Overview, Sections and the ruler, move with it. Drag the seam toward the lanes to
+widen the headers; double-click it to reset the width. The same choice is **Settings ▸
+Layout ▸ Track headers** (**Left** / **Right**). XONE Studio remembers the side; it is not
+saved in the project.
+
+## Sends in the track headers
+
+A track at the **Large** height (128 px) or taller shows its sends under volume and pan: one
+small knob per return track, **A**, **B**, … in the order of the returns, with the level beside
+it (**–** when the send is off). So you can set how much of a track goes to the reverb without
+opening the [Mixer](../mixer/). The row only appears when the project has returns; a shorter
+track leaves its sends in the Mixer.
+
+<Shot id="views/arrangement-track-sends" alt="Arrangement tracks at the Large height: under each track's volume and pan, a send knob A to the Reverb return" />
+
+| Do this | To |
+|---|---|
+| Drag a send knob | Set the send |
+| Hover it | See the return's name and the level, e.g. **Send A · Reverb · 35%** |
+| Double-click it | Turn the send off |
+| <Kbd>⌥</Kbd>-click it | Type a value |
+
+The level is the same one the Mixer and the track's Sends card show, so moving it in one place
+moves it everywhere. In a narrow header the knobs drop their letter and level — hover one to
+read it.
+
+A send move is not an undo step, and a send has no automation lane.
+
+## Clip names and groups
+
+A clip shows its name only where a run of clips begins, so a repeated pattern reads as one
+block; a clip you named by hand always shows its name. **View ▸ Clip names** switches between
+every clip, the first of each run, and none.
+
+A group's header row is a slim titled bar with mute, solo and level that opens to the full
+controls when selected; its tracks sit under it on a tray of the group's colour — see
+[Tracks](../../basics/tracks/#groups).
+
+## Arrangement and Session together
+
+Clips move between the Arrangement and [Session](../session/) with the clipboard or
+<Kbd>⌘ ⇧ C</Kbd> — see [Copy, paste and drag](../../editing/clipboard/). When a track plays
+Session clips, its Arrangement clips wait; **Back to Arrangement** in the Session toolbar hands
+the tracks back.

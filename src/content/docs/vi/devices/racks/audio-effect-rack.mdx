@@ -1,0 +1,68 @@
+---
+title: "Audio Effect Rack"
+description: "Nhiều chain hiệu ứng trong một thiết bị — chạy song song, nối tiếp, hoặc chọn bằng selector — có dry / wet, gain, mức riêng từng chain, mute / solo, và tám macro."
+sidebar:
+  order: 3
+updated: "0.57.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackDevice.h
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackCore.h
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Zones.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.RightPanel.cs
+  - src/managed/Nota.App/DeviceChainView.Clipboard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Audio Effect Rack chứa nhiều **chain** hiệu ứng trong một thiết bị. Xử lý một âm thanh theo nhiều
+cách cùng lúc rồi trộn lại, dựng một "patch" hiệu ứng dùng lại được với vài macro ở trên, hoặc
+chuyển giữa các chain hiệu ứng bằng một điều khiển.
+
+<Shot id="devices/racks/audio-effect-rack/card" alt="Audio Effect Rack: macro, danh sách chain, hiệu ứng của chain đang chọn và Rack out" />
+
+Nó dùng cùng thẻ với [Instrument Rack](../instrument-rack/): [macro](../macros/), các thẻ **Chains**,
+**Select** và **Macros**, bảng **Chain** và **Rack out**. Hiệu ứng của một chain di chuyển, sao chép
+và dán như ở đó — và qua lại giữa rack với chuỗi thiết bị của track.
+
+## Chain
+
+<At id="ui:device.racks.audio-effect-rack" /> **+ Chain** thêm một chain (hoặc thả một hiệu ứng lên danh sách chain); ô nét đứt ở cuối chain
+thêm một hiệu ứng — menu liệt kê các hiệu ứng tích hợp và một menu con **Plug-in**. Mỗi chain có
+tên, **Volume**, **Pan**, mức, **mute** và **solo** riêng. Bấm chuột phải vào một chain để nhân đôi
+hoặc xoá.
+
+## Cách chạy chain
+
+<Shot id="devices/racks/audio-effect-rack/rack-out" alt="Rack out: Chains run, Dry/wet, Gain và các công tắc" />
+
+| Lựa chọn | Điều gì xảy ra |
+|---|---|
+| **Parallel** | Mọi chain cùng xử lý đầu vào; đầu ra của chúng được cộng lại |
+| **Serial** | Chain 1 đưa vào chain 2, từ trên xuống dưới |
+| **Select** | Chỉ các chain có khoảng chọn chứa selector mới phát |
+
+Rack out còn có **Dry/wet**, **Gain** (±12 dB), **Bám theo mức đầu vào** và **Latency compensation**
+(xếp thẳng các chain có độ trễ khác nhau).
+
+## Select
+
+<Shot id="devices/racks/audio-effect-rack/select" alt="Thẻ Select: selector và khoảng chọn của từng chain" />
+
+<At id="ui:device.racks.audio-effect-rack" /> Mỗi chain có một **khoảng chọn** từ 0 đến 127; kéo mép của nó. Kéo **Selector** để chọn
+chain nào phát, gán nó cho một macro (bấm chuột phải vào selector, hoặc **Gán vào selector** trong
+menu của macro) rồi chạy automation cho macro, hoặc bật **Bám theo mức đầu vào** để độ lớn đầu vào
+điều khiển nó. Các khoảng chỉ có tác dụng ở chế độ Select.
+
+## Mẹo
+
+- **Nén song song gọn trong một hộp:** một chain khô cộng một chain có Compressor nén mạnh, chế độ
+  Parallel.
+- **Một núm, ba hiệu ứng:** ba chain có khoảng chọn nối tiếp nhau, selector gán cho một macro.
+- **Gói và mở gói:** chọn các hiệu ứng trên track (<Kbd>⇧</Kbd>-bấm để chọn một dãy) rồi nhấn
+  <Kbd>⌘ G</Kbd> (hoặc **Group thành rack** trong menu chuột phải) để chuyển chúng vào chain đầu tiên
+  của một rack mới, kèm thiết lập, automation và liên kết; <Kbd>⌘ ⇧ G</Kbd> (**Rã group rack**) trả
+  các thiết bị của rack một chain về chỗ cũ. Xem [Gom vào rack](../../#group-thành-rack).

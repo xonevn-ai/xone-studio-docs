@@ -1,0 +1,71 @@
+---
+title: "Delay"
+description: "Delay stereo — thời gian trái và phải riêng hoặc liên kết, theo nhịp hoặc tự do, ping-pong, vòng feedback có filter và làm nhoè, wow kiểu băng từ, Freeze và gõ nhịp lấy tempo."
+sidebar:
+  order: 6
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/delay/Delay.h
+  - src/managed/Nota.App/DeviceCards/Bodies/DelayDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.audio-effects.delay" /> Delay lặp lại âm thanh: slapback, móc đơn nhịp đều, ném tiếng kiểu dub, echo băng từ, nền đóng băng.
+
+<Shot id="devices/audio-effects/delay/card" alt="Delay, thẻ Time trên cửa sổ tiếng lặp trực tiếp" />
+
+**Bố cục:** ba thẻ ở giữa. **Time** hiện các tiếng lặp thành hai làn tính bằng dB — L ở trên, R
+ở dưới — trên lưới theo phách (Sync) hoặc ms: tiếng gốc ở mốc 0, mỗi tiếng vọng cao đúng bằng độ to của nó, nên
+thấy được tiếng lặp kéo dài bao lâu; khi bật Ping thì tiếng vọng nhảy qua lại giữa hai làn. Kéo tiếng vọng đầu tiên của một
+làn sang ngang để đổi thời gian, lên xuống để đổi **Feedback**. Bên cạnh là **L time**, **R time** và **Feedback**,
+bên dưới là chế độ và Link / Ping / Fade. **Filter** là dải tần của tiếng lặp trên một đồ thị filter
+đầy đủ — kéo góc **Low cut** và **High cut** hoặc vặn các núm bên cạnh. **Loop ·
+Wow** lại hiện hai làn, bên cạnh là **Diffuse** và wow, bên dưới là Tape mode và Clear loop.
+Bảng bên phải đổi theo thẻ: **Stereo** ở Time (Tap tempo, Spread, Width, Mono f,
+Wet only, bù độ trễ), **Số lần lặp** ở Filter (dải tần, cần bao nhiêu lần lặp để tụt 48 dB
+và ngân bao lâu), **Loop** ở Loop · Wow (Freeze, đồng hồ mức wet). Dưới bảng, ở mọi thẻ, là
+**Dry**, **Dry/Wet** và **Out**. Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: hai
+làn nằm trên chế độ, cùng **L**, **R**, **Feedback** và **Dry/Wet**.
+
+## Time
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Sync** / **ms** | Thời gian theo giá trị nốt (1/16 … 1/2, có cả chùm ba và nốt chấm dôi) hoặc theo mili giây (tới 2 s) |
+| **L time** · **R time** | Thời gian của hai kênh |
+| **Link** | Kênh phải theo kênh trái |
+| **Ping** | Ping-pong — mỗi tiếng lặp nhảy sang bên kia |
+| **Fade on change** | Khi đổi thời gian thì crossfade sang giá trị mới thay vì trượt dần (không bị uốn cao độ) |
+| **Gõ nhịp lấy tempo** | Gõ bốn lần để đặt thời gian theo tai (chuyển sang ms) |
+
+## Loop · Wow
+
+<Shot id="devices/audio-effects/delay/loop-wow" alt="Delay, thẻ Loop · Wow" />
+
+Vòng feedback: filter **low cut** và **high cut** (kéo tay nắm của nó), **Diffuse** (làm nhoè
+tiếng lặp thành một đám mây), **Tape mode** (bão hoà), và **Wow** kiểu băng từ — **Wow rate** và **Wow depth**.
+**Freeze** giữ vòng lặp mãi mãi: đầu vào bị tắt tiếng và tiếng lặp ngừng tắt dần. **Xoá
+loop** xả sạch bộ đệm.
+
+## Mức và đầu ra
+
+**Dry**, **Mix**, **Width**, **Mono f** (bass mono), **Wet only** (cho track return), **Out**, và
+**Bù độ trễ** — giữ tiếng vọng đúng nhịp tuyệt đối khi Diffuse được nâng lên.
+
+## Preset
+
+30 preset có sẵn: ngắn (**Slapback**, **Doubler**, **Rockabilly Slap**, **Haas Widener**, **Slap
+Wide**), theo nhịp (**Eighth Bounce**, **Dub Eighths**, **Ping Quarter**, **Dotted Eighth**, **Triplet
+Roll**, **Sixteenth Stutter**, **Half-Note Wash**, **Cross Rhythm**, **Polyrhythm 3:4**, **Wide
+Quarters**, **Trance Gate Echo**), băng từ (**Tape Echo**, **Space Echo**, **Warped Tape**, **Bucket
+Brigade**, **Repitch Riser**), màu sắc và không gian (**Vocal Throw**, **Telephone Echo**, **Diffuse
+Cloud**, **Ambient Wash**, **Dark Cavern**, **Tape Hold**, **Frozen Bed**) và cho track return (**Send ·
+Eighth**, **Send · Quarter**).
+
+## Mẹo
+
+- **Ném tiếng kiểu dub:** đẩy send sang return Delay lên ở chữ cuối của một câu hát, rồi kéo xuống lại.
+- **Rộng mà không nghe ra echo:** 10–25 ms ở một bên thôi (**Haas Widener**).

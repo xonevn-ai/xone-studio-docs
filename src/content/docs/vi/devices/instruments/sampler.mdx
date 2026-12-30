@@ -1,0 +1,151 @@
+---
+title: "Sampler"
+description: "Phát một sample trải khắp bàn phím — điểm đầu và cuối, loop có crossfade, phát ngược, envelope âm lượng, filter có key tracking và envelope, và giọng Poly, Mono hoặc Choke."
+sidebar:
+  order: 2
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/sampler/Sampler.h
+  - src/managed/Nota.App/DeviceCards/Instruments/SamplerInstrumentCard.cs
+  - src/managed/Nota.App/DeviceCards/Sampler/SamplerViews.cs
+  - src/managed/Nota.App/DeviceCards/Sampler/SamplerSlicePanel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Sampler phát một sample, cao độ tính theo nốt bạn chơi so với phím **gốc** (root). Dùng cho
+one-shot, loop đã cắt, hay bất kỳ bản thu nào bạn muốn chơi như một nhạc cụ.
+
+<Shot id="devices/instruments/sampler/card" alt="Sampler, thẻ Sample với một sample đã nạp" />
+
+**Đưa sample vào:** thả tệp âm thanh lên thẻ thiết bị (hoặc lên track), kéo từ Browser, hoặc kéo một
+audio clip từ Arrangement lên track. Clip Arrangement đã warp mang theo chế độ warp, BPM gốc và các
+warp marker khi thả lên Sampler. Bấm đúp **Sampler** trong Browser sẽ thêm một track và mở thẻ
+thiết bị, sẵn sàng để thả sample.
+
+**Đường tín hiệu:** sample (start / Vel → Start / Random Start / end / loop / warp) → cao độ (+ Pitch Bend / LFO / Pitch env) → envelope âm lượng → filter (+ 12/24 dB / Notch / Drive / Filter ADSR) → spread / pan → đầu ra.
+
+## Wheel và biểu cảm khi chơi
+
+Cột **Wheels** bên trái cho điều khiển trực tiếp **Pitch** bend (tầm **Bend** chỉnh được `0–24 st` trong **Pitch**) và **Mod** wheel (`CC1`) ở mọi thẻ. Các giọng đang kêu cũng phản ứng với **pedal sustain (CC64)** (bật tắt bằng **Pedal** ở cột bên phải), **Aftertouch**, và **MPE** (Pitch Bend riêng từng nốt, **Press → Vol**, **Press → Cut**, và **Slide → Cut**).
+
+## Sample
+
+<At id="ui:device.instruments.sampler" /> Dạng sóng hiện phần được phát, loop và crossfade của nó, các warp marker khi kéo
+giãn thời gian, và con trỏ phát. Kéo **Start** và **End** (hai vạch sáng) để đặt khung; cuộn trên
+dạng sóng để phóng to quanh con trỏ chuột; lướt ngang bằng thanh cuộn dưới đáy, kéo chuột giữa (cũng
+phóng theo chiều dọc), hoặc Shift-cuộn; và bấm **đặt lại** (hoặc bấm đúp) để về toàn cảnh.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Loop** | Off (one-shot), xuôi, hoặc qua lại; loop xuôi cũng có thể chạy ngược |
+| **Loop start** · **Loop end** · **Crossfade** | Khung loop và crossfade che chỗ nối |
+| **Rev** | Phát sample hoặc slice theo chiều ngược |
+| **Gain** | Mức sample trước envelope (±24 dB) |
+| **Vel → Start** · **Rnd Start** | Dời điểm bắt đầu phát theo velocity (±100 %) · bắt đầu ngẫu nhiên trong khung đang dùng |
+| **Bám điểm zero** · **Cắt khoảng lặng** | Dời các mép về điểm qua số không · bỏ khoảng lặng ở đầu và cuối |
+
+## Slice và sắp lại
+
+Bật **Slice** trong **Sample**. Chọn **Transients**, **Beats** hoặc **Regions**, đặt núm độ nhạy,
+phân nhịp hoặc số vùng — các slice tự cập nhật trong khung **Start** / **End** đang dùng, và kéo tay
+nắm **Start** / **End** bên ngoài trên dạng sóng Slice sẽ cắt lại theo vùng chọn đó. Nhập **BPM** gốc
+để cắt theo phách. Dùng **Manual** để cắt bằng tay. Bấm đúp dạng sóng để thêm một nhát cắt, kéo mốc
+để dời nó, hoặc bấm đúp / bấm chuột phải vào mốc (hoặc chọn mốc rồi bấm **Xoá**) để xoá. Cuộn trên
+dạng sóng để phóng to quanh con trỏ chuột, và bấm vào trong một slice để nghe thử. Khi tạo mốc mới,
+các nhát cắt tay của bạn vẫn được giữ.
+
+Các vùng trở thành những nốt MIDI liên tiếp, bắt đầu từ ô chọn nốt đầu (mặc định MIDI 36 / C2). Các
+nốt chọn slice ở đúng cao độ đã thu. Dùng **Transpose** hoặc **Detune** để đổi cao độ. Dùng
+**Fade in** và **Fade out** (0–500 ms) để làm mượt mép slice.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Trigger · Gate · Thru** | **Trigger** phát tới cuối slice · **Gate** nhả khi note-off · **Thru** chạy tiếp qua các mốc sau tới End của sample |
+| **Loop (Off · Fwd · Ping)** | Loop từng slice khi giữ phím |
+| **MIDI** | Đặt tại con trỏ một MIDI clip đã sắp thứ tự, phát các slice đúng phách gốc của chúng |
+| **Rack** | Chuyển nhạc cụ đã cắt thành một track Drum Rack, mỗi slice một pad (dùng chung sample), kèm một MIDI clip đã sắp thứ tự |
+
+Trong Instrument Rack, đặt vùng phím của chain sao cho chứa các nốt bạn muốn chơi. Trong Drum Rack,
+nốt kích của mỗi pad phát slice đã gán cho nó, và bạn có thể nghe thử bất kỳ slice nào từ trình sửa
+Sampler.
+
+<Shot id="devices/instruments/sampler/slice" alt="Sampler với một sample stereo đã cắt ở chế độ Sync" />
+
+## Repitch, Stretch và Sync
+
+- **Repitch** nâng cao độ và tăng tốc độ phát cùng lúc. Chế độ này hỗ trợ các kiểu loop sẵn có trên
+  sample chưa cắt và tối đa 16 giọng.
+- **Stretch** cho đổi cao độ mà vẫn giữ độ dài sample.
+- **Sync** còn bám theo tempo của dự án khi phát. Kéo hoặc gõ **BPM** gốc, hoặc bấm **Dò**, và dùng
+  **÷2** / **×2** để sửa trường hợp nhận nhầm nửa nhịp hay gấp đôi nhịp.
+
+Khi bật **Stretch** hoặc **Sync**, chọn một trong năm chế độ warp: **Complex**, **Complex Pro** (có
+dời **Formant** ±12 st), **Beats**, **Tones** hoặc **Texture**. Khi **Slice** đang tắt trong
+**Stretch** hoặc **Sync**, bấm đúp dạng sóng để chèn **warp marker**, kéo chúng để khoá phách vào
+khung sample, hoặc bấm chuột phải / bấm đúp vào marker để xoá. **Stretch** và **Sync** hỗ trợ tối đa
+bốn giọng cùng lúc.
+
+## Pitch
+
+<Shot id="devices/instruments/sampler/pitch" alt="Sampler, thẻ Pitch với bàn phím và phím gốc" />
+
+<At id="ui:device.instruments.sampler" /> Bàn phím C2 … C6: phím **gốc** màu cam, nốt đang kêu màu xanh mòng két. Bấm một phím để đặt
+nó làm phím gốc, hoặc dùng mũi tên cạnh **Root**; **Dò theo tên tệp** đọc tên nốt như "C3" hay
+"F#2" trong tên tệp.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Transpose** · **Detune** | Dời cả nhạc cụ theo nửa cung · cent |
+| **Keytrack** · **Bend** | Phím đổi cao độ nhiều hay ít · tầm pitch bend (0–24 st) |
+| **Glide** | Lướt từ nốt trước; ở Mono là lướt legato |
+
+Glide có trong **Repitch** khi **Slice** tắt.
+
+## Env
+
+<Shot id="devices/instruments/sampler/env" alt="Sampler, thẻ Env" />
+
+Envelope âm lượng — **Attack**, **Decay**, **Sustain**, **Release** — vẽ thành đồ thị kéo được; giọng
+to nhất chạy trên đó thành một chấm xanh mòng két. **Press → Vol** chỉnh mức giọng theo Aftertouch /
+MPE Pressure; **Vel → Vol** đặt velocity đổi mức nhiều hay ít.
+
+## Filter
+
+<Shot id="devices/instruments/sampler/filter" alt="Sampler, thẻ Filter" />
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Type** · **12/24 dB** · **Cutoff** · **Reso** | **LP / HP / BP / Notch**, độ dốc 12 hoặc 24 dB/oct, và đường đáp tuyến kéo được (↔ cutoff, ↕ reso) |
+| **Drive** | Bão hoà mềm trước filter (0–24 dB) |
+| **Keytrack** · **Vel → Cut** · **Whl → Cut** | Bám theo cao độ nốt · quét filter theo velocity · độ sâu mod wheel (±6 oct) |
+| **F. Env** · **F. Atk / Dec / Sus / Rel** | Envelope ADSR riêng cho filter, quét cutoff theo lượng **ENV** (±6 oct) |
+| **Press → Cut** · **Slide → Cut** | Aftertouch / MPE Pressure và Slide (CC74) vào cutoff (±4 oct) |
+
+## Mod
+
+<Shot id="devices/instruments/sampler/mod" alt="Sampler, thẻ Mod với LFO, Pitch env và các điều khiển stereo" />
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **LFO** | Năm dạng (**Sine**, **Tri**, **Saw**, **Sqr**, **S&H**), tốc độ tự do (0.05–30 Hz) hoặc phân nhịp **Sync** theo tempo (2/1 … 1/64), **Retrig** mỗi nốt, **Whl → LFO** cho wheel điều chỉnh, và độ sâu hai chiều/một chiều tới **Pitch**, **Cutoff**, **Vol** và **Pan** |
+| **Pitch env** | Envelope cao độ riêng với **Attack**, **Decay** và **Amount ±48 st** |
+| **Spread** · **Pan rnd** | Độ rộng stereo giữa các giọng · lệch pan ngẫu nhiên mỗi nốt |
+
+## Giọng và đầu ra
+
+**Voices** — **Poly** (trần 1–16 giọng chỉnh được, bị giới hạn ở 4 trong Stretch/Sync), **Mono** hoặc
+**Choke** (nốt mới cắt nốt đang kêu: hi-hat, tiếng gõ one-shot). **Volume**, **Pan** và **Output**
+đặt mức và vị trí; Output là mức sau cùng.
+
+## Preset
+
+30 preset có sẵn để tạo hình cho bất kỳ sample nào bạn nạp: **One-Shot**, **Gated Hold**, **Soft
+Velocity**, **Octave Up**, **Half Speed**, pad (**Warm Pad**, **Glass Pad**, **Tape Sustain**), bass
+(**Mono Bass**, **Slide Bass**, **Sub Drop**), phím và tiếng gảy (**Soft Keys**, **Harp Pluck**,
+**Lo-Fi Keys**, **Music Box**), trống (**Drum Hit**, **Choke Hat**, **Tuned Perc**, **Chop**) và
+hiệu ứng (**Reverse Swell**, **Telephone**, **Dark Room**, **Envelope Sweep**).
+
+Preset người dùng và dự án cũng mang theo tệp nguồn và bản đồ slice.

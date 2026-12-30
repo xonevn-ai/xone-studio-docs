@@ -1,0 +1,64 @@
+---
+title: "Chorus"
+description: "Chorus ba chế độ: Classic (hai giọng), Ensemble (ba giọng, tiếng string machine) và Vibrato, có feedback, width, high-pass và độ ấm bucket-brigade."
+sidebar:
+  order: 25
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/chorus/Chorus.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ChorusDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Chorus làm tiếng dày và rộng hơn bằng các bản sao trễ một chút và lệch cao độ nhẹ. Synth rộng, guitar lấp
+lánh, string machine, giọng hát double.
+
+<Shot id="devices/audio-effects/chorus/card" alt="Chorus: LFO và chế độ, các giọng qua hai chu kỳ và các điều khiển giọng" />
+
+**Bố cục:** ở giữa là các giọng qua hai chu kỳ cùng trường stereo của chúng bên dưới, với **Amount**,
+**Rate** và **Offset** bên cạnh, chế độ, Hz / Sync và τ / ct bên dưới. Bảng bên phải là **Giọng**:
+**Feedback**, **Width**, **Warmth**, **HPF** và tầm lệch cao độ, tầm delay. Bên dưới là núm **Dry/Wet**.
+Công tắc **S / L** ở thanh đầu thu thẻ về **S**: các giọng phía trên chế độ cùng **Rate**, **Amount**,
+**Width** và **Dry/Wet**.
+
+## Chế độ
+
+| Chế độ | Giọng | Tính cách |
+|---|---|---|
+| **Classic** | Hai: trái và phải, 8 ms ± 5 ms | Chorus stereo cổ điển; **Offset** (0–180°) đặt LFO của giọng phải chạy sau bao xa |
+| **Ensemble** | Ba, lệch nhau 120°: trái, giữa, phải; 12 ms ± 6 ms | Tiếng string machine dày dặn |
+| **Vibrato** | Cặp giọng Classic trên đường delay ngắn, 3 ms ± 2.5 ms, chỉ wet | Rung cao độ không có tiếng gốc |
+
+## LFO
+
+Sóng sine, **Hz** (tự do, 0.02–8 Hz) hoặc **Sync** (4 ô nhịp tới 1/16, có chùm ba), và **Rate**. **HPF**
+không cho dải trầm vào phần wet (tắt, hoặc 20 Hz–2 kHz), để bass vẫn chắc.
+
+## Khung hiển thị
+
+Mọi giọng qua hai chu kỳ, theo delay (**τ**) hoặc độ lệch cao độ tính bằng cent (**ct**), có đầu chạy;
+kéo lên xuống để chỉnh **Amount**. Bên dưới là trường stereo của các giọng.
+
+## Giọng
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Amount** | Độ sâu modulation |
+| **Feedback** | Hai chiều, ±90 %: tiến về flanging và tiếng ngân |
+| **Width** | 0 % mono · 100 % giữ nguyên · 200 % thêm side |
+| **Warmth** | Màu bucket-brigade: tối hơn và hơi bão hoà |
+| **Mix** | Dry / wet (khoá ở wet trong Vibrato) |
+
+Cột này cũng hiện tầm lệch cao độ và tầm delay bạn đang có.
+
+## Preset
+
+34 preset gốc: classic (**Wide Duo**, **Subtle Thicken**, **Lush Chorus**, **Dimension Wide**,
+**Dark BBD**, **Slow Drift**, **Mono Chorus**, **Quadrature**, **Fast Shimmer**), ensemble (**String
+Machine**, **Solina Strings**, **Tri-Chorus**, **Wide Ensemble**, **Choir Pad**, **Organ Ensemble**),
+vibrato và wobble (**Tape Wobble**, **Gentle Vibrato**, **Stereo Vibrato**, **Rotary Throb**, **Warped
+Record**, **Seasick**), hiệu ứng (**Metallic Chorus**, **Jet Chorus**, **Negative Space**), theo nhịp
+(**Quarter Pulse**, **Bar Swell**, **Triplet Shiver**, **Four-Bar Drift**) và cho nhạc cụ (**Vocal
+Double**, **Bass Chorus**, **Electric Piano**, **Clean Guitar**, **Synth Pad Wide**, **Drum Bus Air**).

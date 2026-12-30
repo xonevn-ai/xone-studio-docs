@@ -1,0 +1,334 @@
+# Nota Docs — coverage map (stage 0 inventory, Nota 0.50.1, 2026-10-07).
+#
+# Every user-facing feature of the app → the doc page that explains it.
+# `sources` are paths in ../nota (the app repo); the nota-docs skill looks pages up by
+# them when code changes. `mockup` is the ../nota-design file the screenshots can come
+# from (absent → shoot the real app). `status`: todo | draft | done.
+#
+# Page slug = path under src/content/docs/ (EN) and src/content/docs/ru/ (RU).
+# Truth order: code → CHANGELOG.md → FEATURES.md (stale: 0.42.1) → mockups.
+
+version: 0.50.1
+
+sections:
+
+  start-here:
+    - page: start-here/install
+      covers: [macOS dmg (arm64/x64, ad-hoc signed, first-open), Windows installer (x64/arm64), Linux AppImage, system requirements]
+      sources: [README.md, BUILD.md, .github/workflows/xone-packages.yml]
+      status: done
+    - page: start-here/first-launch
+      covers: [splash, Start window (recent projects, keyboard nav), What's New window, self-update banner, About]
+      sources: [src/managed/Nota.App/WelcomeWindow.cs, src/managed/Nota.App/SplashWindow.cs, src/managed/Nota.App/WhatsNewWindow.cs, src/managed/Nota.App/AboutWindow.cs, src/managed/Nota.App/MainWindow.Welcome.cs]
+      mockup: Nota Start.html
+      status: done
+    - page: start-here/main-window
+      covers: [transport bar, view switcher (Arrangement · Session · Modular), browser, detail panel, overview, sections, status bar / downloads, menus, Menu key and Show menu bar (Windows / Linux), ⌘ vs Ctrl]
+      sources: [src/managed/Nota.App/MainWindow.axaml, src/managed/Nota.App/MainWindow.Menu.cs, src/managed/Nota.App/MainWindow.TransportFit.cs, src/managed/Nota.App/MainWindow.TransportOverflow.cs, src/managed/Nota.App/MainWindow.MenuButton.cs]
+      mockup: Nota Main Window.html
+      status: done
+    - page: start-here/first-track
+      covers: [tutorial — instrument track, draw notes, add effect, loop, export]
+      sources: []
+      status: done
+
+  basics:
+    - page: basics/projects
+      covers: [New/Open/Save/Save As (.nota), new-project template (Synth + audio + Reverb/Delay returns), autosave & recovery, quit-without-saving dialog, Import audio, MIDI import]
+      sources: [src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs, src/managed/Nota.App/MainWindow.Recovery.cs, src/managed/Nota.App/SaveChangesWindow.cs, src/managed/Nota.App/MainWindow.AudioImport.cs, src/managed/Nota.App/MainWindow.MidiImport.cs, src/managed/Nota.App/MainWindow.MissingPlugins.cs]
+      mockup: Nota Unsaved Dialog.html
+      status: done
+    - page: basics/version-history
+      covers: [History tab tree, versions described by changes, switch/open as copy/name/note/star/delete, branching, Save Version with Note ⌥⌘S, turn off in Library]
+      sources: [src/managed/Nota.App/HistoryView.cs, src/managed/Nota.App/MainWindow.History.cs]
+      status: done
+    - page: basics/transport
+      covers: [play/stop/record, stop returns to launch point, position bars↔time, tempo (whole-number drag), time signature, project key, loop ⌘L, Overdub and Replace beside Record, DSP and memory monitor, click preview, metronome ⌘M, count-in, follow, launch quantize, narrow bar and the ⋯ overflow menu]
+      sources: [src/managed/Nota.App/MainWindow.axaml, src/managed/Nota.App/MainWindow.TransportFit.cs, src/managed/Nota.App/MainWindow.TransportOverflow.cs, src/managed/Nota.App/DspMonitor.cs, src/managed/Nota.App/ClickPatternEditor.cs, src/native/nota.engine/modules/engine/include/nota/engine/Transport.h]
+      mockup: Nota Transport.html
+      status: done
+    - page: basics/tracks
+      covers: [audio / instrument / return tracks, groups, linked groups (Link), names & colours, volume/pan/mute/solo/arm, track context menu, freeze & flatten]
+      sources: [src/managed/Nota.App/ArrangementView.Tracks.cs, src/managed/Nota.App/ArrangementView.Groups.cs, src/managed/Nota.App/Controls/GroupTrayLayer.cs, src/managed/Nota.Presentation/GroupTrayLayout.cs, src/managed/Nota.App/ArrangementView.Link.cs, src/managed/Nota.App/TrackNames.cs, src/managed/Nota.App/MainWindow.Freeze.cs, src/managed/Nota.App/MainWindow.LiveFreeze.cs]
+      status: done
+    - page: basics/assistant
+      covers: [Assistant panel (toolbar key, View ▸ Assistant, ⌘⇧H), answers from the manual EN/RU offline, Markdown replies, copy/new chat, Show me walkthroughs, Manual search model, Settings ▸ Assistant model (Ollama / OpenAI-compatible server, key, model list), Ask / Act with tool steps and confirmation, chats per project]
+      sources: [src/managed/Nota.App/MainWindow.Assistant.cs, src/managed/Nota.App/Assistant/AssistantView.cs, src/managed/Nota.App/Assistant/ShowMeController.cs, src/managed/Nota.Application/Assistant/ManualSearch.cs, src/managed/Nota.Presentation/Assistant/AnchorRegistry.cs]
+      status: done
+    - page: basics/undo
+      covers: [undo/redo for every edit, slider value typing]
+      sources: []
+      status: done
+    - page: basics/command-palette
+      covers: [⌘⇧P from every window, target by origin (Devices/Modular/Arrangement/Session/Mixer/Piano roll), ⌘/⌥/⇧ Return, fuzzy + typo + wrong layout, semantic search EN/RU with reasons, "prefix filters > @ + # ~", Recent/Suggested, undo toast]
+      sources: [src/managed/Nota.App/CommandPaletteView.cs, src/managed/Nota.App/MainWindow.Palette.cs, src/managed/Nota.App/MainWindow.Commands.cs, src/managed/Nota.Application/Palette/CommandCatalog.cs, src/managed/Nota.Application/Palette/PaletteTargets.cs, src/managed/Nota.Application/Palette/SemanticVocabulary.cs, src/managed/Nota.Presentation/DeviceInsertService.cs]
+      status: done
+
+  views:
+    - page: views/arrangement
+      covers: [timeline, clips move/trim/duplicate/split/consolidate, grid & snap, zoom/scroll, overview strip, sections, clip names, lane controls, track heights & header width, return & master row heights, send knobs in Large track headers]
+      sources: [src/managed/Nota.App/ArrangementView.cs, src/managed/Nota.App/ArrangementView.ClipDrag.cs, src/managed/Nota.App/ArrangementView.Overview.cs, src/managed/Nota.App/ArrangementView.Sections.cs, src/managed/Nota.App/ArrangementView.LaneControl.cs, src/managed/Nota.App/ArrangementView.Sizing.cs, src/managed/Nota.App/ArrangementView.Sends.cs, src/managed/Nota.App/ArrangementView.Controls.cs]
+      mockup: Nota Arrangement.html
+      status: done
+    - page: views/session
+      covers: [clip grid, named coloured clips with previews, inspector, launch modes, follow actions, scenes (own tempo), insert scene ⌘I, Session recording, per-slot take length, session mixer, toolbar, turn the grid (Scenes down / across)]
+      sources: [src/managed/Nota.App/SessionView.cs, src/managed/Nota.App/SessionView.Grid.cs, src/managed/Nota.App/SessionView.Inspector.cs, src/managed/Nota.App/SessionView.Mixer.cs, src/managed/Nota.App/SessionView.Toolbar.cs, src/managed/Nota.App/SessionView.Axis.cs, src/native/nota.engine/modules/engine/src/session/SessionPlayer.h, docs/session-view-requirements.md]
+      mockup: Nota Session View.html
+      status: done
+    - page: views/modular
+      covers: [Modular view, CV sources/targets, modulation routing, Shutter pattern as CV, device cards in nodes (XS · S · L), drop a cable on a knob, searchable parameter panel]
+      sources: [src/managed/Nota.App/ModularView.cs, src/managed/Nota.App/ModularView.Cards.cs, src/managed/Nota.App/ModularView.Picker.cs, src/managed/Nota.App/Controls/ParamPickerPanel.cs, src/native/nota.engine/modules/engine/include/nota/engine/Modulation.h]
+      status: done
+    - page: views/mixer
+      covers: [Mixer ⇧⌘M docked or in its own window, sends & returns, group bars and folding (shared with the Arrangement, saved with the project), selection outline, compact strips, master, meters, record source, Cue key and Cue strip (private Cue mix)]
+      sources: [src/managed/Nota.App/MixerView.cs, src/managed/Nota.App/MixerView.Compact.cs, src/managed/Nota.App/MixerView.Cue.cs, src/managed/Nota.App/CueKey.cs, src/managed/Nota.App/MixerWindow.cs, src/managed/Nota.App/MainWindow.Mixer.cs, src/managed/Nota.App/GroupFold.cs, src/managed/Nota.App/Controls/GroupBandsLayer.cs, src/managed/Nota.App/Controls/MeterFader.cs]
+      status: done
+    - page: views/detail-panel
+      covers: [bottom panel Devices/Clip, detach to own window (⧉), Device window]
+      sources: [src/managed/Nota.App/MainWindow.Detail.cs, src/managed/Nota.App/MainWindow.DetailWindow.cs, src/managed/Nota.App/DetailWindow.cs, src/managed/Nota.App/DeviceWindow.cs]
+      mockup: Nota Device Window.html
+      status: done
+
+  editing:
+    - page: editing/piano-roll
+      covers: [MIDI clip editor, draw/select/move notes, velocity, keys (arrows, ⇧ octave, ⌘A/⌘D), Pattern step grid (any MIDI clip, per-row step size, velocity in the steps), typing notes from the computer keyboard, several clips at once (clip strip, reference clips), compact toolbar + clip picker + overflow + side panel + status line, edit tools (Select/Draw/Paint/Line/Erase/Split/Mute, secondary tool, chord stamp, keep in scale), segment bend in lanes]
+      sources: [src/managed/Nota.App/PianoRollView.cs, src/managed/Nota.Application/Editing/VelocityReset.cs, src/managed/Nota.App/PianoRollView.ClipStrip.cs, src/managed/Nota.Application/Editing/ClipSet.cs, src/managed/Nota.App/ClipEditorView.cs, src/managed/Nota.App/MidiClipToolbar.cs, src/managed/Nota.App/ClipEditorKit.cs, src/managed/Nota.App/Pattern/PatternView.cs, src/managed/Nota.App/Pattern/PatternLane.cs, src/managed/Nota.App/MainWindow.Input.cs, src/managed/Nota.App/ClipToolPalette.cs, src/managed/Nota.App/ClipSidePanel.cs, src/managed/Nota.App/PianoRollView.Tools.cs, src/managed/Nota.App/PianoRollView.Tools.Strokes.cs]
+      mockup: Nota Clip Editor.html
+      status: done
+    - page: editing/audio-clips
+      covers: [audio clip editor, warp & tempo detect, gain/fades (ADSR kit), clip props, loops fit project key/tempo on drop, one-shots not warped, export clip audio, edit tools (Draw/Line/Erase/Split), envelope editing (selection, transform, points, shapes, clean up, clipboard, reset), wave as heard]
+      sources: [src/managed/Nota.App/AudioClipEditorView.cs, src/managed/Nota.App/ClipPropsView.cs, src/managed/Nota.App/ClipEnvelopeEditor.cs, src/managed/Nota.App/ClipEnvelopes.cs, src/managed/Nota.App/EnvelopeMenus.cs, src/managed/Nota.App/EnvelopeFields.cs, src/managed/Nota.App/EnvelopePointsSection.cs, src/managed/Nota.App/EnvelopeShapesSection.cs, src/managed/Nota.App/EnvelopeCleanUpSection.cs, src/managed/Nota.App/EnvelopeCommands.cs, src/managed/Nota.App/ClipAdsrKit.cs, src/managed/Nota.App/ClipAudioExport.cs, src/managed/Nota.App/WaveformView.cs, src/native/nota.engine/modules/media/include/nota/media/Warp.h, src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h]
+      status: done
+    - page: editing/recording
+      covers: [arm & record audio/MIDI, inputs, count-in, discard and retry ⌘., Session recording, Session performance → Arrangement (#971), latency, take lanes and comping]
+      sources: [src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp, src/native/nota.engine/modules/engine/src/session/EngineSessionPass.cpp, src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp, src/managed/Nota.App/ArrangementView.Takes.cs, src/managed/Nota.App/RecordPreview.cs]
+      status: done
+    - page: editing/automation
+      covers: [automation lanes, draw/edit points, Lock Envelopes, MIDI-learned automation, master targets (volume, tempo, pan, master devices), tempo lane, per-track automation key, control automation menu, override markers and Re-enable]
+      sources: [src/managed/Nota.App/ArrangementView.Automation.cs, src/managed/Nota.App/ArrangementView.Controls.cs, src/native/nota.engine/modules/engine/include/nota/engine/Automation.h, src/native/nota.engine/modules/engine/src/core/TempoMap.h]
+      status: done
+    - page: editing/time-ranges
+      covers: [range selection, Duplicate time ⇧⌘D, Insert silence ⇧⌘I, split ⌘E, consolidate ⌘J, loop selection]
+      sources: [src/managed/Nota.App/ArrangementView.cs]
+      status: done
+    - page: editing/clipboard
+      covers: [cut/copy/paste clips, Paste Bounced Audio ⇧⌘V, Arrangement ⇄ Session copy ⇧⌘C, drag audio clip into Sampler/Grain/Drum Rack/Instrument Rack]
+      sources: [src/managed/Nota.App/ClipTransfer.cs, src/managed/Nota.App/MainWindow.PasteBounced.cs, src/managed/Nota.App/MainWindow.Dnd.cs]
+      status: done
+    - page: editing/midi-tools
+      covers: [Convert Melody / Harmony / Drums to MIDI, MIDI tools panel]
+      sources: [src/managed/Nota.App/MainWindow.Convert.cs, src/managed/Nota.App/MidiToolsView.cs]
+      status: done
+
+  devices:
+    overview:
+      - page: devices
+        covers: [device chain, add/reorder/bypass/delete, cards, presets (factory/user), copy/paste devices, drag & drop, plug-in vs built-in]
+        sources: [src/managed/Nota.App/DeviceChainView.cs, src/managed/Nota.App/DeviceChainView.Drop.cs, src/managed/Nota.App/DeviceChainView.Clipboard.cs, src/managed/Nota.App/DeviceCardKit.cs]
+        status: done
+      - page: devices/custom-devices
+        covers: [device patches, formulas, card layout, saved devices, Patch browser section, .notadevice import and export]
+        sources: [src/managed/Nota.App/CustomDevices/, src/managed/Nota.App/SavedDeviceActions.cs, src/managed/Nota.Application/Patches/]
+        status: done
+    # Instruments — engine kind() id → page. Card: src/managed/Nota.App/DeviceCards/Instruments/<X>InstrumentCard.cs
+    instruments:
+      - {kind: 0,  name: Nota Synth,     page: devices/instruments/synth,     engine: Synth.h,          card: SynthInstrumentCard.cs,     mockup: Nota Synth.html, status: done}
+      - {kind: 1,  name: Nota Sampler,   page: devices/instruments/sampler,   engine: Sampler.h,        card: ../Sampler/SamplerViews.cs, mockup: Nota Sampler.html, status: done}
+      - {kind: 2,  name: Nota Physical,  page: devices/instruments/physical,  engine: PhysicalSynth.h,  card: PhysicalInstrumentCard.cs,  mockup: Nota Physical.html, status: done}
+      - {kind: 5,  name: Nota Aurora,    page: devices/instruments/aurora,    engine: WavetableSynth.h, card: AuroraInstrumentCard.cs,    mockup: Nota Aurora.html, status: done}
+      - {kind: 6,  name: Nota Volt,      page: devices/instruments/volt,      engine: VoltSynth.h,      card: VoltInstrumentCard.cs,      mockup: Nota Volt.html, status: done}
+      - {kind: 7,  name: Nota Bass,      page: devices/instruments/bass,      engine: BassSynth.h,      card: BassInstrumentCard.cs,      mockup: Nota Bass.html, status: done}
+      - {kind: 8,  name: Nota Pendulum,  page: devices/instruments/pendulum,  engine: PendulumSynth.h,  card: PendulumInstrumentCard.cs,  mockup: Nota Pendulum.html, status: done}
+      - {kind: 9,  name: Nota Operator,  page: devices/instruments/operator,  engine: OperatorSynth.h,  card: OperatorInstrumentCard.cs,  mockup: Nota Operator.html, status: done}
+      - {kind: 10, name: Nota Grain,     page: devices/instruments/grain,     engine: GrainSynth.h,     card: GrainInstrumentCard.cs,     mockup: Nota Grain.html, status: done}
+      - {kind: 11, name: Nota Flux,      page: devices/instruments/flux,      engine: FluxSynth.h,      card: FluxInstrumentCard.cs,      mockup: Nota Flux.html, status: done}
+      - {kind: 12, name: Nota Rhythm,    page: devices/instruments/rhythm,    engine: RhythmMachine.h,  card: RhythmInstrumentCard.cs,    mockup: Nota Rhythm.html, status: done}
+      - {kind: 13, name: Nota Monolith,  page: devices/instruments/monolith,  engine: Monolith.h,       card: MonolithInstrumentCard.cs, status: done}   # no mockup, missing from FEATURES.md
+      - {kind: 14, name: Nota Pentad,    page: devices/instruments/pentad,    engine: Pentad.h,         card: PentadInstrumentCard.cs,    mockup: Nota Pentad.html, status: done}
+      - {kind: 15, name: Nota Consort,   page: devices/instruments/consort,   engine: Consort.h,        card: ConsortInstrumentCard.cs,   mockup: Nota Consort.html, status: done}
+      - {kind: 16, name: Nota Keys,      page: devices/instruments/keys,      engine: Keys.h,           card: KeysInstrumentCard.cs,      mockup: Nota Keys.html, status: done}
+      - {kind: 17, name: Nota Mosaic,    page: devices/instruments/mosaic,    engine: Mosaic.h,         card: MosaicInstrumentCard.cs,    mockup: Nota Mosaic.html, status: done}
+      - {kind: 19, name: External MIDI,  page: devices/instruments/external-midi, engine: ExternalMidi.h, card: ExternalMidiInstrumentCard.cs, status: done}
+      - {kind: 20, name: Custom instrument, page: devices/instruments/custom, engine: CustomInstrument.h, card: ../CustomDevices/CustomInstrumentCard.cs, status: done}   # written by the user as a DSP script (nota specs/127 step 6)
+    # Audio effects — engine builtinKind() id. Card: src/managed/Nota.App/DeviceCards/Bodies/<X>DeviceBody.cs
+    audio-effects:
+      - {kind: 0,  name: Nota EQ-8,         page: devices/audio-effects/eq-8,         engine: Eq.h,         card: EqDeviceBody.cs,         mockup: Nota EQ-8.html, status: done}
+      - {kind: 1,  name: Nota Compressor,   page: devices/audio-effects/compressor,   engine: Compressor.h, card: CompressorDeviceBody.cs, mockup: Nota Compressor.html, status: done}
+      - {kind: 2,  name: Nota Reverb,       page: devices/audio-effects/reverb,       engine: Reverb.h,     card: ReverbDeviceBody.cs,     mockup: Nota Reverb.html, status: done}
+      - {kind: 3,  name: Nota Delay,        page: devices/audio-effects/delay,        engine: Delay.h,      card: DelayDeviceBody.cs,      mockup: Nota Delay.html, status: done}
+      - {kind: 4,  name: Nota Utility,      page: devices/audio-effects/utility,      engine: Utility.h,    card: UtilityDeviceBody.cs,    mockup: Nota Utility.html, status: done}
+      - {kind: 6,  name: Nota Valve,        page: devices/audio-effects/valve,        engine: Amp.h,        card: ValveDeviceBody.cs,      mockup: Nota Valve.html, status: done}
+      - {kind: 7,  name: Nota Auto Filter,  page: devices/audio-effects/auto-filter,  engine: AutoFilter.h, card: AutoFilterDeviceBody.cs, mockup: Nota Auto Filter.html, status: done}
+      - {kind: 8,  name: Nota Vintage,      page: devices/audio-effects/vintage,      engine: Vintage.h,    card: VintageDeviceBody.cs,    mockup: Nota Vintage.html, status: done}
+      - {kind: 9,  name: Nota Orbit,        page: devices/audio-effects/orbit,        engine: AutoPan.h,    card: AutoPanDeviceBody.cs,    mockup: Nota Orbit.html, status: done}
+      - {kind: 10, name: Nota Auto Shift,   page: devices/audio-effects/auto-shift,   engine: AutoShift.h,  card: AutoShiftDeviceBody.cs,  mockup: Nota Auto Shift.html, status: done}
+      - {kind: 11, name: Nota Beat Repeat,  page: devices/audio-effects/beat-repeat,  engine: BeatRepeat.h, card: BeatRepeatDeviceBody.cs, mockup: Nota Beat Repeat.html, status: done}
+      - {kind: 12, name: Nota Crush,        page: devices/audio-effects/crush,        engine: Crush.h,      card: CrushDeviceBody.cs,      mockup: Nota Crush.html, status: done}
+      - {kind: 13, name: Nota Dynamic EQ-8, page: devices/audio-effects/dynamic-eq,   engine: DynamicEq.h,  card: DynamicEqDeviceBody.cs,  mockup: Nota Dynamic EQ.html, status: done}
+      - {kind: 14, name: Nota Ceiling,      page: devices/audio-effects/ceiling,      engine: Ceiling.h,    card: CeilingDeviceBody.cs,    mockup: Nota Ceiling.html, status: done}
+      - {kind: 15, name: Nota Strata,       page: devices/audio-effects/strata,       engine: Strata.h,     card: StrataDeviceBody.cs, status: done}   # no mockup
+      - {kind: 16, name: Nota EQ-3,         page: devices/audio-effects/eq-3,         engine: Eq3.h,        card: Eq3DeviceBody.cs,        mockup: Nota EQ-3.html, status: done}
+      - {kind: 17, name: Nota Forge,        page: devices/audio-effects/forge,        engine: Forge.h,      card: ForgeDeviceBody.cs,      mockup: Nota Forge.html, status: done}
+      - {kind: 18, name: Nota Level,        page: devices/audio-effects/level,        engine: AutoGain.h,   card: AutoGainDeviceBody.cs,   mockup: Nota Level.html, status: done}
+      - {kind: 19, name: Nota Shutter,      page: devices/audio-effects/shutter,      engine: Shutter.h,    card: ShutterDeviceBody.cs,    mockup: Nota Shutter.html, status: done}
+      - {kind: 20, name: Nota Chamber,      page: devices/audio-effects/chamber,      engine: Chamber.h,    card: ChamberDeviceBody.cs,    mockup: Nota Chamber.html, status: done}
+      - {kind: 21, name: Nota Prism,        page: devices/audio-effects/prism,        engine: Prism.h,      card: PrismDeviceBody.cs,      mockup: Nota Prism.html, status: done}
+      - {kind: 22, name: Nota Lens,         page: devices/audio-effects/lens,         engine: Lens.h,       card: LensDeviceBody.cs,       mockup: Nota Lens.html, status: done}
+      - {kind: 23, name: Nota Flanger,      page: devices/audio-effects/flanger,      engine: Flanger.h,    card: FlangerDeviceBody.cs,    mockup: Nota Flanger.html, status: done}
+      - {kind: 24, name: Nota Phaser,       page: devices/audio-effects/phaser,       engine: Phaser.h,     card: PhaserDeviceBody.cs,     mockup: Nota Phaser.html, status: done}
+      - {kind: 25, name: Nota Chorus,       page: devices/audio-effects/chorus,       engine: Chorus.h,     card: ChorusDeviceBody.cs,     mockup: Nota Chorus.html, status: done}
+      - {kind: 26, name: Nota Vocoder,      page: devices/audio-effects/vocoder,      engine: Vocoder.h,    card: VocoderDeviceBody.cs,    status: done}   # no mockup file (see nota specs/028-vocoder-effect)
+      - {kind: 27, name: Nota Color,        page: devices/audio-effects/color,        engine: Color.h,      card: ColorDeviceBody.cs,      status: done}   # no mockup (nota specs/113-nota-color)
+      - {kind: 28, name: Custom audio effect, page: devices/audio-effects/custom, engine: CustomAudioEffect.h, card: ../CustomDevices/CustomDeviceBody.cs, status: done}   # written by the user as a DSP script (nota specs/127)
+      - {kind: 30, name: Nota Shifter,      page: devices/audio-effects/shifter,      engine: Shifter.h,    card: ShifterDeviceBody.cs,    status: done}
+      - {kind: 29, name: Nota Fusion,       page: devices/audio-effects/fusion,       engine: Fusion.h,     card: FusionDeviceBody.cs,     status: done}   # no mockup (nota specs/141-fusion-morph-effect)
+    # MIDI effects. Card: src/managed/Nota.App/DeviceCards/Midi/<X>MidiBody.cs
+    midi-effects:
+      - {kind: 0, name: Nota Arp,      page: devices/midi-effects/arp,      engine: Arpeggiator.h,    card: ArpMidiBody.cs,      mockup: Nota Arp.html, status: done}
+      - {kind: 1, name: Nota Chord,    page: devices/midi-effects/chord,    engine: MidiChord.h,      card: ChordMidiBody.cs,    mockup: Nota Chord.html, status: done}
+      - {kind: 2, name: Nota Scale,    page: devices/midi-effects/scale,    engine: MidiScale.h,      card: ScaleMidiBody.cs,    mockup: Nota Scale.html, status: done}
+      - {kind: 3, name: Nota Length,   page: devices/midi-effects/length,   engine: MidiNoteLength.h, card: LengthMidiBody.cs,   mockup: Nota Length.html, status: done}
+      - {kind: 4, name: Nota Velocity, page: devices/midi-effects/velocity, engine: MidiVelocity.h,   card: VelocityMidiBody.cs, mockup: Nota Velocity.html, status: done}
+      - {kind: 5, name: Nota Random,   page: devices/midi-effects/random,   engine: MidiRandom.h,     card: RandomMidiBody.cs,   mockup: Nota Random.html, status: done}
+      - {kind: 7, name: Custom MIDI effect, page: devices/midi-effects/custom, engine: CustomMidiEffect.h, card: ../../CustomDevices/CustomMidiBody.cs, status: done}   # written by the user as a script (nota specs/127 step 5)
+    # Racks. Card: src/managed/Nota.App/DeviceCards/Rack/
+    racks:
+      - {kind: "instrument 3", name: Nota Instrument Rack,   page: devices/racks/instrument-rack,   engine: RackInstrument.h, card: RackCard.cs, mockup: Nota Racks.html, covers: [chains, chain MIDI effects (#329), zones + probe, mono/glide], status: done}
+      - {kind: "instrument 4", name: Nota Drum Rack,         page: devices/racks/drum-rack,         engine: DrumRack.h,       card: RackCardView.Drum.cs,   mockup: Nota Drum Rack.html, covers: [pads, chains, 25 factory kits, sample drops], status: done}
+      - {kind: "effect 5",     name: Nota Audio Effect Rack, page: devices/racks/audio-effect-rack, engine: RackDevice.h,     card: RackCard.cs, mockup: Nota Racks.html, covers: [Parallel/Serial/Select, selector, follow input], status: done}
+      - {kind: "midi 6",       name: Nota MIDI Effect Rack,  page: devices/racks/midi-effect-rack,  engine: MidiRack.h,       card: RackCard.cs, mockup: Nota Racks.html, covers: [chains of MIDI effects, zones, select, merge, pass-through], status: done}
+      - {page: devices/racks/macros, covers: [macro knobs, mapping in place, Macros tab, curves / Mixed, selector target, Drum Rack macro panel], card: "RackCard.Macros.cs, MacroPanel.cs", status: done}
+
+  plugins:
+    - page: plugins
+      covers: [VST3 (all platforms) and AU (macOS), plug-in card, plug-in card window picture, open plug-in UI, state save/restore, missing plug-ins on load]
+      sources: [src/managed/Nota.App/DeviceCards/PluginCard.cs, src/managed/Nota.App/DeviceChainView.Plugin.cs, src/managed/Nota.App/Controls/PluginPreviewBackdrop.cs, src/managed/Nota.App/MainWindow.MissingPlugins.cs]
+      status: done
+    - page: plugins/scanning
+      covers: [scan paths, Rescan, failed plug-ins]
+      sources: [src/managed/Nota.App/PluginScan.cs]
+      status: done
+    - page: plugins/get-plugins   # titled "Downloading plug-ins" (the UI calls it Settings ▸ Downloads ▸ Plug-ins)
+      covers: [Downloads → Plug-ins store, install/cancel, background downloads]
+      sources: [src/managed/Nota.App/PreferencesWindow.Store.cs, src/managed/Nota.App/DownloadJobs.cs, src/managed/Nota.App/MainWindow.Downloads.cs]
+      status: done
+
+  library:
+    - page: library/browser
+      covers: [browser tabs (Instruments, Effects, Samples/Files, Plug-ins, Presets, History…), search, drag into project, sample folders, Files browse view, Locate, Projects tab]
+      sources: [src/managed/Nota.App/BrowserView.cs, src/managed/Nota.App/TrackInspectorView.cs, src/managed/Nota.App/MainWindow.Browser.cs, src/managed/Nota.App/MainWindow.Files.cs, src/managed/Nota.App/BrowserView.Files.cs, src/managed/Nota.App/BrowserView.Projects.cs, src/managed/Nota.App/LocateMenu.cs]
+      mockup: Nota Browser.html
+      status: done
+    - page: library/preview-player
+      covers: [audition samples, waveform/spectrum, sync to tempo]
+      sources: [src/managed/Nota.App/PreviewPlayer.cs, src/native/nota.engine/modules/engine/src/io/Audition.h]
+      mockup: Nota Preview Player.html
+      status: done
+    - page: library/smart-samples
+      covers: [auto tags (kind, key, BPM), filter chips, similar samples, key picker, Edit Tags]
+      sources: [src/managed/Nota.App/TagEditorWindow.cs, src/native/nota.engine/modules/media/include/nota/media/SampleAnalysis.h]
+      status: done
+    - page: library/sample-packs
+      covers: [Downloads → Sample Packs, Samples folder]
+      sources: [src/managed/Nota.App/PreferencesWindow.Samples.cs]
+      status: done
+
+  control:
+    - page: control/midi
+      covers: [MIDI inputs, playing instruments, computer-keyboard notes]
+      sources: [src/native/nota.engine/modules/io/include/nota/io/midi/IMidiInput.h, src/managed/Nota.App/MainWindow.Input.cs]
+      status: done
+    - page: control/controllers
+      covers: [controller profiles, recognition, transport/faders/bank, knobs follow the selected device, device pages, knob modes, controller chip, pickup, Mackie Control, HUI, Settings ▸ MIDI ▸ Controllers, Set up… wizard, pairs as an encoder or two buttons, command buttons, Session from the controller, Controller menu (unbind / bind to), Edit controller pages…, profile file format, controller MCP tools]
+      sources: [src/managed/Nota.App/Controllers/, src/managed/Nota.Application/Controllers/, src/managed/Nota.App/PreferencesWindow.Controllers.cs, src/managed/Nota.App/MainWindow.Controllers.cs]
+      status: done
+    - page: control/midi-learn
+      covers: [MIDI Learn overlay, MIDI map, remove mappings, Session clip and scene launch buttons]
+      sources: [src/managed/Nota.App/MidiLearn.cs, src/managed/Nota.App/MidiLearnOverlay.cs, src/managed/Nota.App/MidiLearnService.cs, src/managed/Nota.App/MidiMapView.cs, src/managed/Nota.App/SessionView.Grid.cs, src/managed/Nota.Application/Controllers/SessionLaunch.cs]
+      status: done
+    - page: control/gamepads
+      covers: [gamepad notes and mapped controls (macOS)]
+      sources: [src/managed/Nota.App/MainWindow.Gamepad.cs, src/native/nota.engine/modules/io/include/nota/io/gamepad/GamepadInput.h]
+      status: done
+    - page: control/nota-remote
+      covers: [Connect Phone… QR, Wi-Fi / USB, pads, keys, XY + tilt, mixer, macros, session grid, Settings → Remote, theme (Follow Nota / Follow phone)]
+      sources: [src/managed/Nota.App/MainWindow.Remote.cs, src/managed/Nota.App/PreferencesWindow.Remote.cs, src/web/remote/src/components/Sheets.svelte, src/web/remote/src/screens/Scenes.svelte, src/web/remote/src/lib/theme.svelte.ts]
+      mockup: Nota Remote.html  # Connect Phone panel only; phone screens are shot from the stand-in Nota
+      status: done
+
+  ai:
+    - page: ai/models
+      covers: [Settings → Downloads → AI Models, install/remove, background download]
+      sources: [src/managed/Nota.App/PreferencesWindow.Models.cs]
+      status: done
+    - page: ai/separate-stems
+      covers: [Separate Stems on an audio clip → group of stem tracks]
+      sources: [src/managed/Nota.App/MainWindow.Stems.cs]
+      status: done
+    - page: ai/mcp
+      covers: [AI control over MCP, connecting a client, toolsets, device guides, plug-in parameter profiles, designing a theme (list/get/catalogue/fonts/validate/preview/save/apply/try-on/revert)]
+      sources: [src/managed/Nota.Mcp/Tools/, src/managed/Nota.Mcp/McpToolsets.cs, src/managed/Nota.Mcp/DeviceGuides.cs, src/managed/Nota.App/Mcp/ThemeAccess.cs, src/managed/Nota.App/Skins/SkinPreviewRenderer.cs]
+      status: done
+    - page: ai/scripts
+      covers: [Scripts panel beside the Assistant, running scripts, user tools (palette form, Shortcuts › Your tools, MIDI Learn on Run), AI drafts as a diff, trust bar and Review, tool patches, .notatool import and export]
+      sources: [src/managed/Nota.App/Scripting/, src/managed/Nota.App/MainWindow.Scripts.cs, src/managed/Nota.Scripting/]
+      status: done
+
+  export:
+    - page: export/export-audio
+      covers: [Export audio ⇧⌘E, master / stems, WAV/FLAC/MP3 formats, range, normalize, MCP format arg]
+      sources: [src/managed/Nota.App/ExportWindow.cs, src/managed/Nota.Infrastructure/Audio/AudioExporter.cs, src/native/nota.engine/modules/c_abi/src/nota_encoder.cpp, src/native/nota.engine/modules/engine/src/render/RenderMainAudio.cpp]
+      status: done
+
+  preferences:
+    # One page per Settings page (src/managed/Nota.App/PreferencesWindow.cs → Nav)
+    - {page: preferences/audio,      sources: [src/managed/Nota.App/PreferencesWindow.cs], covers: [sample rate, buffer, latency, WASAPI exclusive, ASIO driver, CPU check], status: done}
+    - {page: preferences/outputs,    sources: [src/managed/Nota.App/PreferencesWindow.AudioIo.cs, src/managed/Nota.App/PreferencesWindow.Outputs.cs], covers: [output device, Output pairs (Main, Cue, click, click level), ASIO, test tone], status: done}
+    - {page: preferences/inputs,     sources: [src/managed/Nota.App/PreferencesWindow.AudioIo.cs], covers: [input device, ASIO input pair, inputs setup — switches, names, stereo pairs], status: done}
+    - {page: preferences/midi,       sources: [src/managed/Nota.App/PreferencesWindow.cs], status: done}
+    - {page: preferences/gamepads,   sources: [src/managed/Nota.App/PreferencesWindow.cs], status: done}
+    - {page: preferences/remote,     sources: [src/managed/Nota.App/PreferencesWindow.Remote.cs], status: done}
+    - {page: preferences/mcp,        sources: [src/managed/Nota.App/PreferencesWindow.Mcp.cs], covers: [MCP server switch, port, status, Copy config], status: done}
+    - {page: preferences/plugins,    sources: [src/managed/Nota.App/PreferencesWindow.cs], status: done}
+    - {page: preferences/downloads,  sources: [src/managed/Nota.App/PreferencesWindow.Downloads.cs, src/managed/Nota.App/PreferencesWindow.Store.cs, src/managed/Nota.App/PreferencesWindow.Samples.cs, src/managed/Nota.App/PreferencesWindow.Models.cs, src/managed/Nota.App/PreferencesWindow.ThemeRegistry.cs, src/managed/Nota.Infrastructure/ThemeStore/ThemeRegistry.cs], covers: [Plug-ins, Sample packs, AI models, community Themes from nota-themes-registry (install, Refresh, conflict)], status: done}
+    - {page: preferences/appearance, sources: [src/managed/Nota.App/PreferencesWindow.cs, src/managed/Nota.Application/Appearance.cs, src/managed/Nota.Application/InterfaceScale.cs, src/managed/Nota.App/Theme/NotaUiScale.cs, src/managed/Nota.App/PreferencesWindow.Skins.cs, src/managed/Nota.App/PreferencesWindow.Accent.cs, src/managed/Nota.Application/Looks.cs], covers: [look New/Classic, clips Solid/Tinted, colour theme Dark/Light/Follow system with Studio and Ember themes and user themes, accent, waveforms, interface scale 75–200 %, text size], status: done}
+    - {page: preferences/layout,     sources: [src/managed/Nota.App/Features/Preferences/LayoutSection.cs, src/managed/Nota.App/Features/Preferences/LayoutPreview.cs, src/managed/Nota.App/Shell/BodyLayout.cs, src/managed/Nota.Presentation/Preferences/LayoutViewModel.cs], covers: [live window preview, detail panel Bottom / Center (docked Mixer follows), track headers Left / Right, clip editor panel Left / Right], status: draft}
+    - {page: preferences/graphics,   sources: [src/managed/Nota.App/PreferencesWindow.Graphics.cs, src/managed/Nota.App/GraphicsStartup.cs, src/managed/Nota.App/GraphicsInUse.cs, src/managed/Nota.Application/Graphics/GraphicsChoice.cs, src/managed/Nota.Application/Graphics/GraphicsStartMarker.cs], covers: [Rendering list (Automatic, per-OS GPU methods, CPU), Windows graphics card and frame presentation, applies after restart, In use, safe graphics mode, fallback after a failed start], status: done}
+    - {page: preferences/language,   sources: [src/managed/Nota.App/PreferencesWindow.Language.cs, src/managed/Nota.Application/Localization/UiLanguage.cs, src/managed/Nota.App/LanguageDownloads.cs, src/managed/Nota.Infrastructure/Languages/LanguageCatalog.cs, src/managed/Nota.Infrastructure/Languages/InstalledLanguages.cs], covers: [interface language English plus languages downloaded from nota-translations (coverage, Update, Remove, Load file…, start-up download) with restart], status: done}
+    - {page: preferences/editing,    sources: [src/managed/Nota.App/PreferencesWindow.Editing.cs], covers: [label every note in the piano roll, fade audio clips when splitting, open the detail panel on select], status: done}
+    - {page: preferences/library,    sources: [src/managed/Nota.App/PreferencesWindow.cs], status: done}
+    - {page: preferences/shortcuts,  sources: [src/managed/Nota.App/PreferencesWindow.cs, src/managed/Nota.App/PreferencesWindow.Shortcuts.cs, src/managed/Nota.Application/Input/KeyActionCatalog.cs, src/managed/Nota.Application/Input/KeyBindings.cs], covers: [change any keyboard shortcut, second key, conflicts with Replace / Cancel, reuse in another view, system-reserved keys, edited mark and reset, Edited only, Reset all, filter by key, Needs a decision], status: done}
+    - {page: preferences/connections, sources: [src/managed/Nota.App/PreferencesWindow.Connections.cs, src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs, src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs, src/managed/Nota.Infrastructure/Secrets/SecretStore.cs], covers: [connect GitHub with a device code, remembered in the OS password store, Disconnect, unavailable without a client id], status: draft}
+    - {page: preferences/updates,    sources: [src/managed/Nota.App/PreferencesWindow.Updates.cs, src/managed/Nota.App/AppUpdates.cs, src/managed/Nota.App/MainWindow.Updates.cs], covers: [automatic update checks, Check now, Check for updates menu, status bar notice], status: done}
+    # mockup for all: Nota Settings.html
+
+  reference:
+    - page: reference/shortcuts
+      generated: scripts/shortcuts.mjs   # from the app's key-action catalog and ShortcutLayout (smoke test --shortcuts-dump)
+      sources: [src/managed/Nota.Application/Input/ShortcutLayout.cs, src/managed/Nota.Application/Input/KeyActionCatalog.cs, src/managed/Nota.Application/Palette/CommandCatalog.cs]
+      status: done
+    - page: reference/theme-files
+      covers: [theme file keys, formatVersion 1/2, colour token groups, font.family, radius scale + steps, problems vs readability warnings]
+      sources: [src/managed/Nota.Application/Themes/ThemeFile.cs, src/managed/Nota.Application/Themes/SkinGeometry.cs, src/managed/Nota.Application/Themes/ThemeFolder.cs, src/managed/Nota.App/Theme/token-roles.json]
+      status: done
+    - {page: reference/glossary, status: done}
+    - {page: reference/troubleshooting, covers: [no sound / Bluetooth, macOS first-open, plug-in scan failures, recovery], status: done}
+    - {page: reference/changelog, covers: [link to GitHub Releases + CHANGELOG.md], status: done}
+
+# Findings from the inventory (resolve while writing the stages):
+findings:
+  - FEATURES.md stops at 0.42.1 — 0.42.2…0.50.1 (Session rebuild, Remote, Shutter Pattern, history, smart samples, stems, packs, self-update) exist only in CHANGELOG.md.
+  - Nota Monolith (instrument 13) is in code but not in FEATURES.md and has no mockup.
+  - Nota Strata (effect 15), Instrument Rack, Audio Effect Rack, Mixer, Modular, History, Export, Preferences sub-pages have no mockups → app shots.
+  - Internal names differ from UI names — AutoPan = Nota Orbit, AutoGain = Nota Level, Amp = Nota Valve, WavetableSynth = Nota Aurora; MCP device table omits the "Nota " prefix for some kinds.
+  - Domain enum DeviceKind (Eq…Utility, Plugin) is legacy; real ids are the engine builtinKind() ones above.
+  - Mockup ↔ code drift per device is checked when each device page is written (parameter names/ranges come from the engine header + card).
+
+# New user-facing changes that arrived before their page was written (nota-docs skill appends here).
+pending:
+  - page: editing/automation
+    change: "new shots for specs/138: a track's lane shown alone from its header automation key, an overridden (faded) lane with the lit Re-enable automation chip, a control's right-click automation menu; blocked: shots/app still uses IAudioEngine / NotaNote, removed by the Nota.Engine migration (nota-daw/nota specs/129)"
+    version: "0.63.1"
+  - page: preferences/appearance
+    change: "retake preferences/appearance (+ -themes): the Look and Clips rows (nota-daw/nota#572); the prefs scene needs the page-by-id harness from nota-docs#90 first"
+    version: "0.59.2"

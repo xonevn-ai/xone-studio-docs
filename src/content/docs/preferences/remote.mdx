@@ -1,0 +1,29 @@
+---
+title: "Remote"
+description: "Settings ▸ Remote — allow phones to control XONE Studio, the port, what phones may do, and trusted devices."
+sidebar:
+  order: 6
+since: "0.50.1"
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Remote.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/remote" alt="Settings ▸ Remote" />
+
+| Setting | What it does |
+|---|---|
+| **Allow control from a phone** | Turns XONE Studio Remote on (off by default) |
+| **Port** | The network port phones connect to (7798 by default) — allow it in your firewall if one is on |
+| **Status** | Where XONE Studio is listening, including a USB address when a phone is on a cable |
+| **Phones may** | **Play notes only** (pads and keys) or **Play and control the project** (also mixer, transport, macros, XY and Session) |
+
+**Trusted devices** lists the phones that have paired. A trusted phone reconnects from its Home Screen
+icon without a code; **Forget** disconnects it, and it has to scan a new code to come back. Turning
+Remote off disconnects everyone.
+
+When you turn it on, macOS asks whether XONE Studio may find devices on the local network (Windows: whether
+it may use the network) — allow it, or phones can't reach XONE Studio. See [XONE Studio Remote](../../control/nota-remote/).

@@ -1,0 +1,121 @@
+---
+title: "Xử lý sự cố"
+description: "Cách xử lý các sự cố thường gặp — XONE Studio không mở, không có tiếng, rè, bộ điều khiển hay plug-in không hiện, điện thoại không kết nối được."
+sidebar:
+  order: 3
+updated: "0.61.1"
+status: done
+sources:
+  - README.md
+  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+## XONE Studio không mở
+
+- **macOS báo "XONE Studio" Not Opened hoặc "is damaged"** — bản xem trước có thể chưa có chứng chỉ trả phí.
+  Làm theo [Cài XONE Studio ▸ macOS](../../start-here/install/): **Privacy & Security ▸ Open Anyway**, hoặc chạy
+  `xattr -dr com.apple.quarantine "/Applications/XONE Studio.app"` trong Terminal.
+- **Windows SmartScreen** — **More info ▸ Run anyway**.
+- **Linux** — cho AppImage quyền chạy (`chmod +x`). Nếu vẫn không hiện, chạy nó từ terminal để xem lý do, và
+  xem trong `~/.config/xone-studio/logs/`. XONE Studio vẫn mở kể cả khi không đầu ra âm thanh nào hoạt động;
+  khi đó dòng trạng thái báo đang chạy không có tiếng — chọn thiết bị trong **Cài đặt ▸ Đầu ra**.
+
+## Cửa sổ đen, nhấp nháy hoặc XONE Studio tự tắt khi mở
+
+Thường là do driver đồ hoạ. XONE Studio có thể vẽ bằng CPU thay thế:
+
+1. Mở XONE Studio một lần ở chế độ đồ hoạ an toàn — thêm `--safe-graphics` vào dòng lệnh, hoặc đặt biến
+   môi trường `NOTA_SAFE_GRAPHICS=1`. Khi đó nó vẽ bằng CPU, bất kể đã lưu cài đặt gì.
+2. <At id="cmd:prefs.graphics" /> Trong **[Cài đặt ▸ Đồ hoạ](../../preferences/graphics/)**, đặt
+   **Dựng hình** thành **CPU** (hoặc thử cách khác), rồi khởi động lại như bình thường.
+
+Nếu một lần mở với cài đặt đồ hoạ của bạn không hiện được cửa sổ, lần mở sau sẽ tự trở về **Tự động** và báo
+cho biết. Con trỏ phát hay đồng hồ mức bị giật trên Windows? Thử **Cách xuất khung hình ▸ Độ trễ thấp** ở cùng
+trang. Cập nhật driver đồ hoạ cũng thường giúp ích.
+
+## Linux: Mở / Lưu không phản hồi, hoặc không thả tệp vào được
+
+- **Hộp thoại chọn tệp** — XONE Studio dùng hộp thoại chọn tệp của hệ thống (xdg-desktop-portal) trước. Khi
+  portal không có backend FileChooser chạy được, XONE Studio nhận ra trong vài giây và mở hộp thoại chọn tệp
+  riêng của nó thay thế, cho đến hết phiên. Muốn luôn dùng hộp thoại riêng của XONE Studio, mở nó với
+  `NOTA_FILE_DIALOG=builtin`. Sửa portal (cài backend cho môi trường desktop của bạn, ví dụ
+  `xdg-desktop-portal-gtk`) sẽ đưa hộp thoại hệ thống trở lại.
+- **Kéo tệp từ trình quản lý tệp** — XONE Studio đọc danh sách tệp thông thường, và cả đường dẫn tệp gửi dưới
+  dạng chữ hoặc dạng danh sách tệp của GNOME / KDE. Nếu thả vào vẫn không có gì, nhật ký
+  (`~/.config/xone-studio/logs/`) ghi tên các định dạng mà thao tác kéo đưa ra — hãy đính kèm nó vào báo cáo lỗi.
+
+## Không có tiếng
+
+1. <At id="cmd:prefs.outputs" /> **[Cài đặt ▸ Đầu ra](../../preferences/outputs/) ▸ Phát âm thử.** Không nghe âm thử? Kiểm tra **Đầu ra** — đúng thiết bị chưa, và
+   âm lượng hệ thống.
+2. Có âm thử nhưng không có nhạc? Kiểm tra track không bị mute, không có track khác đang solo, và âm lượng
+   master (**Master**) đã mở.
+3. Track nhạc cụ chỉ phát khi có nốt — hoặc khi bạn chơi nó.
+
+**Tai nghe Bluetooth (AirPods và các loại khác) trên macOS** — XONE Studio không động vào tần số lấy mẫu của
+tai nghe, nên tai nghe không bị mất tiếng.
+
+## Rè, ngắt tiếng, CPU cao
+
+- Tăng **Cỡ bộ đệm** trong [Cài đặt ▸ Audio](../../preferences/audio/).
+- Chạy **Kiểm tra CPU** trong lúc dự án đang phát để xem mức tải và số lần ngắt tiếng.
+- [Freeze](../../basics/tracks/#freeze-track) các track nặng.
+- Tắt oversampling ở các thiết bị có tuỳ chọn này, và dùng ít giọng unison hơn.
+
+## Bộ điều khiển MIDI không có tác dụng
+
+- **Cài đặt ▸ MIDI** — thiết bị có trong danh sách và đã bật chưa? Cắm vào trong lúc đang mở Cài đặt? Mở lại.
+- Để ý chấm trên nút **MIDI** — nó nháy khi có tín hiệu tới.
+- Nốt đi vào track nhạc cụ đang chọn; muốn thu thì bật sẵn thu cho track đó.
+
+## Thiếu plug-in
+
+- **Cài đặt ▸ Plug-in ▸ Quét lại plug-in.**
+- Không nằm trong thư mục chuẩn? Dùng **Thêm thư mục…** ở đó, cho VST3 hoặc VST2. Plug-in AU lấy từ danh mục
+  của hệ thống.
+- Dự án mở ra thiếu vài plug-in — nếu kho đăng ký của XONE Studio có chúng, XONE Studio sẽ đề nghị cài và mở
+  lại dự án.
+- Quét lại mà vẫn thiếu? Tra trong `plugin-scan.log` — xem
+  [Nhật ký quét](../../plugins/scanning/#nhật-ký-quét). Plug-in đã làm treo hoặc đứng máy ở đó sẽ bị bỏ qua
+  cho tới khi nó thay đổi hoặc bạn bấm **Quét lại plug-in** lần nữa.
+
+## Quét plug-in lâu
+
+Lần quét đầu nạp từng plug-in một lần, bốn cái một lúc — bộ sưu tập lớn có thể mất vài phút. Dòng trạng thái
+đếm số plug-in (**Đang quét plug-in · 312/1.000**), và những gì đã tìm thấy vẫn được giữ kể cả khi thoát giữa
+chừng. Các lần quét sau chỉ nạp plug-in mới. Nếu con số đứng yên quá lâu, `plugin-scan.log` ghi tên các
+plug-in đang được nạp — xem [Nhật ký quét](../../plugins/scanning/#nhật-ký-quét).
+
+## Điện thoại không kết nối được
+
+- Cùng mạng chưa? Wi-Fi khách thường tách các thiết bị ra — dùng điểm phát sóng của điện thoại hoặc cáp USB.
+- **Cài đặt ▸ Remote** — đã bật chưa? Cho phép XONE Studio trong mạng cục bộ (macOS) hoặc mạng riêng
+  (Windows), và trong tường lửa ở cổng đang hiện.
+- Điện thoại đã bị quên phải quét mã mới.
+
+## Tay cầm chơi game không có tác dụng
+
+<At id="cmd:prefs.gamepads" /> Hiện chỉ macOS nhận tín hiệu tay cầm. Bật nó trong **Cài đặt ▸ Tay cầm**.
+
+## Bản cập nhật không cài được
+
+Bản chạy thẳng từ tệp đĩa ảnh không tự thay thế được — dải thông báo sẽ dẫn tới trang phát hành.
+Hãy cài XONE Studio vào Applications trước.
+
+## XONE Studio tắt bất ngờ
+
+Ở lần mở sau, chọn **Khôi phục** để lấy lại phần việc kể từ lần lưu cuối. Bản thu đang chạy dở cũng được đề nghị
+lấy lại, trên một track mới. Nếu lúc đó có plug-in đang nạp hoặc đang chạy, dự án sẽ mở mà không có plug-in ấy
+(macOS và Linux). Xem [An toàn khi treo máy và khôi phục](../../basics/crash-safety/).
+
+## Tính năng AI không chạy
+
+**Cài đặt ▸ Tải về ▸ Model AI** sẽ báo khi ONNX Runtime không có bản dựng cho máy của bạn.
+
+<Aside>
+Vẫn chưa xong? Xem [Xử lý sự cố âm thanh](../audio-troubleshooting/) và [Hỏi đáp](../faq/), hoặc
+[mở một issue](https://github.com/xonevn-ai/Xone-Studio-Desktop/issues/new) — báo cáo nào cũng được đọc.
+</Aside>

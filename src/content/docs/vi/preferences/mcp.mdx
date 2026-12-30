@@ -1,0 +1,24 @@
+---
+title: "AI điều khiển (MCP)"
+description: "Cài đặt ▸ AI điều khiển (MCP) — công tắc máy chủ MCP của XONE Studio, cổng và trạng thái, cùng cấu hình dựng sẵn cho Claude Desktop hoặc Claude Code."
+sidebar:
+  order: 7
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Mcp.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/mcp" alt="Cài đặt ▸ AI điều khiển (MCP)" />
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Bật máy chủ MCP (cho AI điều khiển XONE Studio)** | Mặc định tắt. Bật: một trợ lý AI trên máy tính này có thể làm việc trong dự án đang mở |
+| **Cổng** | Cổng máy chủ lắng nghe, mặc định là **3910**. Đổi nếu chương trình khác đang dùng cổng đó |
+| **Trạng thái** | **Đang lắng nghe tại http://127.0.0.1:3910/ (loopback)** khi đang chạy, **Tắt** khi không chạy. Chỉ chương trình trên máy tính này kết nối được |
+| **Sao chép cấu hình** | Sao chép cấu hình dựng sẵn với cổng hiện tại và mã truy cập; thêm nó làm máy chủ MCP trong Claude Desktop hoặc Claude Code. Máy chủ từ chối client không có mã và yêu cầu từ trang web |
+
+Trợ lý làm được gì ở đó, và cách thiết lập: [AI điều khiển qua MCP](../../ai/mcp/).

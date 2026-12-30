@@ -1,0 +1,32 @@
+---
+title: "MIDI"
+description: "Settings ▸ MIDI — the MIDI inputs XONE Studio listens to, and MPE."
+sidebar:
+  order: 4
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Controllers.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/midi" alt="Settings ▸ MIDI" />
+
+**MIDI inputs** lists every connected controller with a switch. Switch one off to stop XONE Studio listening
+to it; new devices are on by default. If nothing is listed, connect a controller and reopen Settings.
+
+**Controllers** — each connected port with the profile XONE Studio recognised it by (or another one you
+pick, **Mackie Control** / **HUI** for any surface, or **None — plain MIDI**), its **Pickup**
+switch and an on / off switch; **Set up…** learns a controller XONE Studio doesn't know, **Edit
+mapping…** changes what a profiled one's controls do. **Reload
+profiles**, **Open profiles folder**, and any problem in your profile files below. See
+[Controllers](../../control/controllers/#settings--midi--controllers).
+
+**MPE** — **Expression** switches per-note expression from MPE controllers (on by default: a keyboard
+on channel 1 plays as without it). **Bend range** is how far a note bends at full travel on channels
+2–16: ±12, ±24, ±48 (the default) or ±96 semitones. A controller that announces its own range
+overrides it. See [Pitch wheel, aftertouch and MPE](../../control/midi/#pitch-wheel-aftertouch-and-mpe).
+
+See [MIDI controllers](../../control/midi/), [Controllers](../../control/controllers/) and [MIDI Learn](../../control/midi-learn/).

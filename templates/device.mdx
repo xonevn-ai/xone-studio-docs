@@ -1,0 +1,38 @@
+---
+title: "<Name>"
+description: "<One sentence: what it is and what it's for — shown in search and link previews.>"
+sidebar:
+  order: <n>
+since: "<first version — only if confirmed in CHANGELOG.md>"
+updated: "<VERSION this page was checked against>"
+status: done
+sources:
+  - src/native/nota.engine/src/<Engine>.h
+  - src/managed/Nota.App/DeviceCards/<Instruments|Bodies|Midi|Rack>/<Card>.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Two sentences: what it sounds like, when you reach for it.>
+
+<Shot id="devices/<group>/<slug>/card" alt="<Name>, <default tab>" />
+
+**Signal flow:** <from the engine header's diagram, in words or a small code block>.
+
+**Layout:** <the card's columns / tabs, from the card file's header comment>.
+
+## <Tab or section, named exactly as on the card>
+
+<Shot id="devices/<group>/<slug>/<tab-slug>" alt="<Name>, <Tab> tab" />
+
+| Control | What it does |
+|---|---|
+| **<Label as on screen>** | <What it does. Give a range only when the code states it.> |
+
+## Presets
+
+<N> factory presets (from FactoryPresetCatalog, grouped): <group> (**A**, **B**), …
+
+## Tips
+
+- **<Goal>:** <two or three concrete moves>.

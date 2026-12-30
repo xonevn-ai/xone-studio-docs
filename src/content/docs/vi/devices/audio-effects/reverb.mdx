@@ -1,0 +1,72 @@
+---
+title: "Reverb"
+description: "Reverb thuật toán — Hall, Room, Plate và Chamber, có pre-delay, kích thước, độ khuếch tán, phản xạ sớm, âm sắc, modulation đuôi vang, màu Vintage và Freeze."
+sidebar:
+  order: 5
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/reverb/Reverb.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ReverbDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.audio-effects.reverb" /> Reverb đặt âm thanh vào một không gian — từ căn phòng chật tới thánh đường, từ plate sáng tới
+một lớp vang đóng băng không dứt. Đây là reverb nên thử đầu tiên; cần không gian convolution và hybrid
+thì xem [Chamber](../chamber/).
+
+<Shot id="devices/audio-effects/reverb/card" alt="Reverb, tab Space với khung đuôi vang" />
+
+**Bố cục:** đường decay theo dB chiếm phần giữa, trong hai tab — **Space** (**Decay**, **Pre** và
+**Size** nằm cạnh, thuật toán nằm dưới) và **Tone · Mod** (**Low cut**, **High cut** và **Width** nằm
+cạnh, Vintage và Mod on tail nằm dưới). Trên trục dB, đuôi vang là một đường thẳng: bắt đầu ở
+pre-delay tại 0 dB và chạm −60 dB tại thời gian decay. Kéo ngang tay nắm **Pre** để chỉnh pre-delay và
+tay nắm **Decay** (trên đường −60 dB) để chỉnh decay; phản xạ sớm là các vạch ngay sau điểm bắt đầu,
+còn nét đứt cho thấy dải cao (8 kHz) tắt sớm hơn do HF damp. Bảng bên phải đổi theo tab: **Space** ở
+tab Space (Freeze, Kill tail, Diffuse, HF damp, phản xạ sớm, wet only, đồng hồ mức wet), **Mod** ở tab
+Tone · Mod (Rate, Depth, Mono f, bù độ trễ). Dưới đó, ở mọi tab, là **Dry**, **Dry/Wet** và **Out**.
+Công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**: đường decay trên thuật toán, cùng **Decay**,
+**Pre**, **Size** và **Dry/Wet**.
+
+## Space
+
+| Núm | Tác dụng |
+|---|---|
+| **Mode** | **Hall**, **Room**, **Plate** hoặc **Chamber** |
+| **Pre** | Pre-delay — khoảng trống trước khi tiếng vang bắt đầu |
+| **Size** | Kích thước không gian |
+| **Diffuse** | Các phản xạ dày tới mức nào |
+| **Early reflections** | Những tiếng dội đầu tiên, rời rạc, của căn phòng |
+| **Decay** | Thời gian vang, đúng chuẩn RT60 |
+| **HF Damp** | Dải cao tắt nhanh cỡ nào |
+
+## Tone · Mod
+
+<Shot id="devices/audio-effects/reverb/tone-mod" alt="Reverb, tab Tone · Mod" />
+
+**Low cut** và **High cut** nắn âm sắc của tiếng vang, **Width** quyết định độ rộng stereo. **Mod
+rate** và **Mod depth** thêm độ lung linh kiểu chorus — trên toàn bộ tiếng vang, hoặc chỉ trên đuôi
+(**Mod on tail**). **Vintage** cho màu hạt, giới hạn dải của các reverb digital đời đầu.
+
+## Mức và đầu ra
+
+**Dry**, **Mix** (dry / wet), **Width**, **Mono f** (bass mono dưới một tần số), **Wet only** (cho
+track return), **Out**, và **Bù độ trễ** — cho đuôi vang bắt đầu đúng chỗ pre-delay đã đặt.
+**Freeze** giữ đuôi vang mãi (đầu vào bị mute); **Kill tail** xả sạch những gì đang ngân.
+
+## Preset
+
+30 preset có sẵn: phòng (**Small Room**, **Tight Room**, **Drum Room**, **Vocal Booth**, **Live
+Room**), hall (**Wide Hall**, **Long Hall**, **Concert Hall**, **Cathedral**, **Dark Hall**), plate
+(**Bright Plate**, **Vocal Plate**, **Snare Plate**, **Gold Plate**, **Vintage Plate**), chamber
+(**Echo Chamber**, **Studio Chamber**, **Stone Chamber**), ambient và đóng băng (**Shimmer Freeze**,
+**Stone Hold**, **Infinite Pad**, **Ambient Wash**, **Still Water**, **Lo-Fi Cloud**, **Seasick**),
+ngắn (**Short Burst**, **Slap Space**) và cho return (**Send · Hall**, **Send · Plate**, **Send ·
+Room**).
+
+## Mẹo
+
+- **Trên track return:** đặt Reverb trên một track return, bật **Wet only**, rồi send từng track tới đó.
+- **Giữ dải trầm sạch:** tăng **Low cut** để tiếng vang không làm đục bass.

@@ -1,0 +1,104 @@
+---
+title: "Instrument Rack"
+description: "Nhiều nhạc cụ trong một — các chain chia theo vùng phím và vùng velocity, mỗi chain có hiệu ứng MIDI, nhạc cụ và hiệu ứng riêng, dưới tám macro; mono và glide cho cả rack."
+sidebar:
+  order: 1
+updated: "0.57.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackInstrument.h
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackCore.h
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Chains.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Zones.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.RightPanel.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Clipboard.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCardView.cs
+  - src/managed/Nota.Engine/InstrumentRack.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Instrument Rack chứa nhiều **chain** trên một track — mỗi chain có hiệu ứng MIDI, nhạc cụ và hiệu
+ứng riêng. Chồng một pad dưới tiếng gảy, chia bàn phím thành bass và lead, đổi âm thanh theo lực
+đánh, hoặc giữ một nhạc cụ đi cùng Arp của nó.
+
+<Shot id="devices/racks/instrument-rack/card" alt="Instrument Rack: macro, danh sách chain, thiết bị của chain đang chọn và bảng Chain" />
+
+**Bố cục:** tám [macro](../macros/) bên trái; các thẻ **Chains**, **Zones** và **Macros** ở giữa;
+bảng **Chain** và **Rack out** bên phải; một dòng trạng thái dọc đáy. Audio Effect Rack và MIDI
+Effect Rack dùng cùng thẻ này.
+
+## Chain
+
+<At id="ui:device.racks.instrument-rack" /> Danh sách hiện mọi chain: màu, tên, **M** (mute) và **S** (solo), vùng phím và vùng velocity,
+và mức. Bấm vào một chain để chọn; bấm đúp tên để đổi tên. Bấm chuột phải để **Nhân đôi** hoặc
+**Xoá**.
+
+Bên phải là các thiết bị của chain đang chọn, từ trái sang phải theo đường tín hiệu: hiệu ứng
+**MIDI**, nhạc cụ, hiệu ứng âm thanh. Mỗi thẻ gọn hiện các tham số chính của thiết bị; kéo thanh
+trượt để đổi, **Mở** hiện trình sửa đầy đủ của thiết bị. Các ô nét đứt thêm thiết bị (bấm để xem
+danh sách, hoặc thả thiết bị hay preset từ Browser). Hiệu ứng MIDI chạy ở 16 chain đầu tiên.
+
+Kéo thiết bị bằng phần đầu thẻ để dời nó trong mục của nó — một vạch cho thấy chỗ nó sẽ rơi — hoặc
+thả lên hàng của chain khác trong danh sách để chuyển sang đó; các gán macro của nó đi theo. Bấm vào
+thiết bị để chọn, rồi dùng <Kbd>⌘ C</Kbd> / <Kbd>⌘ X</Kbd> / <Kbd>⌘ V</Kbd> / <Kbd>⌘ D</Kbd> /
+<Kbd>Delete</Kbd> hoặc menu chuột phải (**Chuyển sang trái**, **Chuyển sang phải**, **Sao chép**,
+**Cắt**, **Dán**, **Nhân đôi**, **Xoá**). Bộ nhớ tạm dùng chung với [chuỗi thiết bị](../../): sao
+chép một hiệu ứng trên track rồi dán vào chain, hoặc ngược lại. Thiết bị được dán mang theo thiết
+lập nhưng không mang gán macro; hiệu ứng lấy tín hiệu kích từ track khác sẽ mất sidechain khi vào
+rack. Menu hàng của chain và các ô nét đứt có **Dán** ở cuối chain.
+
+**+ Chain** (hoặc thả một nhạc cụ lên danh sách) thêm một lớp. Thả nhạc cụ lên một chain sẽ thay
+nhạc cụ của chain đó.
+
+Mọi thay đổi trên các chain đều hoàn tác được bằng <Kbd>⌘ Z</Kbd>: thêm, nhân đôi hoặc gỡ chain,
+thiết bị, tên, vùng của chain, và các gán của macro.
+
+## Mosaic và Drum Rack làm chain
+
+Một chain cũng có thể chứa **Mosaic** hoặc **Drum Rack** — thả từ Browser lên rack (một chain mới)
+hoặc lên một chain (thay nhạc cụ của chain), hoặc chọn trong menu nhạc cụ của chain.
+
+- **Mosaic**: **GUI** mở trình sửa [Mosaic](../../instruments/mosaic/) đầy đủ cho chain đó — preset,
+  zone, tiến độ nạp. Chương trình được lưu cùng rack.
+- **Drum Rack**: **GUI** mở thẻ [Drum Rack](../drum-rack/) trong một cửa sổ — pad, trình sửa pad,
+  macro, và các kit có sẵn trong ô chọn preset của cửa sổ. Đặt cho chain một vùng phím (ví dụ C1–B1)
+  là kit phát ở đó, còn các chain khác phát phần còn lại của bàn phím. Muốn vặn macro của Drum Rack
+  từ bên ngoài, gán một macro của rack vào chúng: chúng là tham số của nhạc cụ trong chain.
+
+Rack lồng nhau được **một cấp**: Drum Rack chỉ vào được chain của Instrument Rack, không vào pad
+của Drum Rack hay bên trong rack khác, và Instrument Rack không bao giờ vào chain. Drum Rack trong
+chain không có **Swing** / **Humanize** — chúng dời nốt của cả track, nên thuộc về track Drum Rack.
+
+## Vùng (Zones)
+
+<Shot id="devices/racks/instrument-rack/zones" alt="Thẻ Zones: vùng phím và vùng velocity của từng chain, với điểm dò ở E4" />
+
+<At id="ui:device.racks.instrument-rack" /> Mỗi chain chỉ phát các nốt nằm trong vùng **phím** và vùng **velocity** của nó. Kéo mép vùng
+để đặt; vùng chồng nhau thì phát chồng lớp, vùng tách rời thì chia bàn phím. Rê chuột trên các vùng
+để thử một nốt: một vạch đánh dấu phím, các chain sẽ phát nốt đó sáng lên, và dòng chân ghi tên
+chúng.
+
+## Bảng Chain và Rack out
+
+**Chain** hiện **Volume** và **Pan** của chain đang chọn, các vùng của nó (bấm để mở thẻ Zones),
+**Nhân đôi** và **Xoá**.
+
+<Shot id="devices/racks/instrument-rack/rack-out" alt="Rack out: Volume, Glide và Mono (nốt sau cùng)" />
+
+**Rack out** có **Volume**, **Glide** và **Mono (nốt sau cùng)** của rack. Khi bật mono, rack phát
+mỗi lần một nốt và phím sau cùng thắng; nhả phím đó thì quay về phím vẫn đang giữ. Glide lướt mỗi
+nốt mới từ cao độ trước đó, trên những nhạc cụ nhận pitch bend theo từng nốt. Chain có hiệu ứng MIDI
+nhận nốt đúng như đã chơi — hiệu ứng của chúng quyết định cái gì kêu.
+
+## Mẹo
+
+- **Từ một âm thanh đã dựng sẵn:** chọn các hiệu ứng MIDI, nhạc cụ và các hiệu ứng sau nó, nhấn
+  <Kbd>⌘ G</Kbd> — chúng thành chain đầu tiên của rack này, kèm cả automation; thêm chain để chồng
+  lớp. Xem [Gom vào rack](../../#group-thành-rack).
+- **Bass và lead trên một bàn phím:** hai chain, một chain phím tới B2 và một chain từ C3.
+- **Lớp velocity:** cùng một vùng hai lần, velocity 0–100 và 101–127.
+- **Nhạc cụ và Arp của nó trong một preset:** thả Arp vào mục MIDI của chain, lưu rack thành preset.

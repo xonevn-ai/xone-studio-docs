@@ -1,0 +1,42 @@
+---
+title: "Model AI"
+description: "Hai model AI tuỳ chọn — htdemucs cho Tách stem và basic-pitch cho Chuyển sang MIDI — cài từ Cài đặt và chạy hoàn toàn trên máy tính của bạn."
+sidebar:
+  order: 1
+since: "0.43.1"
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Models.cs
+  - src/managed/Nota.Infrastructure/ModelStore/ModelCatalog.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+Hai tính năng trong XONE Studio dùng model AI. Đây là phần tải thêm tuỳ chọn, và chúng chạy **trên máy tính của bạn** —
+âm thanh bạn đưa vào không bao giờ rời khỏi máy.
+
+| Model | Dùng cho | Dung lượng | Tác giả |
+|---|---|---|---|
+| **htdemucs** | [Tách stem](../separate-stems/) — tách bản mix thành trống, bass, giọng hát và phần còn lại | khoảng 175 MB | Meta AI (Demucs v4), MIT |
+| **basic-pitch** | [Chuyển sang MIDI](../../editing/midi-tools/) — nghe ra từng nốt, kể cả hợp âm | dưới 1 MB | Spotify, Apache-2.0 |
+
+Cả hai chạy trên **ONNX Runtime**, được cài kèm model đầu tiên và gỡ theo model cuối cùng
+bạn bỏ đi.
+
+## Cài và gỡ
+
+<Shot id="preferences/downloads-models" alt="Cài đặt ▸ Tải về ▸ Model AI" />
+
+**Cài đặt ▸ Tải về ▸ Model AI**: **Cài** tải model từ nơi tác giả phát hành và đối chiếu
+với mã kiểm tra (checksum) ghim sẵn trong XONE Studio; **Gỡ** xoá model (tính năng sau đó sẽ đề nghị
+tải lại); **Nguồn** mở trang dự án của model.
+
+Không cần vào đây trước — **Tách stem…** và menu **Chuyển đổi** sẽ đề nghị tải
+vào lần đầu bạn cần. Việc tải vẫn tiếp tục sau khi đóng Cài đặt; tiến độ chuyển xuống
+dòng trạng thái của cửa sổ chính.
+
+<Aside>
+Nếu ONNX Runtime không có bản cho máy tính của bạn, trang này sẽ báo và các model không chạy được trên máy đó.
+</Aside>

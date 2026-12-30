@@ -1,0 +1,178 @@
+---
+title: "Script và công cụ của riêng bạn"
+description: "Viết những script JavaScript nhỏ điều khiển XONE Studio qua chính các thao tác mà máy chủ MCP cung cấp, rồi biến chúng thành công cụ riêng có tham số, phím tắt và MIDI."
+sidebar:
+  order: 4
+since: "0.62.2"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/Scripting/ScriptsPanel.cs
+  - src/managed/Nota.App/Scripting/UserToolForm.cs
+  - src/managed/Nota.App/Scripting/TrustReviewWindow.cs
+  - src/managed/Nota.App/MainWindow.Scripts.cs
+  - src/managed/Nota.Scripting/Runtime/Prelude.cs
+  - src/managed/Nota.Scripting/Runtime/ScriptHost.Listeners.cs
+  - src/managed/Nota.Scripting/Events/EventHub.cs
+  - src/managed/Nota.App/Scripting/ToolInspector.cs
+  - src/managed/Nota.App/Scripting/ToolSharingUi.cs
+  - src/managed/Nota.App/Scripting/PatchEditor.cs
+  - src/managed/Nota.App/Scripting/PatchBoard.cs
+  - src/managed/Nota.App/Scripting/PatchBox.cs
+  - src/managed/Nota.Scripting/Patches/ToolBlocks.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+Script là vài dòng JavaScript làm một việc trong dự án: đặt tempo, đổi tên
+track, xê dịch nốt. Nó gọi chính các thao tác của XONE Studio — cũng là những thao tác client AI nhận được qua
+[MCP](../../ai/mcp/) — và cả một lần chạy là **một bước hoàn tác**.
+
+## Mở bảng Script
+
+Bấm phím **Script** trên thanh tiêu đề, chọn **Xem → Script**, hoặc chạy **Hiện script**
+từ bảng lệnh. Bảng mở ở bên phải, phía trên [Trợ lý](../../basics/assistant/); khi
+mở cả hai, chúng chia nhau chiều cao — kéo đường ngăn giữa hai bảng, bấm đúp để đặt lại.
+
+Trên cùng, bộ chọn liệt kê script trong thư viện của bạn và trong dự án, kèm ô tìm kiếm và
+**Script mới**. Dưới trình soạn là phần gập mở **Script** hoặc **Công cụ** và **Console**.
+
+<Shot id="ai/scripts" alt="Bảng Script đang mở script Tempo check, nút Chạy và kết quả trong console." />
+
+## Viết và chạy script
+
+<Steps>
+1. Bấm **+** ở đầu bảng (hoặc **Script mới** trong bộ chọn).
+2. Viết mã. `nota.<operation>({...})` gọi một thao tác; `nota.list()` kể tên tất cả,
+   còn `nota.describe(name)` cho xem một thao tác. `log(...)` và `warn(...)` in ra console.
+3. Bấm **Chạy** hoặc <Kbd>Ctrl Enter</Kbd>. <Kbd>Ctrl S</Kbd> để lưu.
+</Steps>
+
+```js
+const { bpm } = nota.get_transport();
+log("Current tempo:", bpm);
+```
+
+Nếu một lần chạy thất bại — lỗi, chạm giới hạn, hoặc bấm **Dừng** — mọi thứ nó đã đổi được trả lại và
+trình soạn đánh dấu dòng gây lỗi. Script chạy trong hộp cát: không tệp, không mạng, không hẹn giờ, và giới hạn
+2 giây, 10 triệu câu lệnh và 64 MB.
+
+## Biến script thành công cụ riêng
+
+Kết thúc script bằng `export default tool({...})` là nó thành một công cụ:
+
+```js
+export default tool({
+  name: "Set project tempo",
+  description: "Change the project tempo",
+  can: "change",
+  params: { bpm: number(20, 300, 120, "BPM") },
+  run({ bpm }) {
+    nota.set_tempo({ bpm });
+  },
+});
+```
+
+`can` là `read`, `change` hoặc `destroy`, giới hạn những gì công cụ được gọi; lệnh xoá sẽ hỏi
+trước. Tham số được tạo bằng các hàm trợ giúp như `number(min, max, default, unit)`,
+`percent(default)`, `ms(min, max, default)`, `yesNo(default)`, `choice(...)`, `text()` và
+`track()`.
+
+Sau đó công cụ xuất hiện:
+
+- **Trong bảng lệnh**, dưới **Công cụ của bạn**. Công cụ có tham số mở một biểu mẫu dưới
+  danh sách — thanh giá trị, công tắc, lựa chọn và danh sách track (mặc định là **Track đang chọn**).
+  <Kbd>Enter</Kbd> để chạy, <Kbd>Esc</Kbd> để quay lại.
+- **Trong Cài đặt → Phím tắt → Công cụ của bạn**, nơi bạn gán phím cho nó. Phím vẫn theo
+  công cụ khi đổi tên.
+- **Với MIDI**: bật MIDI Learn, bấm nút **Chạy** của bảng Script khi đang mở công cụ,
+  rồi xoay hoặc bấm một nút điều khiển. Nốt hoặc nút bấm chạy công cụ với giá trị mặc định; núm xoay đặt tham số
+  số đầu tiên, và một lần xoay là một bước hoàn tác.
+- **Với AI**: máy chủ MCP và Trợ lý gọi được nó dưới tên `user_<name>`.
+
+## Lắng nghe sự kiện
+
+`on(event, handler)` chạy một hàm khi có chuyện xảy ra lúc đang phát:
+
+```js
+on("section", ({ name, entering }) => {
+  if (name === "Chorus") nota.set_track_volume({ trackId: 3, volume: entering ? 0.9 : 0.7 });
+});
+on("bar", ({ bar }) => log(bar));
+```
+
+Các sự kiện là `transportStart`, `transportStop`, `bar`, `beat`, `section`, `tempo`, `macro`,
+`param`, `midiNote`, `midiCc`, `selection`, `clipLaunch` và `sceneLaunch`. Đối số thứ ba
+dùng để lọc: `on("section", fn, { section: "Chorus" })` chỉ chạy cho đoạn điệp khúc.
+
+Những gì một listener thay đổi là phần trình diễn, giống automation: không bao giờ thành một bước hoàn tác. Khi
+transport dừng, các giá trị nó đã đẩy đi trở về như trước lúc bạn bấm phát
+(**Khôi phục**). Nếu trong lúc đó bạn tự tay chỉnh một giá trị, nó trở về giá trị của bạn. Truyền
+`{ onStop: "keep" }` để giữ nguyên như listener đã đặt.
+
+Listener xử lý từng sự kiện một và nhảy tới sự kiện mới nhất nếu bị chậm. Nó được
+thay đổi dự án nhưng không bao giờ được xoá gì. Nếu thất bại ba lần liền, nó tự
+tắt và báo trong console; lưu script để bật lại. Mục
+**Lắng nghe** trong phần xem chi tiết hiện từng listener kèm bộ lọc và việc nó làm khi dừng, và danh sách
+gắn nhãn **lắng nghe** cho script. Listener chạy ngay khi script được cho phép và đang bật, nên
+listener của một dự án đáng tin chạy ngay khi dự án mở.
+
+## Vẽ công cụ dạng patch
+
+Nếu không muốn viết mã, hãy vẽ công cụ. **Patch công cụ mới** ở cuối danh sách
+Script tạo một patch và mở **Patch editor**.
+
+<Shot id="ai/tool-patch" alt="Patch editor: trình duyệt hộp ở bên trái; trên bảng, On bar start nối vào Math (bar mod 2) và If, hai đầu ra Yes và No chạy hai hộp Set track mute cho track Keys" />
+
+<Steps>
+
+1. Chọn một hộp trong trình duyệt bên trái: bấm để đặt nó vào giữa bảng, hoặc kéo
+   tới chỗ bạn muốn. **Events** khởi động mọi thứ (**On run** biến patch thành công cụ;
+   **On bar start**, **On note in** và các hộp khác khiến nó lắng nghe), **Operations** là
+   mọi việc XONE Studio làm được, **Công cụ của bạn** là công cụ riêng của bạn, còn **Logic and values** chứa If,
+   For each, Repeat, Math, Compare và các giá trị đơn.
+2. Kéo từ một đầu ra bên phải hộp tới một đầu vào bên trái hộp khác. Ô vuông là
+   sự kiện, dây của chúng nét đứt: chúng cho biết *khi nào* hộp chạy. Hình thoi là giá trị, dây
+   nét liền. Dây không chạy được sẽ chuyển đỏ và nói lý do.
+3. Đầu vào không nối dây hiện giá trị ngay trên hộp: gõ vào, chọn hoặc bật tắt công tắc.
+
+</Steps>
+
+Hộp có vấn đề — thiếu giá trị, tạo vòng lặp — được viền đỏ; trỏ chuột vào để đọc lý do.
+Mỗi thay đổi là một bước **Hoàn tác** và được lưu ngay. **Xem dạng script** in ra đoạn
+JavaScript mà patch chạy, chỉ đọc, một cách hay để học API script. Nếu một lần chạy
+thất bại, hộp nơi nó dừng sẽ được viền. Trong bảng Script, patch hiện như script đó,
+kèm **Mở patch** để sửa. Trợ lý cũng phác được patch; bạn cho phép theo cùng cách.
+
+### Ví dụ: mute cách một ô nhịp
+
+1. Nối **Fired** của **On bar start** vào **Run** của **If**, và **Bar** vào **A** của **Math**.
+2. Đặt phép toán của **Math** là `mod` và **B** là 2. Nối **Out** vào **Value** của **If**. Đặt **If** là `=` và **Than** là 1.
+3. Nối **Yes** và **No** vào **Run** của hai hộp **Set track mute**. Nối một hộp **Track** vào **Track Id** của cả hai. Bật **Mute** cho **Yes** và tắt cho **No**.
+4. Bật patch rồi bắt đầu phát. Track bị mute ở các ô nhịp lẻ. Khi **On stop** đặt là **restore**, lúc dừng track trở về trạng thái trước đó.
+
+## Để AI sửa công cụ
+
+Trợ lý biết script nào đang mở, nên bạn có thể nói "sửa cái này" hay "thêm một tham số".
+Những gì nó đề xuất là **bản nháp**: trình soạn hiện dạng so sánh, dòng thêm và dòng bỏ
+được đánh dấu, kèm **Cho phép** và **Bỏ**. Bản bạn đã cho phép vẫn chạy cho tới khi bạn cho phép
+bản nháp.
+
+## Script trong dự án
+
+Script có thể nhúng vào dự án. Dự án mang mã từ ngoài bản XONE Studio này
+sẽ báo bằng một thanh ở đầu bảng, và mã đó vẫn tắt cho tới khi bạn cho phép. **Xem lại**
+liệt kê từng script kèm nội dung — hoặc, nếu bạn đã cho phép một phiên bản trước ở đây, những gì đã đổi
+từ đó — và cho bạn **Cho phép** từng script, **Cho phép tất cả** hoặc **Vẫn tắt**.
+
+<Aside>Script bị sửa bên ngoài XONE Studio sẽ bị tắt lại cho tới khi bạn cho phép.</Aside>
+
+## Chia sẻ công cụ
+
+Chọn **Xuất…** từ menu của công cụ để tạo tệp `.notatool`. Trên máy kia, mở bộ chọn trong **Script**, bấm **Nhập…** và chọn tệp. Công cụ được nhập sẽ hiện trong thư viện. Mở ra xem lại trước khi cho phép chạy.
+
+Để giữ script cùng dự án, chọn **Chuyển vào dự án này** trong menu của script rồi lưu dự án. Nếu công cụ trong dự án và bản trong thư viện khác nhau, **Cập nhật thư viện** chép bản của dự án vào thư viện, còn **Cập nhật dự án** chép bản trong thư viện vào dự án.
+
+Muốn xử lý audio hay MIDI bên trong một thiết bị, dùng [patch thiết bị](../../devices/custom-devices/).

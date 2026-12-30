@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>XONE Studio · B</title>
+  <defs>
+    <linearGradient id="violet" x2="0" y2="1">
+      <stop stop-color="#492692"/>
+      <stop offset=".17" stop-color="#2E1766"/>
+      <stop offset=".41" stop-color="#271254"/>
+      <stop offset="1" stop-color="#190B37"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#violet)" d="M285 100 H739 A185 185 0 0 1 924 285 V739 A185 185 0 0 1 739 924 H285 A185 185 0 0 1 100 739 V285 A185 185 0 0 1 285 100 Z"/>
+  <path fill="none" stroke="#C6ADFF" stroke-opacity=".18" stroke-width="6"
+    d="M285 103 H739 A182 182 0 0 1 921 285 V739 A182 182 0 0 1 739 921 H285 A182 182 0 0 1 103 739 V285 A182 182 0 0 1 285 103 Z"/>
+  <path fill="#2FBF71" d="M195 254 H364 L464 376 H295 Z M560 648 H729 L829 770 H660 Z"/>
+  <path fill="#FF5A5F" d="M598 254 H848 L544 626 V320 Z M426 770 H176 L480 398 V704 Z"/>
+  <path fill="none" stroke="#200F4C" stroke-width="36" stroke-linecap="round"
+    d="M576 346 V406 M632 302 V450 M688 356 V396
+       M336 628 V668 M392 574 V722 M448 618 V678"/>
+  <path fill="#FFF9ED" d="M470 194 H554 Q572 194 561 209 L520 263 Q512 274 504 263 L463 209 Q452 194 470 194 Z
+    M500 302 H524 V818 Q524 830 512 830 Q500 830 500 818 Z"/>
+</svg>

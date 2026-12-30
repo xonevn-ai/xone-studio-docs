@@ -1,0 +1,67 @@
+---
+title: "Level"
+description: "Bộ san độ lớn — tự kéo gain để đầu ra nằm đúng mức LUFS đích (hoặc độ lớn của một track tham chiếu), đo momentary, short-term hoặc integrated, có limiter true-peak an toàn."
+sidebar:
+  order: 18
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/auto_gain/AutoGain.h
+  - src/managed/Nota.App/DeviceCards/Bodies/AutoGainDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Level đo độ lớn theo cách các nền tảng stream và phát sóng vẫn đo (ITU-R BS.1770) và tự kéo một gain
+để đầu ra nằm đúng **đích** tính bằng LUFS. Dùng nó để san đều giọng nói, chuẩn bị podcast, đặt gain
+trước một chuỗi, hoặc khớp độ lớn track này với track khác.
+
+<Shot id="devices/audio-effects/level/card" alt="Level: mức bù, 8 giây độ lớn so với đích, các đồng hồ mức" />
+
+**Bố cục:** một bảng giữa có hai thẻ — **Độ lớn** (đồ thị, bên cạnh là núm **Target**,
+bên dưới là thang và các chuẩn đích) và **Đồng hồ mức** (IN, OUT, TP và mức bù) —
+cùng một bảng bên phải đổi theo thẻ: **Bù gain** ở Độ lớn (Auto / Manual trên thanh tiêu đề,
+cần gạt, gain đang áp, Match / Reset), **Response** ở Đồng hồ mức (Fast / Slow trên thanh tiêu đề,
+Window, Max gain, True-peak safe). Dưới bảng, ở mọi thẻ, là núm **Trim**. Công tắc **S / L**
+trên thanh tiêu đề thu thẻ về cỡ **S**: đồ thị nằm trên Auto / Manual, cùng **Target**,
+**Trim**, **Window** và **Max gain**.
+
+## Bù gain
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Auto** / **Manual** | Auto tự kéo gain về phía đích; Manual áp đúng mức cần gạt bạn đặt |
+| **Match** | Ở Manual: đặt gain bằng đúng khoảng cách tới đích, một lần |
+| **Reset** | Ở Auto: đo lại từ thời điểm này |
+| **Target** | Độ lớn cần đạt — bấm vào giá trị để chọn chuẩn (stream, phát sóng…) hoặc một **track tham chiếu** |
+| **Trim** | Một mức lệch cộng thêm |
+
+Gain đang áp hiện bằng chữ lớn, kèm lý do khi nó bị giữ lại (gain tối đa, true peak).
+Chỗ ngắt nghỉ và đuôi release không bị kéo phồng lên: khi đầu vào quá nhỏ để san, gain đứng yên.
+
+## Đồ thị
+
+<At id="ui:device.audio-effects.level" /> **Scale** — **Mom** (momentary, 0.4 s), **Short** (3 s) hoặc **Integ** (integrated, có gate) — trên 8
+giây đầu vào, đầu ra và đích với dải ±1 LU của nó. Kéo vạch đích để đổi.
+
+## Response và an toàn
+
+**Fast** / **Slow**, **Window** (lấy trung bình bao nhiêu lịch sử độ lớn), **Max Gain** (mức thay đổi tối đa
+mà nó từng áp). **True-peak safe** — một limiter look-ahead giữ đầu ra dưới **Ceiling**
+tính bằng dBTP; độ trễ của nó được bù.
+
+## Khớp theo bản tham chiếu
+
+<At id="ui:device.audio-effects.level" /> Chọn một track tham chiếu làm đích (nó trở thành nguồn sidechain của thiết bị): khi đó Level
+khớp độ lớn của track này theo track kia, trên cùng một thang.
+
+## Preset
+
+30 preset có sẵn: đích phát hành (**Stream −14 LUFS**, **Podcast −16 LUFS**, **Broadcast −23
+LUFS**, **Club −9 LUFS**, **EBU R128 −23**, **ATSC A/85 −24**, **Apple Music −16**, **YouTube −14**,
+**Loud Master −11**, **Audiobook −18 (ACX)**, **Cinema Dialogue −27**, **Game Audio −24**, **Radio Loud
+−12**), tự kéo gain (**Voice Rider**, **Dialogue Leveler**, **Interview Balance**, **Live Stream Rider**,
+**Quiet Source Boost**, **Fast Leveler**, **Gentle Rider**, **Tight Rider**), khớp (**Match
+Reference**, **Match Reference Fast**) và đặt gain (**Gain Staging −18**, **Mix Bus −20**, **Mastering
+Prep −18**, **Music Bed −28**, **Sample Normalizer −12**, **True-Peak Guard**, **Static Boost +6**).

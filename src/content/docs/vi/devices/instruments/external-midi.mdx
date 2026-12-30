@@ -1,0 +1,81 @@
+---
+title: "External MIDI"
+description: "Chơi synth phần cứng, drum machine hoặc synth phần mềm trong ứng dụng khác từ một track: những gì track chơi được gửi tới một đầu ra MIDI thay vì phát ra tiếng."
+sidebar:
+  order: 17
+since: "0.61.1"
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/ExternalMidi.h
+  - src/native/nota.engine/modules/engine/src/io/MidiOutService.h
+  - src/managed/Nota.App/DeviceCards/Instruments/ExternalMidiInstrumentCard.cs
+  - src/managed/Nota.App/MidiRolesWindow.cs
+  - src/managed/Nota.Application/Midi/MidiOutputRoles.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+External MIDI nằm ở chỗ nhạc cụ của track, nhưng tự nó không phát ra tiếng: nó gửi những gì track chơi
+tới một đầu ra MIDI — synth phần cứng, drum machine, sound module, hoặc synth phần mềm trong ứng dụng
+khác qua cổng MIDI ảo. Dùng nó khi âm thanh nằm ngoài XONE Studio.
+
+<Shot id="devices/instruments/external-midi/card" alt="External MIDI: ô chọn Đầu ra và Kênh cùng dòng trạng thái" />
+
+Thêm nó như mọi nhạc cụ khác — từ Browser (**Nhạc cụ ▸ External**), hoặc bằng **Thay thế…** trên nhạc
+cụ của một track (clip và hiệu ứng vẫn giữ nguyên; **Hoàn tác** sẽ trả lại nhạc cụ cũ).
+
+**Những gì nó gửi:** mọi thứ track chơi — clip trong Arrangement và Session, và những gì bạn chơi trực
+tiếp — **sau các hiệu ứng MIDI của track**, nên Arp hay Chord sẽ điều khiển synth; kèm pedal sustain,
+bánh xe pitch, pressure, các controller khác, keyswitch articulation và program change. Các nốt được
+canh thời gian để vang lên cùng lúc với âm thanh của chính XONE Studio.
+
+## Thẻ
+
+| Núm | Tác dụng |
+|---|---|
+| **Đầu ra** | Đầu ra MIDI mà nó gửi tới. Menu liệt kê các đầu ra đang kết nối, rồi tới **Không**. Đầu ra đã chọn mà không kết nối thì vẫn được giữ, hiện theo tên kèm **chưa kết nối**. Phía trên chúng: các [vai trò đầu ra](#vai-trò-đầu-ra) của dự án và **Quản lý vai trò…**. |
+| **Kênh** | **Kênh 1**–**Kênh 16**: mọi thông điệp đi ra trên kênh đó. **Giữ nguyên kênh (MPE)**: mỗi nốt có kênh riêng (2–16, kiểu MPE) với bend, pressure và slide riêng; bánh xe pitch, pedal và các controller khác đi trên kênh 1. Dùng cho synth MPE. |
+| Trạng thái | **Đang gửi**, **Chưa kết nối** (không gửi gì cho tới khi kết nối lại) hoặc **Chọn đầu ra…**. |
+
+## Nốt luôn được kết thúc
+
+Bất cứ thứ gì kết thúc một nốt trong XONE Studio cũng kết thúc nốt đó trên synth, ở đúng đầu ra và
+kênh nó đã được gửi tới: dừng phát, track bị mute hoặc bị solo của track khác lấn át, clip Session
+dừng, xoá track, chọn đầu ra hoặc kênh khác, và **Hoàn tác**. Chỉ những nốt do track này bắt đầu mới
+bị kết thúc — track khác đang chơi cùng synth đó vẫn tiếp tục kêu.
+
+Nếu synth bị rút dây khi đang giữ nốt, XONE Studio không gửi gì cho nó trong lúc nó vắng mặt. Khi nó
+kết nối lại, XONE Studio trước hết kết thúc các nốt nó đang giữ, rồi gửi **Sustain off** và **All
+Notes Off** trên các kênh track đã dùng, để không nốt nào bị treo.
+
+Chỉ đầu ra bạn đã chọn mới được dùng: một cổng có tên tương tự — hoặc hai cổng hiện cùng một tên — không
+bao giờ được dùng thay.
+
+Xuất tệp hay bounce không chơi synth (muốn có âm thanh, hãy thu nó ngược vào XONE Studio). Track
+External MIDI không freeze được, và không có trong danh sách chain của Instrument Rack.
+
+## Vai trò đầu ra
+
+<At id="ui:device.instruments.external-midi" /> Vai trò là một cái tên cho điểm đến — **Stage Synth**, **Bass Module** — mà các track đi theo thay vì
+tự ghi tên cổng. Chọn một vai trò trong menu **Đầu ra**; thẻ hiện nó kèm cổng, như
+**Stage Synth → USB MIDI 1**.
+
+**Quản lý vai trò…** thêm, đổi tên, gắn cổng và xoá vai trò. Khi sound card thay đổi trước buổi diễn,
+chọn đầu ra mới cho vai trò ở đó: mọi track đi theo vai trò sẽ chuyển sang, mỗi track giữ kênh riêng
+của nó, gói trong một bước hoàn tác. Chú thích khi rê chuột liệt kê các track sẽ chuyển. Việc gắn lại
+cổng chờ tới khi dừng phát, và vai trò còn track đi theo thì không xoá được — hãy chuyển các track
+sang chỗ khác trước.
+
+Vai trò được lưu cùng dự án. Muốn xem track nào đi đâu, mở
+[Định tuyến MIDI](../../../views/mixer/#định-tuyến-midi) trong Mixer.
+
+## Mẹo
+
+- **Chạy arpeggio cho synth phần cứng:** External MIDI trên track, Arp đứng trước nó, kênh của synth
+  trên thẻ — rồi chơi hoặc phát một clip.
+- **Nhiều phần của một module multitimbral:** mỗi phần một track External MIDI, mỗi track trên kênh
+  của phần đó, tất cả đi theo cùng một vai trò.
+- **Nghe synth trong bản mix:** định tuyến âm thanh của nó về một track audio và nghe trực tiếp, hoặc
+  thu lại.

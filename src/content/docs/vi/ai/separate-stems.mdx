@@ -1,0 +1,36 @@
+---
+title: "Tách stem"
+description: "Tách bất kỳ clip audio nào thành trống, bass, giọng hát và phần còn lại — bốn track trong một group, khớp vị trí với bản gốc — ngay trên máy tính của bạn."
+sidebar:
+  order: 2
+since: "0.43.1"
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.Stems.cs
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="ui:arrangement" /> Tách stem bóc một bản mix thành **Drums** (trống), **Bass**, **Other** (phần còn lại) và **Vocals** (giọng hát). Dùng để remix một bài,
+tập chơi theo mà không có bass, lấy sample một đoạn trống, hoặc chuyển giọng hát thành MIDI.
+
+<Steps>
+
+1. Bấm chuột phải vào một clip audio trong Arrangement ▸ **Tách stem…**. Lần đầu, XONE Studio đề nghị
+   tải [model](../models/) **htdemucs**.
+
+2. Chờ cửa sổ tiến độ — một bài ba phút chỉ mất chưa tới một phút. **Huỷ** để dừng.
+
+3. Một group bốn track hiện ngay dưới track của clip — Drums, Bass, Other, Vocals — mỗi
+   clip khớp vị trí với bản gốc, giữ nguyên warp, đảo ngược, fade và ADSR.
+
+</Steps>
+
+Clip gốc được tắt chứ không bị xoá, và cả thao tác hoàn tác được trong một bước.
+
+<Aside type="tip">
+Sau đó [chuyển một stem sang MIDI](../../editing/midi-tools/) — stem giọng hát hay bass sạch chuyển tốt
+hơn hẳn cả bản mix.
+</Aside>

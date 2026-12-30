@@ -1,0 +1,81 @@
+---
+title: "Auto Shift"
+description: "Chỉnh cao độ theo thời gian thực: kéo giọng về âm giai của một tông, một bộ nốt tự chọn, hoặc các nốt mà track khác chơi. Từ chỉnh nhẹ trong suốt tới hard tune, có điều khiển formant."
+sidebar:
+  order: 12
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/auto_shift/AutoShift.h
+  - src/managed/Nota.App/DeviceCards/Bodies/AutoShiftDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Auto Shift chỉnh cao độ ngay khi phát: nhẹ nhàng, để giọng hát vừa đúng tông, hoặc mạnh tay, cho tiếng
+hard tune kiểu robot. Nó cũng có thể đi theo **tông tự học** từ giọng hát, hoặc **các nốt của track
+khác**.
+
+<Shot id="devices/audio-effects/auto-shift/card" alt="Auto Shift, tab Trace với cao độ dò được và cao độ đã chỉnh" />
+
+**Cách hoạt động:** nó **dò** cao độ của giọng, chọn một nốt **đích**, rồi **dịch** giọng tới đó trong
+khi giữ formant (chất giọng) ở nguyên chỗ. Tín hiệu gốc được trễ đúng bằng lượng đó, và độ trễ được bù,
+nên **Mix** không bao giờ bị nhoè.
+
+**Bố cục:** bảng giữa có ba tab **Trace**, **Scale**, **MIDI**, mỗi tab là một khung kèm các núm riêng bên
+cạnh, và bảng bên phải đi theo tab: **Dò cao độ** ở Trace, **Tông** ở Scale, **MIDI** ở MIDI. Dưới bảng
+bên phải, tab nào đang mở cũng vậy, là **Preserve formants** và các núm đầu ra **Shift**, **Dry/Wet** và
+**Formant**. Thanh tab cho biết giọng đang làm gì lúc này (nốt vào → đích). Công tắc **S / L** ở thanh đầu
+thu thẻ về **S**: đường trace phía trên **Tông**, **Scale**, **Amount**, **Speed**, **Human** và
+**Dry/Wet**.
+
+## Trace
+
+Cao độ dò được và cao độ đã chỉnh trên các làn nốt của âm giai, theo thời gian, cùng các núm nắn việc
+chỉnh ở bên cạnh:
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Amount** | Kéo cao độ về đích bao nhiêu |
+| **Speed** | Tới đích nhanh cỡ nào: chậm thì tự nhiên, tức thì là hard tune |
+| **Human** | Giữ vibrato quanh nốt đã chỉnh |
+
+Bảng bên phải là **Dò cao độ**: một preset giọng trên thanh tiêu đề (**Voice · soprano**,
+**Instrument**…) đặt **Low** / **High** (tầm nốt cần dò) và **Sens**; **Skip sibilants** để yên các âm
+"s" và "t".
+
+## Scale
+
+<Shot id="devices/audio-effects/auto-shift/scale" alt="Auto Shift, tab Scale với biểu đồ các nốt đã hát" />
+
+Biểu đồ các nốt thực sự được hát, với các nốt của âm giai xếp một hàng bên dưới: bấm một nốt để thêm hoặc
+bỏ nó (âm giai thành **Custom**).
+
+Bảng bên phải là **Tông**. Thanh tiêu đề chọn tông lấy từ đâu: **Auto** đi theo tông bạn hát, **Manual**
+dùng tông bạn đặt, **MIDI** lấy đích từ track khác (tab MIDI). Bên dưới: **Tông** và **Scale**
+(**Chromatic**, **Major**, **Minor**, **Penta Maj**, **Penta Min**, thêm tám mode khác, hoặc **Custom**),
+**Fine** (±100 cent), **Range** (chỉ chỉnh các nốt nằm trong khoảng cách này), **Learn** (nghe khoảng 16
+ô nhịp rồi hiện tông tìm được) và **Theo thiết bị Scale**, chép tông và âm giai của một
+[Scale](../../midi-effects/scale/) trên track.
+
+## MIDI
+
+Đích lấy từ các nốt mà track khác chơi. **Glide** và **Bend** (bước dịch rộng nhất còn được lướt; nhảy xa
+hơn thì nhảy thẳng) nằm cạnh khung. Bảng bên phải là **MIDI**: track nguồn trên thanh tiêu đề, **Note**
+(bám đúng nốt) hoặc **Scale** (dùng các nốt như một âm giai), **Latch**, **Oct lock** và **Pitch bend từ
+MIDI**.
+
+## Đầu ra
+
+**Preserve formants** giữ chất giọng khi bị dịch. **Shift** dịch giọng kết quả (±12 nửa cung),
+**Dry/Wet** trộn, **Formant** dời riêng formant (giọng to hơn hoặc nhỏ hơn).
+
+## Preset
+
+34 preset gốc: chỉnh cao độ (**Hard Tune**, **Robot Voice**, **Natural Vocal**, **Transparent
+Touch**, **Pop Lead**, **R&B Runs**, **Ballad**, **Rap Hook**, **Choir Tighten**), tông (**Auto Key**,
+**Chromatic Fix**, **Minor Key**, **Pentatonic Pop**, **Blues in A**, **Dorian Groove**), giọng
+(**Soprano**, **Alto**, **Tenor**, **Bass Voice**, **Lead Instrument**), hiệu ứng (**Octave Up**, **Octave
+Down**, **Chipmunk**, **Monster**, **Gender Up**, **Gender Down**, **Formant Up**, **Detune Double**,
+**Fifth Harmony**, **Harmony Lock**) và MIDI (**MIDI Hard Tune**, **MIDI Scale Follow**, **MIDI Melody
+Replace**).

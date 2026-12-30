@@ -1,0 +1,227 @@
+---
+title: Audio clip và warp
+description: Sửa audio clip — các công cụ sửa, cắt gọn, gain, cao độ, đảo ngược, warp theo tempo bằng marker, envelope âm lượng và pan, tách clip, và ADSR của clip.
+sidebar:
+  order: 2
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/AudioClipEditorView.cs
+  - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/ClipAdsrKit.cs
+  - src/managed/Nota.App/ClipEnvelopeEditor.cs
+  - src/managed/Nota.App/EnvelopeMenus.cs
+  - src/managed/Nota.App/EnvelopeFields.cs
+  - src/managed/Nota.App/EnvelopePointsSection.cs
+  - src/managed/Nota.App/EnvelopeShapesSection.cs
+  - src/managed/Nota.App/EnvelopeCleanUpSection.cs
+  - src/managed/Nota.App/EnvelopeCommands.cs
+  - src/managed/Nota.App/ClipPropsView.cs
+  - src/managed/Nota.App/MainWindow.AudioImport.cs
+  - src/native/nota.engine/modules/media/include/nota/media/Warp.h
+  - src/native/nota.engine/modules/media/include/nota/media/TempoDetect.h
+  - src/managed/Nota.App/LocateMenu.cs
+  - src/managed/Nota.App/ClipToolPalette.cs
+  - src/managed/Nota.App/ClipSidePanel.cs
+  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:arrangement" /> Âm thanh vào dự án bằng cách kéo tệp từ Browser hoặc trình quản lý tệp,
+bằng **Tệp ▸ Nhập audio…**, hoặc bằng cách [thu](../recording/). Bấm đúp một audio clip — trong
+Arrangement hay trong một ô Session — để mở nó trong trình sửa clip.
+
+<Shot id="editing/audio-clip-editor" alt="Một audio clip trong trình sửa clip: một hàng đầu có bảng công cụ, bảng bên với Clip, Phát lại và Warp, dạng sóng bên cạnh" />
+
+## Trình sửa
+
+<At id="ui:audio-editor" /> Trình sửa audio clip bố trí giống [piano roll](../piano-roll/#trình-sửa-clip).
+**Hàng đầu**, từ trái sang phải: tên clip, **Sample | Envelope** (kèm danh sách **Âm lượng**,
+**Pan** và **ADSR** khi đang sửa một envelope), [bảng công cụ](#công-cụ-sửa), ô lưới bám, ô **Warp**
+— công tắc của nó và tempo của clip; bấm vào tempo để đặt nó trong bảng bên — và nút ẩn hoặc hiện
+bảng bên.
+
+**Bảng bên** có một cột mục gồm **Clip**, **Phát lại** và **Warp** (ở **Envelope** thì thay bằng các
+mục của hình đang sửa). Bảng không bao giờ cuộn, và nằm bên trái trừ khi
+[Cài đặt ▸ Bố cục](../../preferences/layout/) ▸ **Bảng của trình sửa clip** đặt là **Phải**. **Dòng
+trạng thái** dưới dạng sóng cho biết công cụ đang chọn làm gì, và hiện tên tệp.
+
+## Tempo và tông khi thả tệp
+
+XONE Studio phân tích mọi tệp nó nhập. Một **loop** (hoặc một lượt thu dài có tempo rõ ràng) được
+warp theo tempo dự án ngay khi thả vào, và dòng trạng thái báo điều đó — "loop warped 124 → 120 BPM".
+Khi bật **Dịch giọng theo tông dự án** (menu ⋮ của thẻ Tệp), nó còn được dời về
+[tông của dự án](../../basics/transport/#tempo-loại-nhịp-và-tông) theo đường ngắn hơn. Một
+**one-shot** — tiếng kick, một cú gõ — không bao giờ bị warp.
+
+Tệp dài được giải mã ở chế độ nền: track hiện ngay và dạng sóng lấp dần. Warp cũng chạy nền — track
+ghi "Đang xử lý…" cho tới khi clip được kéo giãn theo tempo. Khi bạn đổi tempo, marker, phần cắt gọn,
+cao độ hay chế độ warp của clip, nó vẫn phát bản trước cho tới khi bản mới sẵn sàng.
+
+## Sample
+
+<At id="ui:audio-editor" /> Ô ở hàng đầu là [lưới bám](../../basics/transport/#lưới-bám) của
+các trình sửa clip, dùng chung với piano roll: nó hiện bước lưới (**Auto · 1/16**) và mở menu lưới.
+Dấu ngoặc cắt gọn, warp marker và các điểm envelope rơi vào các vạch trên dạng sóng — ở **Auto** lưới
+mịn dần khi phóng to. Giữ <Kbd>⌥</Kbd> khi kéo để đặt tự do. Clip chưa warp không có lưới phách, nên
+ở **Sample** không có gì bám lưới cho tới khi bật **Warp** — dòng trạng thái cũng báo vậy.
+
+Thẻ **Sample** hiện dạng sóng với phần tệp mà clip phát. Nó luôn vẽ kiểu **Smooth** — đường viền các
+đỉnh quanh một thân chạy theo độ lớn — bất kể **Dạng sóng** đặt thế nào trong
+[Cài đặt ▸ Giao diện](../../preferences/appearance/#dạng-sóng). Thước của nó ghi mỗi khoảnh khắc phát
+ở đâu trong Arrangement — theo ô nhịp, hoặc theo thời gian khi ô hiển thị vị trí của transport đang
+hiện thời gian. Bấm hoặc kéo trên thước, hoặc kéo vạch con trỏ phát, để dời con trỏ phát tới đó (bám
+lưới trên clip đã warp; giữ <Kbd>⌥</Kbd> để đặt tự do). Con trỏ phát vẫn hiện cả khi đang dừng.
+
+Các mục của bảng bên:
+
+- **Clip** — **Bắt đầu** và **Độ dài**, đặt cạnh nhau. Kéo dấu ngoặc trên dạng sóng để cắt gọn;
+  trên clip đã warp chúng bám lưới.
+- **Phát lại** — **Gain**, một thanh có giá trị bên trong (kéo hoặc bấm đúp để gõ), và **Pitch** tính
+  bằng nửa cung. **Đảo ngược** phát clip theo chiều ngược.
+- **Warp** — công tắc nằm trên hàng tiêu đề của mục, kèm trạng thái (**tắt**, hoặc số marker của
+  clip) và menu chế độ kéo giãn; rồi **Tempo**, **Dò tempo** cạnh **Theo transient**, và tempo **Dò
+  được**. Xem bên dưới.
+
+## Warp
+
+<At id="ui:audio-editor" /> **Warp** kéo giãn âm thanh theo tempo dự án mà không đổi cao độ, và giữ
+nó khớp nhịp khi sau này bạn đổi tempo. Bật bằng công tắc cạnh tiêu đề **Warp**, và chọn cách kéo
+giãn trong menu ở bên phải hàng đó:
+
+| Chế độ | Hợp nhất cho |
+|---|---|
+| **Beats** | Trống và loop bộ gõ — giữ tiếng gõ sắc nét |
+| **Tones** | Chất liệu đơn âm có cao độ — giọng hát, bass, lead |
+| **Texture** | Pad, không khí, âm thanh nhiều noise |
+| **Re-Pitch** | Như băng từ: tốc độ và cao độ đổi cùng nhau |
+| **Complex** | Bản mix hoàn chỉnh và chất liệu dày |
+| **Complex Pro** | Bản mix hoàn chỉnh, giữ formant cẩn thận hơn |
+
+**Tempo**, dưới công tắc Warp, là tempo lúc âm thanh được thu. Kéo hoặc bấm đúp để gõ: XONE Studio
+kéo giãn clip từ tempo đó sang tempo dự án, và các marker của bạn giữ nguyên thời điểm. Tempo dò ra
+bị nửa hay gấp đôi thì chỉ cần một cú bấm — **÷2** hoặc **×2**. Trên clip chưa warp, đặt tempo sẽ bật
+**Warp**.
+
+**Dò tempo** đọc tempo của tệp và khớp nó theo dự án. Muốn kiểm soát kỹ hơn, dùng **marker**: bấm đúp
+dạng sóng để ghim một marker, rồi kéo nó để khớp khoảnh khắc đó với lưới — dạng sóng giãn ra khi bạn
+kéo, và clip được warp lại khi bạn thả chuột. <Kbd>Esc</Kbd> trong lúc kéo đưa marker về chỗ cũ.
+**Theo transient** ghim một marker ở mỗi cú gõ, để loop trống khoá vào lưới.
+
+Tắt **Warp** vẫn giữ các marker. Bật lại là clip phát đúng như bạn để — hoàn tác, dự án đã lưu, và
+clip bạn tách hay cắt gọn khi warp đang tắt cũng vậy.
+
+Clip tắt **Warp** giữ nguyên vị trí theo thời gian khi bạn đổi BPM. Các bản thu bạn căn bằng tay vẫn
+khớp nhau, tempo nào cũng vậy, nhưng chúng lệch so với ô nhịp, MIDI và các clip đã warp. Tiếng trống
+đặt dưới dạng audio cũng thế: bật **Warp** cho những clip cần chạy theo tempo.
+
+## Envelope
+
+<At id="ui:audio-editor" /> **Envelope** sửa **Âm lượng**, **Pan** và [**ADSR**](#adsr) của clip. Chọn một mục trong danh sách cạnh các thẻ;
+danh sách cũng ghi Âm lượng và Pan có bao nhiêu điểm. Khi đang sửa một hình, hình kia là một đường nét
+đứt mờ. **Đặt lại** cạnh danh sách đưa một envelope, hoặc tất cả, về mặc định.
+
+Sóng được vẽ đúng như nó kêu, đã áp Âm lượng và ADSR. Sample gốc nằm phía sau thành một hình nhạt, nên
+đoạn nhỏ tiếng vẫn thấy được bên trong có gì.
+
+Bấm để thêm điểm, kéo để dời, bấm chuột phải để xoá. Kéo đường nối giữa hai điểm để uốn cong; bấm đúp
+để làm thẳng lại. Các điểm bám lưới theo thời gian, ở đây lưới chạy theo clip khi phát — tính từ đầu
+clip, từ trái sang phải kể cả khi clip đảo ngược. Trên clip có loop, các điểm nằm trên một vòng. Bạn
+nghe thay đổi ngay khi kéo, điểm đang giữ hiện giá trị, và <Kbd>Esc</Kbd> đưa envelope về như cũ.
+
+### Nhiều điểm cùng lúc
+
+Kéo trên vùng trống để khoanh các điểm. <Kbd>⇧</Kbd>-bấm thêm một điểm vào vùng chọn, <Kbd>⌘</Kbd>-bấm
+đảo trạng thái chọn của nó. Sau đó:
+
+- **Dời** — kéo bất kỳ điểm nào đã chọn. Cả nhóm giữ hình dạng và dừng như một khối ở mép clip và ở
+  đỉnh, đáy của khoảng giá trị. Trong lúc kéo, <Kbd>⇧</Kbd> giữ một hướng, <Kbd>⌘</Kbd> dời tinh và
+  <Kbd>⌥</Kbd> bỏ bám lưới. Phím mũi tên cũng dời được các điểm.
+- **Kéo giãn, co giãn, nghiêng** — kéo một cạnh bên của khung để giãn thời gian, cạnh trên hoặc dưới
+  để co giãn giá trị, một góc trên để nghiêng. Phía đối diện, đánh dấu **Điểm neo**, đứng yên.
+- **Biến đổi**, trong bảng bên, làm điều tương tự với **Thời gian**, **Độ nghiêng** và **Giá trị** để
+  kéo hoặc gõ. Ở đó bạn còn chọn điểm neo, **Co giãn theo** dB hoặc Tuyến tính cho âm lượng, **Đảo
+  ngược thời gian** và **Lật giá trị**.
+- **Điểm**, trong bảng bên, có vị trí và giá trị chính xác, và kiểu **Đường thẳng** nối giữa các điểm:
+  **Thẳng**, **Đường cong** hoặc **Step**. Gõ một số sau dấu cộng để dời mọi điểm đúng lượng đó: `+2`,
+  `+−2`.
+
+### Một đoạn thời gian
+
+<Kbd>⇧</Kbd>-kéo trên vùng trống để chọn thời gian, rồi kéo bên trong để nâng hoặc hạ phần đó. Điểm
+được thêm ở hai mép, nên đường bên ngoài vẫn nằm nguyên chỗ cũ. **Đặt lại khoảng**, trong menu chuột
+phải, chỉ đưa phần đó về mặc định.
+
+### Sao chép và dán
+
+**Cắt**, **Sao chép**, **Dán** và **Nhân đôi** tác động lên các điểm hoặc đoạn thời gian đã chọn khi
+envelope đang nhận bàn phím. Lệnh dán đi vào đoạn thời gian đã chọn, vào vị trí con trỏ chuột khi bạn
+dùng menu chuột phải, hoặc vào con trỏ phát, và thay thế phần nó phủ lên. **Dán vào giữa các điểm** giữ
+cả hai. Bạn có thể dán sang clip khác, hoặc sang một loại envelope khác.
+
+### Hình dạng và dọn dẹp
+
+**Hình dạng**, trong bảng bên, vẽ **Dốc**, **Sine**, **Triangle**, **Square** hoặc **ADSR**, lặp lại 1
+đến 16 lần, vào đoạn thời gian đã chọn, các điểm đã chọn hoặc cả clip. Bạn thấy trước kết quả rồi
+**Chèn** mới đặt vào. **Thay thế** thế chỗ các điểm ở đó, **Kết hợp** áp hình lên trên chúng.
+
+**Dọn dẹp** làm thưa một envelope có quá nhiều điểm, như một lượt kéo cần gạt đã thu: **Làm mượt** san
+đều các rung nhỏ, **Đơn giản hoá** bỏ những điểm mà đường không cần. Đường mới và số điểm trước, sau
+hiện ngay, và không có gì thay đổi cho tới khi bấm **Áp dụng**.
+
+Tất cả các lệnh này cũng có trong [bảng lệnh](../../basics/command-palette/), và bạn có thể gán phím
+cho chúng trong [Cài đặt ▸ Phím tắt](../../preferences/shortcuts/).
+
+## Công cụ sửa
+
+<At id="ui:audio-editor" /> Bảng công cụ của trình sửa audio có năm trong số [các công cụ của piano roll](../piano-roll/#công-cụ-sửa),
+cùng phím, cùng công cụ phụ (<Kbd>⇧</Kbd> + số của nó, giữ <Kbd>Tab</Kbd>):
+
+| Công cụ | Phím | Tác dụng |
+|---|---|---|
+| **Chọn** | <Kbd>1</Kbd> | Mọi thứ đã mô tả ở trên: cắt gọn, marker, điểm |
+| **Vẽ** | <Kbd>2</Kbd> | Ở **Sample**, bấm là ghim một warp marker trên lưới; ở **Envelope**, bấm là thêm điểm và kéo là dời điểm |
+| **Đường** | <Kbd>4</Kbd> | Ở **Envelope**, kéo một đoạn dốc theo hình đã chọn (**Đường thẳng**, **Đường cong**, **Bậc**). Bắt đầu từ mép clip trên **Âm lượng** thì đoạn dốc đi lên từ im lặng: fade in hoặc fade out |
+| **Tẩy** | <Kbd>5</Kbd> | Bấm hoặc kéo qua các điểm envelope, hoặc warp marker ở **Sample**, để xoá chúng |
+| **Tách** | <Kbd>6</Kbd> | Bấm để tách clip tại đó — trên lưới warp khi clip đã warp (không áp dụng cho ô Session) |
+
+Với mọi công cụ trừ **Chọn**, bấm chuột phải sẽ xoá điểm hoặc warp marker dưới con trỏ chuột.
+
+## ADSR
+
+<At id="ui:audio-editor" /> **ADSR**, trong danh sách của thẻ **Envelope**, tạo hình phần đầu và phần cuối clip: **Attack** fade in, **Decay** và **Sustain** đặt
+cách nó lắng xuống, **Release** fade out. Bạn cũng có thể tạo hình ngay trên trục thời gian: rê chuột
+lên một audio clip và kéo các tay nắm ở hai góc trên (hoặc chấm vừa hiện ra). <Kbd>⌥</Kbd>-bấm một tay
+nắm để gõ thời gian (với chấm: decay, rồi sustain sau <Kbd>Tab</Kbd>); bấm đúp để đặt lại giai đoạn đó.
+
+Muốn uốn một giai đoạn, <Kbd>⌥</Kbd>-kéo đường của nó, ở đây hoặc trên trục thời gian, hoặc đặt
+**Đường cong** cạnh thanh trượt của nó trong bảng bên: trên 0 thì giai đoạn tới mức cuối sớm hơn, dưới
+0 thì muộn hơn. Bấm đúp đường đã uốn để làm thẳng.
+
+Tách một audio clip cũng ghi một fade 4 ms tại chỗ cắt — **Release** trên mảnh trái, **Attack** trên
+mảnh phải — để chỗ cắt không bị tách tiếng. Kéo các tay nắm đó để fade dài hoặc ngắn hơn.
+[Cài đặt ▸ Chỉnh sửa](../../preferences/editing/) ▸ **Tự fade clip audio khi cắt** tắt tính năng này.
+**Fade tại chỗ tách**, trong bảng lệnh hoặc menu của clip, ghi cùng kiểu fade ở chỗ hai audio clip đã
+chạm nhau.
+
+## Trên trục thời gian
+
+<At id="ui:arrangement" /> Bấm chuột phải vào một audio clip để có **Fade tại chỗ tách**, **Đảo ngược**, **Tách stem…** (tách thành trống, bass,
+giọng hát và phần còn lại — xem [Tách stem](../../ai/separate-stems/)) và **Chuyển đổi** (biến giai
+điệu, hoà âm hoặc trống của nó thành MIDI — xem [Chuyển audio thành MIDI](../midi-tools/)). **Định vị ▸
+Trong Browser / Trong Finder** tìm tệp mà clip được tạo ra từ đó — xem
+[Browser](../../library/browser/#tìm-tệp-của-một-clip).
+
+Kéo một audio clip lên track có Sampler, Grain, Drum Rack hoặc Instrument Rack thì âm thanh của nó nạp
+vào đó; kéo nó ra khỏi Arrangement thì nó thành một sample bạn thả được ở bất cứ đâu — xem
+[Sao chép, dán và kéo](../clipboard/#clip-audio-vào-nhạc-cụ).
+
+<Aside type="tip">
+Clip chỉ phát phần giữa hai dấu ngoặc, nhưng toàn bộ tệp vẫn nằm trong dự án — cứ cắt gọn thoải mái,
+lúc nào cũng mở rộng lại được.
+</Aside>

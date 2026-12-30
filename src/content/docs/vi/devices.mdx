@@ -1,0 +1,242 @@
+---
+title: "Thiết bị"
+description: "Chuỗi thiết bị của một track hoạt động thế nào: nhạc cụ, hiệu ứng audio, hiệu ứng MIDI và rack; thêm, sắp xếp lại, tạm tắt, preset, so sánh A/B, cùng danh mục mọi thiết bị có sẵn."
+sidebar:
+  order: 0
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
+  - src/managed/Nota.App/DeviceChainView.cs
+  - src/managed/Nota.App/DeviceChainView.Drop.cs
+  - src/managed/Nota.App/DeviceChainView.Clipboard.cs
+  - src/managed/Nota.App/DeviceChainView.Fold.cs
+  - src/managed/Nota.App/DeviceChainView.Move.cs
+  - src/managed/Nota.Presentation/DeviceSelection.cs
+  - src/managed/Nota.App/DeviceCardKit.cs
+  - src/managed/Nota.App/Controls/ValueEntry.cs
+---
+
+import { CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:detail.devices" /> Mỗi track có một **chuỗi thiết bị**: các thiết bị tạo ra và nắn tiếng của track,
+xếp từ trái sang phải. Chọn một track để xem chuỗi của nó ở bảng phía dưới.
+
+<Shot id="views/detail-panel" alt="Chuỗi thiết bị của track Keys: Pentad, rồi EQ-8" />
+
+**Hiệu ứng MIDI → nhạc cụ → hiệu ứng audio.** Hiệu ứng MIDI (arpeggiator, bộ tạo hợp âm) đổi các nốt
+trước khi nhạc cụ chơi chúng; nhạc cụ biến nốt thành tiếng; hiệu ứng audio xử lý tiếng đó. Track audio
+không có nhạc cụ, chỉ có hiệu ứng audio.
+
+## Thêm thiết bị
+
+- <At id="ui:browser" /> **Bấm đúp** một nhạc cụ hoặc hiệu ứng trong Browser: hiệu ứng được thêm vào track
+  đang chọn. Nếu không có track nào nhận, hiệu ứng audio tự tạo một track audio riêng.
+- **Kéo** nó từ Browser thả lên một track, hoặc vào đúng chỗ muốn đặt trong chuỗi.
+- Bấm **+** ở cuối chuỗi: Browser mở ở **Hiệu ứng audio** với con trỏ nằm sẵn trong ô tìm: gõ tên hiệu
+  ứng rồi bấm đúp vào nó.
+- Thả một nhạc cụ lên track nhạc cụ sẽ **thay** nhạc cụ của track.
+
+## Thẻ thiết bị
+
+<At id="ui:detail.devices" /> Mỗi thiết bị là một thẻ có thanh đầu (tên, ô chọn preset **‹ Init ⌄ ›**, công tắc
+cỡ **S / L** nếu thiết bị có, và công tắc bật / tắt (tạm tắt)) nằm trên các điều khiển. Trên thẻ **S**, ô
+chọn preset thu thành một nút danh sách nhỏ để tên còn chỗ: menu của nút có **Preset trước**,
+**Preset kế tiếp**, **Init** và các preset, còn chú thích của nó nêu preset đang nạp. Núm, thanh giá trị
+và đồ thị dùng giống
+nhau ở mọi nơi: kéo, <Kbd>⇧</Kbd> để chỉnh mịn, bấm đúp để đặt lại; đồ thị cũng là điều khiển (kéo các
+điểm, đường cong và tay nắm). Núm vặn bằng cách kéo lên / xuống; thanh giá trị theo cú kéo trái / phải,
+và kéo lên / xuống cũng được.
+
+Để đặt giá trị chính xác, <Kbd>⌥</Kbd>-bấm vào điều khiển (<Kbd>Alt</Kbd>-bấm trên Windows và Linux),
+hoặc bấm đúp con số bên dưới nó, rồi gõ theo đơn vị đang hiện: `-6`, `1.5k`, `250 ms`, `L 30`, `1/16`.
+<Kbd>Return</Kbd> để đặt, <Kbd>Esc</Kbd> để huỷ, <Kbd>Tab</Kbd> sang giá trị kế tiếp trên thẻ. Tay nắm
+đồ thị, điểm envelope và ô mod-matrix cũng nhận cú bấm này: tay nắm có nhiều giá trị (tần số, gain và Q
+của một band EQ) mở ở giá trị đầu tiên và <Kbd>Tab</Kbd> đi qua các giá trị còn lại. Bấm chuột phải vào
+bất kỳ cái nào để có **Nhập giá trị…** và **Đặt lại mặc định** (**Xoá** trên ô matrix).
+
+### Cỡ thẻ, XL và cửa sổ riêng
+
+**S** là thẻ rộng 260 px với đồ thị chính và vài núm; **L** là thẻ đầy đủ. EQ-8, Dynamic EQ-8, Lens và
+Auto Filter có thêm hai khung lớn hơn:
+
+- **XL** trong công tắc cỡ đưa toàn bộ trình chỉnh lên một bảng phía trên chuỗi, rộng bằng chuỗi, đồ thị
+  giãn ra lấp đầy. Thẻ vẫn ở trong chuỗi dưới dạng thẻ nhỏ ghi **Mở cỡ XL phía trên**. Mỗi track có một
+  thiết bị ở XL, bảng đi theo track đang chọn, và cỡ được khôi phục cùng dự án. Khi XL đang mở, bảng Thiết
+  bị đổi cỡ được bằng mép trên: bảng XL lấy chiều cao đó và giữ cho lần sau. **Thu nhỏ** ở thanh đầu bảng,
+  hoặc <Kbd>Esc</Kbd>, đưa thiết bị về **L**. Bảng không có nút xoá: xoá thiết bị từ thẻ của nó.
+- Nút **tách ra** cạnh công tắc cỡ (cũng có trong bảng XL) mở trình chỉnh trong cửa sổ riêng. Đổi cỡ hay
+  chuyển nó sang màn hình khác; thanh tiêu đề của nó có preset và công tắc bật / tắt. Khi cửa sổ đang mở,
+  thẻ trong chuỗi ghi **Mở trong cửa sổ riêng**: bấm vào đó hoặc nút tách ra để đưa cửa sổ lên trước.
+  Đóng cửa sổ thì trình chỉnh về lại thẻ. Cửa sổ vẫn thuộc track của nó khi bạn chọn track khác, và đóng
+  khi bạn xoá thiết bị hoặc mở dự án khác.
+
+Con lăn chuột cuộn một chuỗi dài theo chiều ngang, con trỏ ở đâu cũng được. Vài điều khiển chỉ tự nhận
+con lăn khi bạn trỏ vào chúng: tay nắm của band EQ (chỉnh Q) và các ô giá trị nhỏ đi qua một danh sách
+(model, âm giai, nốt gốc).
+
+Danh sách preset bắt đầu bằng **Init**: chọn nó để đưa mọi tham số về mặc định, như thiết bị vừa thêm.
+Cỡ thẻ và sample đã nạp được giữ lại. **‹ ›** cũng đi qua Init, nên sau preset cuối là Init, rồi lại tới
+preset đầu tiên.
+
+| Làm thế này | Để |
+|---|---|
+| Kéo thanh đầu | Dời thiết bị trong chuỗi |
+| Bấm đúp thanh đầu | Thu gọn thẻ thành một dải hẹp (xem bên dưới) |
+| Bấm một thiết bị · <Kbd>Delete</Kbd> | Xoá nó |
+| <Kbd>⇧</Kbd>-bấm · <Kbd>⌘</Kbd>-bấm một thiết bị khác | Chọn một dãy thiết bị / thêm hoặc bỏ một thiết bị (xem [Nhiều thiết bị cùng lúc](#nhiều-thiết-bị-cùng-lúc)) |
+| Bấm một thiết bị · <Kbd>⌘ C</Kbd> · <Kbd>⌘ X</Kbd> · <Kbd>⌘ V</Kbd> | Sao chép / cắt / dán nó kèm mọi thiết lập · bản dán nằm sau thiết bị đang chọn, trên track này hoặc track khác, hoặc trong chain của một rack |
+| Bấm một thiết bị · <Kbd>⌘ D</Kbd> | Nhân đôi nó ngay sau chính nó |
+| Chọn các thiết bị · <Kbd>⌘ G</Kbd> | Group chúng vào một rack tại chỗ (xem [Group thành rack](#group-thành-rack)) · <Kbd>⌘ ⇧ G</Kbd> trên rack một chain lấy các thiết bị ra lại |
+| Bấm chuột phải thanh đầu | **Chuyển sang trái** / **Chuyển sang phải**, **Sao chép**, **Dán**, **Nhân đôi**, **Xoá**, preset, **Lưu preset**, so sánh A / B, **Tài liệu hướng dẫn** (trang của thiết bị này trong sách hướng dẫn) và **Thu gọn** |
+| Bấm công tắc nguồn | Tạm tắt thiết bị |
+
+Trên thẻ **nhạc cụ**, công tắc tắt nhạc cụ: nó im mà không mute track hay xoá gì, tiện để so các lớp tiếng
+hoặc nghe track khi không có nó. Tiếng tắt dần trong vài mili giây rồi không tốn CPU nữa; các hiệu ứng MIDI
+phía trước và hiệu ứng audio phía sau giữ nguyên thiết lập (đuôi reverb vẫn ngân hết). Bật lại thì nó chơi
+từ nốt kế tiếp. Công tắc được lưu cùng dự án.
+
+### Nhiều thiết bị cùng lúc
+
+<Kbd>⇧</Kbd>-bấm một thiết bị thứ hai để chọn mọi thiết bị nằm giữa hai cái, qua cả hiệu ứng MIDI, nhạc
+cụ và hiệu ứng audio, theo thứ tự chuỗi. <Kbd>⌘</Kbd>-bấm (Ctrl trên Windows và Linux) thêm một thiết bị
+vào vùng chọn hoặc bỏ nó ra. <Kbd>Esc</Kbd> hoặc bấm vào chỗ trống của chuỗi để bỏ chọn; chuyển track cũng
+vậy.
+
+Khi đó mọi thao tác áp dụng cho cả vùng chọn, gộp thành một bước hoàn tác:
+
+- **Sao chép**, **Cắt**, **Dán**: các bản sao được dán cùng nhau, theo thứ tự, mỗi cái vào phần của nó
+  (hiệu ứng MIDI giữa các hiệu ứng MIDI, hiệu ứng audio giữa các hiệu ứng audio), sau thiết bị được chọn
+  cuối cùng ở phần đó. Nhạc cụ được sao chép sẽ thay nhạc cụ của track bạn dán vào; track không nhận được
+  một thiết bị (track audio với hiệu ứng MIDI) thì bỏ qua nó, và dòng trạng thái báo bao nhiêu cái bị bỏ
+  qua.
+- **Nhân đôi** sao chép từng dãy hiệu ứng đang chọn ngay sau chính nó.
+- **Xoá** xoá tất cả. Nếu nhạc cụ cũng được chọn thì cả track bị xoá, và lần nào XONE Studio cũng hỏi
+  trước, nên một cú <Kbd>⇧</Kbd>-bấm lỡ quét qua nhạc cụ không thể vô tình xoá track.
+- Kéo thanh đầu của một thiết bị đang chọn để dời cùng lúc các thiết bị đang chọn trong phần đó.
+- **Chuyển sang track ▸** trong menu dời tất cả sang track khác.
+
+Bấm chuột phải vào một thiết bị đang chọn sẽ mở menu cho cả vùng chọn; thanh đầu menu cho biết có bao
+nhiêu thiết bị.
+
+### Group thành rack
+
+Chọn các thiết bị nằm cạnh nhau rồi nhấn <Kbd>⌘ G</Kbd> (hoặc **Group thành rack** trong menu bấm chuột
+phải). Chúng chuyển vào một rack mới ngay tại chỗ, làm chain đầu tiên của rack, giữ mọi thiết lập, và
+track vẫn nghe y như cũ. Loại rack tuỳ vào thứ bạn chọn:
+
+| Đã chọn | Thành |
+|---|---|
+| Hiệu ứng audio | Một [Audio Effect Rack](racks/audio-effect-rack/) |
+| Hiệu ứng MIDI | Một [MIDI Effect Rack](racks/midi-effect-rack/) |
+| Nhạc cụ, kèm các hiệu ứng MIDI ngay trước nó và / hoặc các hiệu ứng audio ngay sau nó | Một [Instrument Rack](racks/instrument-rack/) làm nhạc cụ của track: hiệu ứng MIDI, nhạc cụ và hiệu ứng audio nằm trong chain đầu tiên |
+
+Automation, liên kết modulation, làn CC của Arp và sidechain key trên các thiết bị đi vào rack cùng chúng
+và vẫn chạy; trong Arrangement, làn như vậy ghi kiểu **Audio Effect Rack / Reverb · Mix**. Giờ cả nhóm có
+thể nhân đôi, lưu thành một preset, hoặc thêm chain và macro.
+
+<Kbd>⌘ ⇧ G</Kbd> (**Rã group rack**) trên rack có một chain đưa các thiết bị về đúng chỗ của rack, kể cả
+liên kết; macro và thiết lập chain của rack thì mất. Không group được khi vùng chọn có chỗ hở, trộn hiệu
+ứng MIDI và hiệu ứng audio mà không có nhạc cụ ở giữa, hoặc chứa một rack (rack không lồng trong rack),
+và dòng trạng thái cho biết lý do.
+
+### Thu gọn thiết bị
+
+Khi chuỗi dài hơn bảng, thu gọn những thiết bị bạn không đang chỉnh: **bấm đúp** thanh đầu thẻ (không
+phải ô chọn preset hay công tắc), hoặc chọn **Thu gọn** trong menu bấm chuột phải. Thẻ thành một dải hẹp
+có tên và công tắc bật / tắt, phần còn lại của chuỗi dời vào tầm nhìn. Thiết bị đã thu gọn vẫn chạy, vẫn
+tạm tắt được bằng công tắc, kéo sang chỗ mới được và mở được menu. **Bấm đúp** dải đó (hoặc **Mở ra**
+trong menu) để mở lại thẻ. Trạng thái thu gọn được lưu cùng dự án.
+
+<Shot id="devices/folded" alt="Một chuỗi thiết bị với EQ-8 thu gọn thành dải hẹp giữa nhạc cụ và hiệu ứng kế tiếp" />
+
+**So sánh A / B** giữ hai phiên bản thiết lập của một thiết bị: chuyển qua lại giữa **A** và **B** để so,
+**Sao chép A sang B** để bắt đầu một biến thể.
+
+## Preset
+
+Thiết bị có sẵn nào cũng kèm preset gốc: các mũi tên đi qua chúng, bấm vào tên để mở danh sách.
+Trong Browser, một thiết bị mở ra thành các thư mục preset gốc (Pads, Bass, Leads…). **Lưu preset** lưu
+preset của riêng bạn; chúng hiện trong tab **Preset** của Browser. Nghe thử trong Browser cho preset hiệu
+ứng chạy qua một đoạn demo ngắn, để bạn nghe trước khi nạp.
+
+Thanh đầu giữ tên preset bạn đã nạp. Khi bạn đổi một tham số tiếng, tên thành **Tên \*** (rê chuột lên để
+thấy "Đã đổi so với lúc nạp …"); đặt tham số về như cũ, hoàn tác, hoặc chọn lại preset thì dấu này mất. Cỡ
+thẻ và thiết lập analyzer của EQ Eight không tính là thay đổi. Tên đi theo thiết bị khi bạn sao chép, nhân
+đôi hay dời nó, và được lưu cùng dự án. Nạp preset, hoặc Init, là một bước hoàn tác. **Lưu preset** bắt
+đầu từ tên preset đang nạp, nên giữ lại một biến thể rất nhanh.
+
+## Sidechain
+
+Compressor, Dynamic EQ-8, Ceiling, Level, Shutter, Auto Filter và Prism có thể nghe **track khác**: chọn
+track đó làm nguồn sidechain của thiết bị (pre hoặc post cần gạt của track đó). Flux phản ứng theo track
+khác, và Auto Shift có thể đi theo nốt của track khác, cũng theo cách này.
+
+Key cũng có thể nghe **một phần** nhạc cụ của track khác: một pad của [Drum Rack](racks/drum-rack/), một
+chain của [Instrument Rack](racks/instrument-rack/) hoặc một giọng của [Rhythm](instruments/rhythm/). Ô
+chọn nguồn liệt kê chúng dưới track của chúng: chọn **Kick** dưới **Drums** để chỉ tiếng kick ép bass
+xuống. Với một phần, **Pre** là phần đó trước các hiệu ứng riêng của nó (tiếng đánh thô) còn **Post** là
+sau hiệu ứng, mức và pan của nó. Pad đã mute vẫn cấp tín hiệu cho key, nên bạn có thể giữ một "kick ma" lái
+việc ép tiếng mà không ai nghe thấy. Tối đa 16 nguồn khác nhau làm key cùng lúc; khi đã dùng hết, ô chọn
+làm mờ các nguồn còn lại.
+
+## Plug-in
+
+Plug-in VST3 và VST2 (và AU trên macOS) nằm trong chuỗi như thiết bị có sẵn. Thẻ của chúng hiện các tham
+số; **Mở cửa sổ chỉnh** mở cửa sổ riêng của plug-in. Xem [Plug-in](../plugins/).
+
+<Aside>
+Điều khiển nào trên thiết bị nào cũng [automation](../editing/automation/) được, gán được vào bộ điều
+khiển bằng [MIDI Learn](../control/midi-learn/), hoặc nối CV trong [khung Modular](../views/modular/).
+</Aside>
+
+## Nhạc cụ
+
+<CardGrid>
+  <LinkCard title="Sampler" description="Chơi một sample trên các phím" href="instruments/sampler/" />
+  <LinkCard title="Physical" description="Tổng hợp modal: dùi gõ, chuông, gảy dây" href="instruments/physical/" />
+  <LinkCard title="Aurora" description="Synth wavetable" href="instruments/aurora/" />
+  <LinkCard title="Volt" description="Virtual analog hai đường tiếng, nhạc cụ mặc định" href="instruments/volt/" />
+  <LinkCard title="Pendulum" description="Arpeggio đong đưa tự sinh" href="instruments/pendulum/" />
+  <LinkCard title="Operator" description="FM 4 operator" href="instruments/operator/" />
+  <LinkCard title="Grain" description="Sampler hạt (granular)" href="instruments/grain/" />
+  <LinkCard title="Flux" description="Synth vector biết lắng nghe" href="instruments/flux/" />
+  <LinkCard title="Rhythm" description="Drum machine tám giọng" href="instruments/rhythm/" />
+  <LinkCard title="Monolith" description="Synth mono kiểu Model D" href="instruments/monolith/" />
+  <LinkCard title="Pentad" description="Synth analog đa âm kiểu Prophet-5" href="instruments/pentad/" />
+  <LinkCard title="Consort" description="Bán modular paraphonic" href="instruments/consort/" />
+  <LinkCard title="Keys" description="Piano điện mô phỏng: tine, suitcase, reed, clav" href="instruments/keys/" />
+  <LinkCard title="Mosaic" description="Nhạc cụ multisample: zone, layer, round-robin" href="instruments/mosaic/" />
+</CardGrid>
+
+[Synth](instruments/synth/) và [Bass](instruments/bass/) không còn có để chọn cho track mới: Volt làm được
+cả hai và mang theo preset của chúng. Dự án đang dùng chúng vẫn mở và phát được.
+
+## Hiệu ứng audio
+
+<CardGrid>
+  <LinkCard title="EQ-8 · EQ-3 · Dynamic EQ-8" description="EQ tham số, isolator kiểu DJ, EQ động" href="audio-effects/eq-8/" />
+  <LinkCard title="Compressor · Prism · Ceiling · Level" description="Động học, đa dải, limiter, độ lớn" href="audio-effects/compressor/" />
+  <LinkCard title="Reverb · Chamber · Delay" description="Không gian và tiếng vọng" href="audio-effects/reverb/" />
+  <LinkCard title="Chorus · Flanger · Phaser · Orbit" description="Modulation, pan và tremolo" href="audio-effects/chorus/" />
+  <LinkCard title="Vocoder" description="Giọng robot, hoặc pad biết nói thành lời" href="audio-effects/vocoder/" />
+  <LinkCard title="Color" description="Chỉnh color-bass theo phổ, cộng hưởng theo cao độ và bám theo MIDI" href="audio-effects/color/" />
+  <LinkCard title="Shifter" description="Dịch cao độ và tần số, ring modulation và tiếng vọng điều khiển bằng MIDI" href="audio-effects/shifter/" />
+  <LinkCard title="Fusion" description="Hoà trộn sidechain AUX theo thời gian thực với 15 thuật toán DSP" href="audio-effects/fusion/" />
+  <LinkCard title="Valve · Vintage · Forge · Crush" description="Amp, làm cũ, bão hoà, bit crushing" href="audio-effects/valve/" />
+  <LinkCard title="Auto Filter · Shutter · Beat Repeat" description="Filter chuyển động, gate, stutter" href="audio-effects/auto-filter/" />
+  <LinkCard title="Auto Shift · Strata · Utility · Lens" description="Chỉnh cao độ, looper, công cụ, analyzer" href="audio-effects/auto-shift/" />
+</CardGrid>
+
+## Hiệu ứng MIDI và rack
+
+<CardGrid>
+  <LinkCard title="Arp · Chord · Scale" description="Arpeggiator, hợp âm, giữ đúng tông" href="midi-effects/arp/" />
+  <LinkCard title="Length · Velocity · Random" description="Độ dài nốt, cường độ, xác suất" href="midi-effects/length/" />
+  <LinkCard title="Instrument Rack · Drum Rack" description="Lớp tiếng, chia vùng và pad" href="racks/instrument-rack/" />
+  <LinkCard title="Audio Effect Rack · Macros" description="Hiệu ứng song song và núm macro" href="racks/audio-effect-rack/" />
+  <LinkCard title="MIDI Effect Rack" description="Chia nốt qua các chain hiệu ứng MIDI" href="racks/midi-effect-rack/" />
+</CardGrid>

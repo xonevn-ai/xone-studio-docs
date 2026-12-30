@@ -1,0 +1,211 @@
+---
+title: Modular
+description: Thiết bị của một track vẽ thành đồ thị tín hiệu, cùng điều biến CV — nối LFO, envelope, MIDI và macro vào bất kỳ tham số nào.
+sidebar:
+  order: 3
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/ModularView.cs
+  - src/managed/Nota.App/ModularView.Scope.cs
+  - src/native/nota.engine/modules/engine/include/nota/engine/Modulation.h
+  - src/native/nota.engine/modules/engine/src/automation/EngineModulation.cpp
+  - src/managed/Nota.App/ArrangementView.HeadersOnly.cs
+  - src/managed/Nota.Presentation/ModularBrowserItems.cs
+  - src/managed/Nota.App/ModularView.Cards.cs
+  - src/managed/Nota.App/ModularView.Picker.cs
+  - src/managed/Nota.App/Controls/ParamPickerPanel.cs
+  - src/managed/Nota.App/ModularView.Global.cs
+  - src/managed/Nota.App/ModularView.GlobalRouting.cs
+  - src/managed/Nota.App/ModularView.GlobalMidi.cs
+  - src/managed/Nota.App/ModularView.GlobalSidechain.cs
+  - src/managed/Nota.App/ModularView.GlobalCv.cs
+  - src/managed/Nota.App/ModularGlobalGraph.cs
+  - src/managed/Nota.App/ModularWindow.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Khung Modular vẽ các thiết bị của một track thành đồ thị — **hiệu ứng MIDI → nhạc cụ → hiệu ứng →
+đầu ra của track** — và cho nối dây **điều biến CV** giữa chúng. Chuyển sang khung này bằng
+**Modular** trên thanh transport.
+
+<Shot id="views/modular" alt="Khung Modular: thẻ Modular trong Browser, các đầu track, và track Keys với Pentad, EQ-8 và Chamber là các node" />
+
+## Track và Global
+
+- <At id="ui:modular" /> **Track** hiện chuỗi thiết bị của track đang chọn. Cạnh vùng vẽ là các đầu track
+  y như trong Arrangement — group, mute, solo, bật sẵn thu, âm lượng, pan, đồng hồ mức, menu track, kéo để
+  đổi thứ tự — nằm ở phía mà **Xem ▸ Đầu track nằm bên phải** chọn. Bấm một đầu track để xem đồ thị của
+  track đó. Đầu track của group hiện các hiệu ứng của chính group: **Track vào** → các hiệu ứng →
+  đầu ra; nối dây cho chúng như với mọi track khác.
+- **Global** hiện định tuyến của cả dự án — mọi track, group, return và master, kèm thiết bị và chain
+  trong rack, cùng dây nối giữa chúng; các đầu track tạm lùi sang bên. Xem
+  [Định tuyến Global](#định-tuyến-global).
+
+Để mở một track ở đây từ Arrangement hay khung Session, bấm chuột phải vào đầu track ▸ **Hiện
+trong Modular**.
+
+Di chuyển trên vùng vẽ bằng <Kbd>Space</Kbd> + kéo, thu phóng bằng <Kbd>⌘</Kbd> + cuộn, và bấm
+<Kbd>F</Kbd> (hoặc **Vừa khung**) để thấy hết mọi thứ trên màn hình. Vị trí và kích thước các node được lưu
+cùng dự án.
+
+Nút cửa sổ ở bên phải thanh Modular (**Mở ở cửa sổ riêng**) chuyển Modular sang một cửa sổ riêng — chẳng
+hạn để đặt ở màn hình thứ hai; cũng nút đó trên cửa sổ mới sẽ gắn nó trở lại.
+
+## Node
+
+Mỗi thiết bị là một node. Ngay trên vùng vẽ có thể **tạm tắt** node (<Kbd>B</Kbd>), nhân đôi nó cùng
+mọi thiết lập (<Kbd>⌘ D</Kbd>), xoá nó (biểu tượng thùng rác, hoặc <Kbd>Delete</Kbd>) và đổi thứ tự —
+cũng chính là chuỗi thiết bị bạn thấy ở khung chi tiết.
+
+Node thiết bị hiện chính thẻ của thiết bị — giống hệt thẻ ở khung chi tiết, đủ đồ thị, các thẻ con và
+núm — nên có thể vừa chơi vừa nối dây ngay tại chỗ. Công tắc **XS · S · L** trên đầu node chỉnh kích thước:
+
+- **S** và **L** là cỡ nhỏ và cỡ đầy đủ của thẻ. Thiết bị có thẻ cỡ S thì mở ở S; thiết bị chỉ có
+  một cỡ (như rack) thì mở ở L.
+- **XS** là node gọn: một danh sách tham số ngắn. Nó chỉ hiện các tham số đang có dây CV nối vào;
+  mũi tên (hoặc bấm đúp) hiện tất cả, còn **Hiện ít lại**, mũi tên lần nữa hay <Kbd>Esc</Kbd> sẽ
+  thu lại.
+
+Kích thước thuộc về node: đổi ở đây không làm đổi cỡ thẻ ở khung chi tiết. Khi to ra, node giữ nguyên
+góc trên bên trái; các node bạn tự đặt thì đứng yên, phần còn lại của chuỗi dạt sang bên. Núm trên
+node, ở bất kỳ cỡ nào, đều là điều khiển thật — xoay là đổi âm thanh.
+
+Các node riêng của track — đầu vào (hoặc nhạc cụ) và đầu ra — có biểu tượng khoá: đó là điểm bắt đầu và
+kết thúc của chuỗi nên không xoá được. Muốn đổi nhạc cụ thì thả một nhạc cụ khác lên track.
+
+Dây được tô màu theo thứ nó mang: audio, MIDI và CV mỗi loại một màu.
+
+## Modulator
+
+Modulator lấy từ thẻ **Modular** của Browser; thẻ này có trên thanh bên khi đang ở khung Modular: kéo
+một modulator tới chỗ nào đó trên vùng vẽ, hoặc bấm đúp để thả nó vào giữa. Mỗi hàng cho biết node thuộc
+loại gì và làm gì; ô tìm kiếm tìm node theo tên, theo loại, hoặc theo một từ mô tả việc nó làm ("wobble" ra
+LFO). [Bảng lệnh](../../basics/command-palette/) cũng liệt kê chúng. Node mới chưa nối vào đâu; cổng
+**CV out** của nó là chỗ để nối dây:
+
+| Modulator | Phát ra |
+|---|---|
+| **LFO** | Một sóng lặp lại — sine, tam giác, saw, vuông hoặc ngẫu nhiên — chạy tự do hoặc đồng bộ theo tempo, có chỉnh pha |
+| **Envelope Follower** | Độ lớn của audio trên track — một bộ điều khiển theo peak |
+| **MIDI → CV** | Cao độ, velocity hoặc gate của các nốt track đang chơi |
+| **ADSR** | Một envelope attack–decay–sustain–release, mở ra theo từng nốt |
+| **Macro** | Một núm xoay bằng tay (hoặc gán cho bộ điều khiển) |
+| **Math** | Kết hợp hai đầu vào CV — **Thêm**, **Subtract**, **Multiply**, **Min**, **Max** — hoặc **Đảo** hay **Scale** một đầu vào |
+
+Bất kỳ tham số nào cũng làm được nguồn CV: bấm chuột phải vào một núm ▸ **Đưa ra làm đầu ra CV**, hoặc
+**Điều biến từ một tham số**. Mẫu step của Shutter cũng có thể đưa ra thành CV.
+
+## Nối dây
+
+<At id="ui:modular" /> Kéo **CV out** của một modulator lên một núm của bất kỳ thiết bị, nhạc cụ hay hiệu ứng
+MIDI nào — núm dưới dây sẽ được viền — rồi thả ra: một sợi dây nối chúng lại. Thả vào chỗ khác trên node
+thì một khung liệt kê các tham số của thiết bị đó: gõ để lọc, di chuyển bằng <Kbd>↑</Kbd>
+<Kbd>↓</Kbd>, bấm <Kbd>Return</Kbd> (hoặc bấm chuột) để nối, <Kbd>Esc</Kbd> để đóng. Khung vẫn gọn và nhanh
+kể cả với plug-in có hàng nghìn tham số. Bấm vào dây để chỉnh **depth** và **mode** (chế độ) — **Thêm** (cộng thêm
+vào vị trí của núm), **Multiply** (nhân theo vị trí đó) hoặc **Override** (thay hẳn vị trí đó); chọn dây rồi
+xoá để gỡ nó. Nhiều điều biến trên cùng một núm thì mỗi cái có đầu vào và dây riêng.
+
+Để điều biến thứ gì đó trên **track khác**, kéo đầu ra CV lên đầu track đó ở cạnh vùng vẽ: cũng khung đó
+liệt kê tham số của track ấy dưới tên từng thiết bị, và ô tìm kiếm bao quát hết. Hoặc bấm chuột phải vào
+một núm ▸ **Điều biến từ track khác…**, mục này liệt kê modulator của các track khác theo từng track.
+**Điều biến từ một tham số…** cũng làm như vậy với các tham số bạn đã đưa ra làm đầu ra CV.
+
+## Định tuyến Global
+
+<At id="ui:modular" /> **Global** là bản đồ đường đi của mọi tín hiệu. Mỗi thiết bị của mỗi track — hiệu ứng
+MIDI, nhạc cụ, hiệu ứng audio, các chain bên trong rack — là một node mang màu của track trên đầu node, và
+hai đầu của track cũng vậy: đầu vào, đầu ra **Main · 1/2** và cổng **Send · 1/2**. Dòng trạng thái
+đếm số thiết bị và số kết nối.
+
+Đầu node thiết bị có một công tắc để bật hoặc tạm tắt thiết bị, và một mũi tên mở các tham số của nó
+(kèm **Tìm tham số…**). Bấm đúp một node để mở track của nó ở chế độ **Track**.
+
+Thanh phía trên vùng vẽ giúp ích khi dự án lớn:
+
+- **Tìm thiết bị hoặc track…** nhảy tới node đầu tiên có tên hoặc track khớp.
+- **Audio**, **MIDI** và **CV** hiện hoặc ẩn dây, và node, của loại tín hiệu đó.
+- **Các đường đã chọn** chỉ giữ lại những gì đổ vào node đang chọn và những gì nó đổ tới.
+- **Sắp xếp node** bỏ qua vị trí bạn đã đặt và dàn lại đồ thị từ đầu.
+
+Kéo node chỉ đổi hình vẽ: hiệu ứng audio của track vẫn chạy theo thứ tự khung Thiết bị hiện ra. Global
+nối những gì chạy *giữa* các track, không đổi thứ tự bên trong một chuỗi.
+
+### Nối dây giữa các track
+
+Kéo từ một cổng lên một đầu vào hợp loại. Dây không đi được tới đó sẽ bị từ chối, và dòng trạng thái
+cho biết lý do.
+
+- **Main** — kéo **Main · 1/2** của một track lên đầu vào audio của track khác (chẳng hạn một group hay
+  return) để gửi đầu ra chính của track sang đó. Kết nối nào sẽ quay vòng về chính nó thì bị
+  từ chối.
+- **Send** — kéo **Send · 1/2** lên một track return để thêm một send song song sau fader.
+- **MIDI** — kéo đầu ra MIDI của một track (sau các hiệu ứng MIDI của nó) lên **MIDI In** của nhạc cụ
+  khác để thêm làm nguồn. Một nhạc cụ có thể nhận nhiều track MIDI cùng lúc, cùng với các đầu vào phần
+  cứng của chính nó. Pedal sustain dùng chung giữa các nguồn; ngắt một nguồn chỉ dừng các nốt và
+  controller đến từ nguồn đó. Track nhận có thể thu lại các nốt được định tuyến kèm biểu cảm
+  của chúng.
+- **Sidechain** — kéo audio lên đầu vào sidechain audio của một thiết bị, hoặc MIDI lên đầu vào **MIDI key**
+  của nó.
+- **CV** — kéo đầu ra CV của một modulator hay của một tham số đã đưa ra lên một tham số thiết bị, như ở
+  [Nối dây](#nối-dây), trên bất kỳ track nào.
+
+**Bấm vào một dây** để xem nó mang gì và thay đổi: mức send và return của nó; với sidechain là **Nguồn**,
+**Phần nguồn**, điểm lấy tín hiệu (**Sau fader** hoặc **Trước hiệu ứng**) và gain của bộ dò, rồi **Áp dụng
+đường nối**; với dây CV là chọn đích khác. Dây nào cũng có thể ngắt từ đây. Mỗi thao tác định tuyến là một
+bước hoàn tác. Hoạt động của sidechain và send hiện ngay trên dây khi tín hiệu chạy qua — cả đầu vào trực
+tiếp, kể cả khi transport đang dừng.
+
+## Xoay núm theo độ lớn của track khác
+
+<At id="ui:modular" /> **Envelope Follower** là bộ điều khiển theo peak của XONE Studio: nó biến độ lớn của
+một track thành CV để lái bất kỳ núm nào, trên chính track đó hay track khác. Cách dùng kinh điển là
+ducking — bass hạ xuống mỗi lần kick đánh:
+
+1. Chọn track kick và mở **Modular**. Kéo **Envelope Follower** từ thẻ **Modular** của Browser lên
+   vùng vẽ.
+2. Đặt **Attack** ngắn (vài ms) để bắt kịp nhát đánh, và **Release** bằng khoảng thời gian muốn bass
+   hạ xuống (100–300 ms là điểm khởi đầu tốt). **Depth** co giãn toàn bộ tín hiệu.
+3. Trên track bass, bấm chuột phải vào núm cần lái — chẳng hạn Gain của
+   [Utility](../../devices/audio-effects/utility/), hay cutoff của một filter ▸
+   **Điều biến từ track khác…** ▸ follower của kick (ví dụ **Env 1** dưới **Kick** — gõ tên track
+   để tìm). (Hoặc kéo **CV out** của follower lên đầu track bass.)
+4. Bấm vào dây và kéo **depth** xuống dưới 0: giờ núm sẽ tụt xuống mỗi khi kick vang. Depth
+   dương thì ngược lại, đẩy núm lên.
+
+**Global** hiện sợi dây chạy giữa hai track. Follower đọc mức của track sau fader, nên track đã mute,
+hoặc kéo fader xuống tận cùng, sẽ không cho nó thứ gì để bám theo.
+
+## CV Scope
+
+<At id="ui:modular" /> Thêm một **Scope** để xem tín hiệu của bất kỳ modulator nào thành một đường chạy — tiện
+khi kiểm tra tốc độ LFO hay cách envelope follower phản ứng. Kéo **CV out** của modulator lên node Scope để
+nối vào. Scope hiện CV, không hiện audio: muốn xem âm thanh của một thiết bị, đặt
+[Lens](../../devices/audio-effects/lens/) sau nó trong chuỗi.
+
+**Kích thước.** Kéo thanh dưới đường vẽ để làm nó cao hay thấp hơn (76 tới 320 px), hoặc bấm nút cửa sổ
+trên đầu Scope để mở ở cửa sổ riêng, cửa sổ này đổi cỡ được. Node và cửa sổ hiện cùng một đường vẽ và
+dùng chung thiết lập.
+
+**Điều khiển** dưới đường vẽ:
+
+- **Cửa sổ** — đường vẽ trải dài bao nhiêu thời gian, từ 50 ms tới 8 s. Bấm nhãn **ms** phía trên núm để
+  chuyển sang **Sync**: khi đó cửa sổ tính theo phách (1/16 tới 8 ô nhịp) ở tempo hiện tại, nên một LFO
+  đồng bộ 1/4 sẽ hiện bốn chu kỳ trong cửa sổ 1 ô nhịp.
+- **Phóng** — thang dọc, 1× tới 8×, cho tín hiệu biên độ nhỏ. Phần vượt khỏi thang bị cắt ở
+  mép.
+- **Free / Rise** — **Free** cuộn liên tục, giá trị mới nhất ở bên phải. **Rise** bắt đầu đường vẽ tại chỗ
+  đầu vào đi lên qua đường giữa, nên hình dạng lặp lại sẽ đứng yên; một dấu nhỏ ở mép trái cho biết nó đã
+  bắt được sườn. Không có gì để bắt thì nó cuộn như Free.
+- **Freeze** — giữ đường vẽ lại để bạn ngắm; tín hiệu vẫn chạy. Khi mở dự án nó luôn
+  ở trạng thái tắt.
+
+Cửa sổ, Sync, độ phóng, cách kích và chiều cao được lưu cùng dự án.
+
+<Aside>
+Cổng CV chỉ xuất hiện ở chỗ điều biến thật sự có tác dụng, nên thứ gì nối được thì đều nghe được.
+</Aside>

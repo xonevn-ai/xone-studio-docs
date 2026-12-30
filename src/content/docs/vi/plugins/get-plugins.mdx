@@ -1,0 +1,45 @@
+---
+title: "Tải plug-in"
+description: "Cài plug-in VST3 miễn phí, mã nguồn mở từ kho plug-in của Nota chỉ với một cú bấm — Surge XT, Dexed, Dragonfly Reverb và nhiều nữa."
+sidebar:
+  order: 3
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Store.cs
+  - src/managed/Nota.App/PreferencesWindow.Downloads.cs
+  - src/managed/Nota.App/DownloadJobs.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Cài đặt ▸ Tải về ▸ Plug-in** liệt kê các plug-in VST3 mã nguồn mở từ
+[kho plug-in của Nota](https://github.com/nota-daw/nota-plugins-registry) — synth như Surge XT và
+Dexed, hiệu ứng như Dragonfly Reverb và CHOW Tape Model, sequencer như Stochas, cùng nhiều plug-in khác —
+cài được chỉ với một cú bấm.
+
+<Shot id="preferences/downloads" alt="Cài đặt ▸ Tải về ▸ Plug-in với danh sách plug-in" />
+
+## Tìm plug-in
+
+Lọc theo **Tất cả**, **Nhạc cụ**, **Hiệu ứng** hoặc **Đã cài** (mỗi mục kèm số lượng) và tìm theo tên.
+Mỗi dòng cho biết loại plug-in, tác giả, phiên bản và giấy phép, một dòng mô tả, dung lượng tải về,
+và biểu tượng các hệ điều hành nó chạy được (rê chuột vào để xem loại bộ xử lý). Plug-in không cài được
+trên máy này nằm cuối danh sách, kèm lý do. **Làm mới** nạp lại kho.
+
+## Cài, cập nhật, gỡ
+
+- **Cài** — tải plug-in từ bản phát hành của chính dự án đó, so với checksum trong kho, giải nén rồi
+  quét. Không bao giờ chạy trình cài đặt.
+- **Cập nhật lên …** — hiện khi kho có phiên bản mới hơn.
+- **Xoá** — gỡ plug-in; dự án đang dùng nó sẽ mở mà không có nó cho tới khi bạn cài lại.
+- **Nguồn** — mở kho mã của plug-in.
+
+Thanh tiến độ cùng nút **Huỷ** nằm ở cuối cửa sổ. Tải về vẫn tiếp tục sau khi đóng Cài đặt — tiến độ
+chuyển xuống dòng trạng thái của cửa sổ chính.
+
+<Aside>
+Cùng trang này còn có **Gói sample** và **Model AI** — xem [Gói sample](../../library/sample-packs/)
+và [Model AI](../../ai/models/).
+</Aside>

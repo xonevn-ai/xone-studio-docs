@@ -1,0 +1,112 @@
+---
+title: "Bộ điều khiển MIDI"
+description: "Chơi XONE Studio từ bàn phím MIDI hoặc bàn phím máy tính, chọn đầu vào MIDI mà XONE Studio nghe, và thu những gì bạn chơi."
+sidebar:
+  order: 1
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
+  - src/native/nota.engine/modules/io/include/nota/io/midi/IMidiInput.h
+  - src/managed/Nota.App/MainWindow.Input.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/native/nota.engine/modules/io/include/nota/io/midi/MpeInput.h
+  - src/managed/Nota.App/MidiInputPick.cs
+  - src/managed/Nota.App/MidiInputPortsWindow.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Cắm bàn phím hoặc bộ điều khiển MIDI vào là chơi: mặc định XONE Studio nghe mọi đầu vào MIDI đang kết
+nối. Nốt đi tới track nhạc cụ đang chọn; bật sẵn thu cho track rồi bấm Thu để
+[thu](../../editing/recording/) lại.
+
+## Chọn đầu vào
+
+**Cài đặt ▸ MIDI** liệt kê các đầu vào MIDI đang kết nối. Tắt một đầu vào để XONE Studio thôi nghe nó;
+thiết bị mới mặc định bật. Cắm bộ điều khiển vào lúc Cài đặt đang mở thì mở lại Cài đặt mới thấy.
+
+<Shot id="preferences/midi" alt="Cài đặt ▸ MIDI với danh sách đầu vào MIDI" />
+
+Nút **MIDI** trên thanh transport có một chấm nháy khi bộ điều khiển gửi gì đó, tiện để kiểm tra một bộ
+điều khiển đã kết nối mà không ra tiếng.
+
+XONE Studio nghe **16 đầu vào MIDI**. Đầu vào được bật vượt quá cái thứ mười sáu thì không được kết nối:
+Cài đặt đánh dấu nó **chưa kết nối**, và nó không gửi gì cho tới khi bạn tắt bớt một cái khác.
+
+## Track nghe đầu vào nào
+
+<At id="ui:arrangement" /> Track nhạc cụ đang bật sẵn thu sẽ chơi, và thu, những gì **Đầu vào MIDI** của nó
+cho qua. Chọn trong menu **Đầu vào MIDI** của track (ở đầu track, hàng I/O của Mixer, hoặc menu bấm chuột
+phải của track):
+
+- **Mọi đầu vào**: mọi thiết bị, bàn phím máy tính, tay cầm và XONE Studio Remote, trên mọi kênh hoặc một
+  **Kênh**.
+- **Một thiết bị** kèm một **Kênh** (tất cả, hoặc 1–16).
+- **Cổng và kênh…**: bất kỳ tổ hợp kênh nào trên bao nhiêu cổng cũng được. Mỗi hàng là một cổng với mười
+  sáu phím kênh; bật những kênh mà track này chơi. Hai bàn phím có thể chơi chung một nhạc cụ (Port A kênh
+  3, Port B kênh 7), hoặc các vùng phím của một bộ điều khiển có thể đi tới các track khác nhau (kênh 3, 7
+  và 11 ở đây, kênh 4 ở track khác). Kênh 7 trên một cổng là lựa chọn riêng, khác với kênh 7 trên cổng
+  khác.
+
+Track thu đúng những gì nó chơi. Bỏ một cổng hay một kênh trong lúc đang giữ nốt thì các nốt đó (và pedal
+sustain của đầu vào đó) dứt ngay, các nốt còn lại vẫn kêu. Cùng một phím giữ trên hai cổng có trong danh
+sách thì chỉ kêu một lần và dứt khi cổng cuối cùng nhả. Cổng chưa kết nối vẫn giữ chỗ trong danh sách,
+hiện theo tên kèm **chưa kết nối**, và chơi lại khi được cắm lại. Khi nhiều track cùng bật sẵn thu, mỗi
+track thu lượt thu riêng từ các đầu vào của nó.
+
+## Chơi synth ngoài
+
+Để chơi một synth phần cứng, một drum machine hay synth phần mềm trong ứng dụng khác từ một track, đặt
+[External MIDI](../../devices/instruments/external-midi/) lên track thay cho nhạc cụ.
+
+## Pitch wheel, aftertouch và MPE
+
+**Pitch wheel**, **aftertouch** và **CC74** của bàn phím tới được các synth và plug-in của XONE Studio: wheel
+bend cả nhạc cụ theo dải bend riêng của synth (2 nửa cung, hoặc **Dải bend** của patch nếu có).
+
+**Bộ điều khiển MPE** (Seaboard, LinnStrument, Osmose, Sensel và các loại tương tự) cho mỗi nốt một kênh
+riêng, nên mỗi ngón tay tự bend, nhấn và trượt nốt của mình. XONE Studio hiểu MPE ngay: kênh 2–16 mỗi kênh
+mang một nốt, kênh 1 vẫn là bàn phím thường. Các synth sau chơi được biểu cảm theo từng nốt:
+
+| Synth | Bend | Nhấn (pressure) | Trượt (CC74) |
+|---|---|---|---|
+| [Synth](../../devices/instruments/synth/), [Volt](../../devices/instruments/volt/) | Cao độ của nốt | To hơn, filter mở | Filter cutoff |
+| [Aurora](../../devices/instruments/aurora/) | Cao độ của nốt | To hơn, filter mở | Vị trí wavetable |
+| [Operator](../../devices/instruments/operator/) | Cao độ của nốt | To hơn, FM nhiều hơn | Độ sâu FM |
+| [Pentad](../../devices/instruments/pentad/) | Cao độ của nốt | Poly aftertouch: to hơn, filter mở theo **Aftertouch Cutoff** | Filter cutoff |
+| [Physical](../../devices/instruments/physical/) | Chỉnh lại cao độ thân đang ngân | Kéo vĩ lên nó: nốt giữ thì ngân mãi | Ngân dài bao lâu |
+| [Keys](../../devices/instruments/keys/) | Chỉnh lại cao độ thanh tine | Đẩy tine mạnh hơn vào pickup, tiếng gắt hơn | Dời độ đối xứng của pickup |
+
+Instrument Rack chuyển biểu cảm xuống các chain. Plug-in nhận mọi controller (wheel, channel pressure,
+polyphonic aftertouch, pedal sustain và mọi CC khác, nên plug-in piano có thể nửa pedal) nhưng không nhận
+bend theo từng nốt. Tắt MPE, hoặc đổi dải bend theo từng nốt, ở [Cài đặt ▸ MIDI](../../preferences/midi/);
+bộ điều khiển tự báo dải bend của nó thì dải đó được ưu tiên. Khi [thu](../../editing/recording/), mỗi nốt
+giữ bend, nhấn và trượt của nó: lượt thu phát lại đúng như bạn chơi, biểu cảm đi theo nốt khi bạn dời,
+sao chép hay quantize nó, và [piano roll](../../editing/piano-roll/#mpe-đã-thu) vẽ nó ra. Pitch wheel,
+channel pressure, pedal sustain và các controller khác được thu vào clip cùng các nốt.
+
+**Pedal sustain** của bàn phím (CC64) chạy trên mọi nhạc cụ giai điệu có sẵn: khi pedal đang đạp, các phím
+đã nhả vẫn kêu, và được nhả khi nhấc pedal. Đánh lại một phím đang giữ thì nốt chạy lại từ đầu.
+[Keys](../../devices/instruments/keys/) và [Mosaic](../../devices/instruments/mosaic/) tự mô phỏng pedal,
+plug-in nhận pedal, còn trống ([Drum Rack](../../devices/racks/drum-rack/), [Rhythm](../../devices/instruments/rhythm/))
+bỏ qua nó. Pedal thu hoặc vẽ trong clip cũng làm y như vậy khi phát lại.
+
+## Không có bàn phím MIDI? Dùng bàn phím máy tính
+
+| Phím | Chơi |
+|---|---|
+| <Kbd>A</Kbd> <Kbd>S</Kbd> <Kbd>D</Kbd> <Kbd>F</Kbd> <Kbd>G</Kbd> <Kbd>H</Kbd> <Kbd>J</Kbd> <Kbd>K</Kbd> | Phím trắng, từ C4 |
+| <Kbd>W</Kbd> <Kbd>E</Kbd> · <Kbd>T</Kbd> <Kbd>Y</Kbd> <Kbd>U</Kbd> | Phím đen |
+| <Kbd>Z</Kbd> / <Kbd>X</Kbd> | Xuống / lên quãng tám |
+| <Kbd>C</Kbd> / <Kbd>V</Kbd> | Giảm / tăng velocity |
+
+Vẫn chơi được cả khi cửa sổ plug-in đang được chọn. Phím đang nhấn sáng lên trên piano roll.
+
+## Núm và cần gạt
+
+Để núm, cần gạt và pad của bộ điều khiển chỉnh được các điều khiển của XONE Studio, dùng
+[MIDI Learn](../midi-learn/). Tay cầm và điện thoại cũng chơi và điều khiển được XONE Studio, xem
+[Tay cầm](../gamepads/) và [XONE Studio Remote](../nota-remote/).

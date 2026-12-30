@@ -1,0 +1,82 @@
+---
+title: "Consort"
+description: "Synth bán modular paraphonic — bốn oscillator, filter ladder kép, hai envelope, một LFO, sequencer 16 step kiêm arpeggiator, delay analog và patch bay mười hai dây."
+sidebar:
+  order: 14
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/consort/Consort.h
+  - src/managed/Nota.App/DeviceCards/Instruments/ConsortInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Consort là synth bán modular theo tinh thần một chiếc Moog paraphonic bốn oscillator. Nó chơi như một
+synth mono lớn, như hai hoặc bốn giọng dùng chung một filter, hoặc như một polysynth thật — và một
+**patch bay** cho phép đấu lại bằng dây.
+
+<Shot id="devices/instruments/consort/card" alt="Consort, tab Osc · Mix" />
+
+**Đường tín hiệu:** VCO 1–4 (2 sync theo 1, 4 theo 3) + noise + EXT → mixer (có drive) → hai filter
+ladder → VCA → delay analog. Env 1 → cutoff, Env 2 → VCA, LFO → pitch, cutoff, PWM.
+
+## Giọng
+
+| Chế độ | Cách chơi |
+|---|---|
+| **Mono** | Cả bốn oscillator chơi một nốt |
+| **Duo** | Oscillator 1 + 2 và 3 + 4, mỗi cặp nhận một nốt |
+| **Para** | Mỗi oscillator nhận một nốt riêng — paraphony: chúng dùng chung một filter, VCA và các envelope |
+| **True poly (16)** | Một công tắc: 16 giọng đầy đủ, mỗi giọng có bốn oscillator, hai filter và hai envelope |
+
+**Multi trig** kích lại các envelope dùng chung ở mỗi nốt; **Unison detune** nhân đôi các nốt đang giữ
+lên các oscillator đang rảnh, lệch cao độ. Cả ba công tắc nằm ở tab **Voices** của bảng bên phải.
+**Glide** cho từng oscillator: **LCR** (tốc độ cố định), **LCT** (thời gian cố định) hoặc **EXP**, tuỳ
+chọn chỉ khi chơi legato.
+
+## Các tab
+
+| Tab | Có gì |
+|---|---|
+| **Osc · Mix** | Bốn oscillator — quãng tám, cao độ, dạng sóng, pulse width, sync — và mixer có noise và drive |
+| **Filters · Env** | **Ladder kép**: **HP/LP ser** (nối tiếp), **LP/LP st** hoặc **HP/LP st** (song song stereo), cutoff, resonance, khoảng cách, bám phím (0, ½, 1); envelope filter và envelope biên độ |
+| **LFO · Delay** | LFO (sáu dạng sóng; tới mọi oscillator hoặc 2 + 4) và **delay analog** — mô phỏng bucket-brigade (**BBD**: càng dài càng tối, có tiếng thở của compander và tiếng xì), **Ping** hoặc **Stereo**, hoặc đường **Digital** sạch |
+| **Seq** | Sequencer 16 step kiêm arpeggiator — xem bên dưới |
+| **Patch** | Patch bay — xem bên dưới |
+
+<Shot id="devices/instruments/consort/filters-env" alt="Consort, tab Filters · Env" />
+
+## Sequencer và arpeggiator
+
+<Shot id="devices/instruments/consort/seq" alt="Consort, tab Seq" />
+
+**Off**, **Seq** hoặc **Arp**. Mười sáu step, mỗi step là một nốt, một **ratchet** (×2, ×3, ×4), một
+dấu nối hoặc một dấu lặng, ±24 nửa cung; tốc độ 1/4 tới 1/32 có swing; thứ tự **Fwd**, **Back** hoặc
+**Rnd**; latch. Ở Seq, bàn phím dịch giọng sequence; ở Arp, nó đi qua hợp âm đang giữ trên 1, 2 hoặc 3
+quãng tám, và các loại step vẫn nắn tiết tấu. Nó khoá theo lưới khi đang phát.
+
+## Patch bay
+
+<Shot id="devices/instruments/consort/patch" alt="Consort, tab Patch với ma trận dây" />
+
+<At id="ui:device.instruments.consort" /> Mười hai **dây**, mỗi dây có một nguồn, một đích và độ sâu ±. Nguồn gồm các oscillator, filter,
+noise, LFO, hai envelope, cao độ phím, gate và velocity, aftertouch, mod wheel, pitch, gate và clock
+của sequencer, hai bộ suy giảm và một nút cộng. Đích gồm pitch, PWM, cutoff, resonance, VCA, delay và
+tốc độ LFO — cùng các đầu vào **normalled** (gate envelope, filter in, VCA in, EXT in), nơi một dây sẽ
+ngắt kết nối mặc định. Cho phép vòng feedback.
+
+Tab Patch hiện các dây dưới dạng ma trận nguồn × đích và dạng dải jack; hàng **Patch bay** dưới thẻ
+liệt kê các dây đang dùng và mở một lớp phủ toàn thẻ với mọi jack. Kéo từ jack này sang jack kia để
+đấu dây; <Kbd>⌥</Kbd>-bấm vào một jack để rút các dây của nó.
+
+## Preset
+
+28 preset có sẵn: pad và hợp âm (**Stereo Consort**, **Para Strings**, **Spread Voicing**, **Duo
+Sync Pad**, **Poly Pad**, **Glass Chords**, **Poly Keys**), bass (**Ladder Bass**, **Deep Sub**,
+**Feedback Growl**, **FM Growl**), lead (**Duo Fifths**, **Unison Lead**, **Sync Lead**, **Ladder
+Whistle**, **Wheel Wah**), sequence (**Ratchet Run**, **Acid Run**, **Arp Cascade**, **Random Arp**,
+**Latch Sequence**, **Trance Gate**) và patch (**Patched Drift**, **Ring Bells**, **Wind Noise**,
+**Touch Stereo**, **Delay Warp**).

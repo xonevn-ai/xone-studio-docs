@@ -1,0 +1,193 @@
+---
+title: "Color"
+description: "Bộ xử lý color-bass trên phổ: sửa cao độ theo nửa cung, dàn cộng hưởng bell đã chỉnh tông, bảo vệ transient, gate phổ và bám nốt MIDI."
+sidebar:
+  order: 27
+since: "0.61.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/color/Color.h
+  - src/native/nota.engine/modules/devices/src/effects/color/Color.cpp
+  - src/native/nota.engine/modules/devices/src/effects/color/ColorDsp.cpp
+  - src/native/nota.engine/modules/devices/src/effects/color/ColorHelpers.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ColorDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.color" /> Color biến âm thanh nhiễu, gằn hoặc không rõ cao độ — nhất là bass dubstep và color-bass, texture và foley — thành hợp âm có hài âm, khoá theo một âm giai hoặc theo nốt MIDI của một track khác. Nó tách tín hiệu ra một dải để xử lý, đẩy nhẹ phần năng lượng nằm ngoài âm giai sang các nốt kề trong âm giai, làm dày các nốt đích bằng một dàn bell cộng hưởng đã chỉnh tông, và giữ nguyên tiếng đánh của trống và bass để transient vẫn chắc.
+
+<Shot id="devices/audio-effects/color/card" alt="Color (L): phổ Dry và Đã chỉnh tông theo thời gian thực, hai mốc cắt Low và High kéo được, cỡ FFT và độ trễ, bàn phím piano và đủ bộ điều khiển" />
+
+**Bố cục:** đồ thị **Phổ** chiếm phần trên của thẻ, có hai vạch cắt **Low** và **High** kéo được, cùng lớp **Dry** / **Đã chỉnh tông** chồng lên nhau. Ngay dưới là **Mute low**, ô chọn cỡ **FFT** kèm số đo tổng độ trễ, và **Mute high**. Phần điều khiển cỡ **L** có ô chọn nốt gốc / âm giai, nút nguồn nốt **MIDI** và bàn phím piano 12 nốt ở bên trái; bên phải là hai hàng núm xử lý (hàng trên: **Amount**, **Resonance**, **Decay**, **Low**, **High**, **Output**, **Mix**; hàng dưới: **Morph**, **Gate**, **Gate threshold**, **Bật/Tắt Pre**, **Pre pitch**, **Post pitch**). Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**, chỉ giữ phổ, hai nút tắt dải bên, hàng FFT/độ trễ, bàn phím thu gọn, **Amount**, **Resonance** và **Mix**.
+
+<Shot id="devices/audio-effects/color/mini" alt="Color (S): bố cục gọn với phổ trực tiếp, số đo FFT, bàn phím nhỏ, Amount, Resonance và Mix" />
+
+## Đường tín hiệu và kiến trúc DSP
+
+Color chạy một engine **HQ** duy nhất, kết hợp dàn filter IIR trong miền thời gian với xử lý phase vocoder STFT bước nhảy một phần tư:
+
+```text
+Input (L/R)
+  └─ LR4 crossover (Low / High)
+       ├─ Low & High bands ──► delay-aligned sidebands ──► Mute low / Mute high ──┐
+       └─ Mid band                                                                │
+            └─ [optional] Pre pitch (STFT ±100 ct)                                │
+                 ├─ Transient & dynamics detectors ──────────────────────┐        │
+                 └─ Input notch bank (Q = 16, DF2T)                      │        │
+                      ├─ dry mid ────────────────────────────────────┐   │        │
+                      └─ out-of-scale (down / up)                    │   │        │
+                           └─ 2× STFT phase vocoders (−1/+1 st)      │   │        │
+                                └─ [optional] Morph shaping ─────────┤   │        │
+                                                                     ▼   ▼        │
+                                                       Reject notch bank (Q=12.5) │
+                                                                     │            │
+                                                       Tuned bell resonator (≤80) │
+                                                                     │            │
+                                                       [optional] Spectral Gate   │
+                                                                     ▼            ▼
+                                                       Mix (Dry + Wet + Sidebands) → Output gain
+```
+
+### Chia dải và dải bên
+
+Hai filter Butterworth bậc 2 nối tiếp (độ dốc 24 dB/oct kiểu Linkwitz–Riley) chia đầu vào thành **Low** (`< Low`), dải **Mid** được xử lý (`Low–High`) và **High** (`> High`). Dải thấp và dải cao không xử lý được làm trễ khớp đúng độ trễ STFT rồi cộng lại với dải đã xử lý ở **Mix**. Bật **Mute low** hoặc **Mute high** sẽ rút êm các dải bên đó khỏi đường wet trong 10 ms, để tách riêng phần lõi đã nhuộm màu hoặc dẹp tiếng sub-bass đục.
+
+### Phân loại nốt và tách bằng notch
+
+Mỗi lớp cao độ nằm ngoài mặt nạ nốt đang bật được gán cho nốt kề gần nhất trong âm giai:
+
+- **Nhánh xuống (`down`):** nốt ngoài âm giai có nốt trong âm giai ở ngay dưới nửa cung được notch ra khỏi dải mid và đưa vào phase vocoder dịch xuống (tỉ lệ `242 / 256`, ≈ −97,4 ct).
+- **Nhánh lên (`up`):** các nốt ngoài âm giai còn lại có nốt trong âm giai ở ngay trên nửa cung được đưa vào phase vocoder dịch lên (tỉ lệ `271 / 256`, ≈ +98,6 ct).
+- **Dải chung (`common`):** nốt trong âm giai và những nốt ngoài âm giai đứng lẻ, không có nốt kề nào trong âm giai, đi thẳng qua dàn notch **dùng chung**.
+
+Mỗi filter nốt dùng **hai khâu biquad Direct Form II Transposed (DF2T) nối tiếp** (xử lý SIMD độ chính xác kép), chỉnh tông trên các nốt MIDI 36–151 (C2–G11), tối đa **80 nốt hoạt động** trong khoảng `Low / 1.8` đến `High × 1.8` (và dưới `0.49 × sample rate`). Các notch tách đầu vào dùng `Q = 16`.
+
+### Dịch bằng phase vocoder và đặt lại khi có onset
+
+Nhánh **down** và **up** mỗi nhánh chạy một **phase vocoder STFT** stereo, dùng cửa sổ `sqrt-Hann` tuần hoàn chồng 75 % (bước nhảy một phần tư) và lấy mẫu lại bậc ba trong miền thời gian. Một **bộ dò onset RMS 8 ms** canh từng nhánh: khi năng lượng tăng vọt (`rise > 0.001` và `rise > 8 × envelope`, khoảng nghỉ 80 ms), pha tổng hợp được đặt lại về pha phân tích để tiếng đánh không bị nhoè.
+
+Khi **Morph** trên 0 %, Color chạy thêm một lượt phân tích STFT trên dải dry và kéo biên độ của phần đã dịch về gần phổ dry (gain mỗi bin tối đa `16×`), giúp các tần số đã dịch hoà tự nhiên vào âm sắc gốc.
+
+### Notch loại bỏ và bell cộng hưởng đã chỉnh tông
+
+Sau khi cộng phần sửa đã dịch trở lại dải mid (theo mặt nạ sửa của envelope nhanh/chậm và **Amount**), mọi lớp cao độ ngoài âm giai đi qua một **dàn notch loại bỏ** (`Q = 12.5`, hai khâu DF2T nối tiếp cho mỗi nốt), có gain bù tự động `1 + 1.9 × (outCount − 1) dB`.
+
+Khi **Resonance** trên 0 %, tín hiệu tiếp tục qua một **dàn bell cộng hưởng dạng peaking** chỉnh theo các nốt trong âm giai đang bật:
+
+- **Q:** `(18 + r) × Decay / 0.12`, với `r = Resonance^1.737` (nên resonance 50 % cho `r = 0.3`).
+- **Gain bell:** `1 + 5 × r`, giảm dần về `1.0` ở hai mép ngoài của dải (`Low / 1.8` và `High × 1.8`).
+- **Bù tự động:** `-34 × r^0.661 × 0.7 × (1 + (inCount − 1) / 11) dB`, chặn đầu ra vọt lên khi hợp âm dày ngân vang.
+
+### Bảo vệ transient
+
+Một bộ dò riêng trên tín hiệu dry (bandpass Butterworth 100 Hz – 3 kHz) canh các tiếng đánh gắt. Khi đỉnh vượt 10 lần envelope đã làm mượt, một đoạn dốc căn bậc hai 2,5 ms tạm hạ **Amount**, rồi hồi lại theo cực release 88 ms, để tiếng trống và transient của tiếng gằn đi qua nguyên vẹn trước khi lớp màu dâng trở lại.
+
+### Spectral Gate
+
+Khi bật **Gate**, một STFT bước nhảy một phần tư thứ hai xử lý toàn bộ dải wet đã xong và so từng bin FFT của phổ **dry** với **Gate threshold**. Bin nào dưới ngưỡng thì đóng êm (mở 5 ms, đóng 50 ms). Vì gate chạy trên cả dải wet, nó làm gọn cả phần đã dịch lẫn đuôi cộng hưởng, và thêm độ trễ **một cửa sổ FFT**. Khi cả 12 nốt đều bật hoặc không chọn nốt nào, Gate tự tạm tắt nhưng vẫn giữ Pre pitch và việc tắt dải bên.
+
+### Pre pitch và Post pitch
+
+- **Bật/Tắt Pre** bật một bộ dịch cao độ phase vocoder STFT riêng (**Pre pitch**, ±100 ct) **trước** bước chỉnh tông. Nhờ vậy có thể đẩy cả tiếng bass gằn vào đúng tông trước khi nó chạm notch và bộ cộng hưởng. Bật nó sẽ thêm độ trễ (`clamp(pow2(round(0.036 × sr)), 512, 8192)` sample — **2048 sample** / ~46,4 ms ở 44,1 kHz).
+- **Post pitch** (±100 ct, bước 0,05 ct) tinh chỉnh tần số đích của notch và bộ cộng hưởng mà **không thêm độ trễ**.
+
+### Phổ trực tiếp hai tốc độ
+
+Màn **Phổ** vẽ **512 bin chia theo thang log** từ 40 Hz đến 20 kHz, phần năng lượng **Dry** nằm sau phần **Đã chỉnh tông** (đã xử lý):
+
+- Dưới 400 Hz nó crossfade (`250–400 Hz`) sang một **FFT bass giảm mẫu qua Butterworth bậc 6** với cửa sổ 180 ms, tách cao độ rõ cho các âm cơ bản sub-bass.
+- Trên 250 Hz nó hoà sang **FFT ngắn 1024 sample** để phản hồi transient nhanh ở dải trung và dải cao.
+
+Kéo một trong hai vạch đứt nét để chỉnh thẳng **Low** hoặc **High**; bấm đúp hoặc <Kbd>Alt</Kbd>-bấm vào vạch để đưa nó về mặc định.
+
+## Nốt và bám MIDI
+
+Chọn **Root** (`C`–`B`) và **Scale** (**Trưởng**, **Thứ**, **Ngũ cung trưởng**, **Ngũ cung thứ** hoặc **Tuỳ chỉnh**), hoặc bấm từng phím trên bàn phím piano 12 nốt để bật / tắt lớp cao độ (bấm bất kỳ phím nào cũng tự chuyển **Scale** sang **Tuỳ chỉnh**).
+
+<Shot id="devices/audio-effects/color/midi" alt="Color bám theo hợp âm MIDI của một track Instrument, nguồn Keys đang bật và các nốt của hợp âm sáng trên bàn phím" />
+
+Bấm nút **MIDI** phía trên bàn phím để chọn một track Instrument khác làm **Nguồn nốt**:
+
+- Color bám theo các nốt Arrangement và MIDI đang chơi của track đó, **sau các hiệu ứng MIDI** của nó.
+- Khi hợp âm đổi, một bộ xử lý hai đường chuẩn bị hợp âm mới ở điểm lệch đầu vào rồi crossfade trong **một bước nhảy FFT** (trễ một cửa sổ FFT để khớp với đường âm thanh), nên đổi hợp âm nhanh cũng không bị tiếng click.
+- Các nốt MIDI đang chơi sáng lên trên bàn phím, và không bấm tay được cho tới khi chuyển về **Thủ công**.
+- Khi mọi nốt được nhả, lớp màu tắt dần êm.
+
+## Bộ điều khiển
+
+### Tông và âm giai
+
+| Điều khiển | Khoảng / Lựa chọn | Tác dụng |
+|---|---|---|
+| **Root** | C – B | Nốt gốc cho các âm giai có sẵn (ẩn khi đang bám MIDI) |
+| **Scale** | Trưởng, Thứ, Ngũ cung trưởng, Ngũ cung thứ, Tuỳ chỉnh | Mặt nạ lớp cao độ có sẵn; mặc định là **Đô thứ (C Minor)** |
+| **MIDI / Track** | Thủ công hoặc một track Instrument bất kỳ | Chuyển giữa nốt âm giai chọn tay và bám nốt MIDI trực tiếp |
+| **Phím piano** | C – B (12 công tắc) | Bật hoặc tắt từng lớp cao độ; ở chế độ MIDI thì hiện các nốt MIDI đang chơi |
+
+### Hàng chính
+
+| Điều khiển | Khoảng (mặc định) | Tác dụng |
+|---|---|---|
+| **Amount** | 0–100 % (100 %) | Trộn giữa dải mid thô và dải mid đã chỉnh tông + cộng hưởng (tự hạ khi có transient) |
+| **Resonance** | 0–100 % (25 %) | Độ mạnh và Q của dàn bell cộng hưởng trên các nốt trong âm giai |
+| **Decay** | 20–1000 ms (120 ms) | Co giãn Q của bộ cộng hưởng — giá trị dài cho đuôi ngân dày và lấp lánh |
+| **Low** | 40 Hz – 2 kHz (150 Hz) | Mép dưới của dải được xử lý (crossover bậc 4); kéo được ngay trên phổ |
+| **High** | 1–20 kHz (8 kHz) | Mép trên của dải được xử lý (luôn ít nhất `2 × Low`); kéo được ngay trên phổ |
+| **Output** | −24 đến +12 dB (0 dB) | Chỉnh mức đầu ra cuối cùng |
+| **Mix** | 0–100 % (100 %) | Tỉ lệ dry/wet giữa đầu vào đã khớp độ trễ và đầu ra đã xử lý |
+
+### Hàng phổ và cao độ
+
+| Điều khiển | Khoảng (mặc định) | Tác dụng |
+|---|---|---|
+| **Morph** | 0–100 % (0 %) | Kéo biên độ phần đã dịch về gần phổ dry để âm sắc hoà sạch hơn |
+| **Gate** | Tắt / Bật (Tắt) | Bật Spectral Gate STFT theo tín hiệu dry trên toàn dải wet (+1 cửa sổ FFT độ trễ) |
+| **Gate threshold** | −80 đến 0 dBFS (−60 dBFS) | Ngưỡng của từng bin; dưới ngưỡng thì Spectral Gate đóng |
+| **Bật/Tắt Pre** | Tắt / Bật (Tắt) | Bật bộ dịch cao độ STFT trước bước chỉnh tông (thêm độ trễ) |
+| **Pre pitch** | −100 đến +100 ct (0 ct) | Dịch cao độ dải mid trước khi vào bước chỉnh tông |
+| **Post pitch** | −100 đến +100 ct (0 ct) | Tinh chỉnh tần số đích của notch và bộ cộng hưởng (không thêm độ trễ) |
+
+### Hàng dưới phổ
+
+| Điều khiển | Lựa chọn / Mặc định | Tác dụng |
+|---|---|---|
+| **Mute low** | Tắt / Bật (Tắt) | Tắt tiếng các tần số dưới **Low** trong tín hiệu wet |
+| **Cỡ FFT** | **512**, **1024** (mặc định), **2048** | Cỡ cửa sổ STFT khi xử lý — nhỏ thì nhịp gọn hơn, lớn thì tách tần số thấp nét hơn; đổi được ngay khi đang chạy, bù độ trễ (PDC) tự động |
+| **Số đo độ trễ** | ms | Tổng độ trễ hiện tại, gồm cửa sổ FFT, **Gate** và **Bật/Tắt Pre** |
+| **Mute high** | Tắt / Bật (Tắt) | Tắt tiếng các tần số trên **High** trong tín hiệu wet |
+
+## Bảng độ trễ (ở 44,1 kHz)
+
+| Cỡ FFT | Cơ bản | Có Gate | Có Pre | Có Gate + Pre |
+|---:|---:|---:|---:|---:|
+| **512** | 512 spl (11.6 ms) | 1024 spl (23.2 ms) | 2560 spl (58.0 ms) | 3072 spl (69.7 ms) |
+| **1024** (mặc định) | 1024 spl (23.2 ms) | 2048 spl (46.4 ms) | 3072 spl (69.7 ms) | 4096 spl (92.9 ms) |
+| **2048** | 2048 spl (46.4 ms) | 4096 spl (92.9 ms) | 4096 spl (92.9 ms) | 6144 spl (139.3 ms) |
+
+Ở tần số lấy mẫu cao hơn, bộ dịch trước chọn luỹ thừa của 2 kế tiếp gần `36 ms` (tối đa `8192` sample). Đổi **Cỡ FFT**, **Gate** hoặc **Bật/Tắt Pre** thì bù độ trễ của máy chủ được cập nhật tự động.
+
+## Preset
+
+Sáu preset có sẵn trong nhóm **Color bass**:
+
+- **Gentle tuning** — **Amount** tối đa, **Resonance** nhẹ (10 %), **Mix** song song (50 %) để nắn cao độ tự nhiên.
+- **Color bass** — **Resonance** mạnh (65 %) với **Mix** 100 % cho hợp âm melodic dubstep kinh điển.
+- **Short chord** — **Decay** ngắn với mặt nạ cao độ tuỳ chỉnh hợp âm thứ bảy (C, D#, G, A#).
+- **Tight bass** — **Resonance** vừa phải (18 %), **Decay** ngắn, **Morph** (12 %) và bật **Gate** để đuôi sạch.
+- **Clear growl** — dải tập trung với **Morph** (23 %) và **Decay** cân bằng (42 %) để formant của tiếng gằn vẫn rõ.
+- **Spacious resonance** — **Decay** dài (88 %) và **Resonance** cao (80 %) cho đám hài âm trong như thuỷ tinh, ngân vang.
+
+## Mẹo
+
+- **Melodic dubstep kinh điển:** đặt Color lên một tiếng bass gằn đã méo, chọn track **Keys** hoặc **Chords** của bài trong **MIDI**, đẩy **Resonance** lên 60–80 % và nâng **Low** lên khoảng 150–250 Hz để âm cơ bản sub-bass vẫn sạch.
+- **Làm gọn đuôi nhiễu:** bật **Gate** và nâng **Gate threshold** cho tới khi khoảng lặng giữa các nốt im hẳn mà các tiếng đánh vẫn ngân rõ.
+- **Sửa sample lệch tông trước khi nhuộm màu:** bật **Bật/Tắt Pre** và nắn **Pre pitch** tới ±100 ct; dùng **Post pitch** để tinh chỉnh nhỏ hoặc canh theo A=432 Hz mà không thêm độ trễ.
+- **Nghe riêng lớp màu:** bật **Mute low** và **Mute high** trên một track return song song để chỉ phủ phần trung âm đã hoà âm lên trên tiếng bass gốc.
+
+## Dành cho agent
+
+Qua MCP, Color là hiệu ứng âm thanh **kind 27**. Chọn track làm nguồn nốt MIDI bằng `set_device_sidechain`. Lưu ý **Cỡ FFT** mang cờ `kParamNoPreset`, nên nạp preset vẫn giữ thiết lập độ trễ của phiên làm việc.

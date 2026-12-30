@@ -1,0 +1,218 @@
+---
+title: Track
+description: Track nhạc cụ, audio, return và group — thêm, chọn, tô màu, gom group, định tuyến và freeze.
+sidebar:
+  order: 4
+updated: "0.62.2"
+status: done
+sources:
+  - src/managed/Nota.App/CueKey.cs
+  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/ArrangementView.Tracks.cs
+  - src/managed/Nota.App/ArrangementView.Groups.cs
+  - src/managed/Nota.App/Controls/GroupTrayLayer.cs
+  - src/managed/Nota.Presentation/GroupTrayLayout.cs
+  - src/managed/Nota.App/ArrangementView.Link.cs
+  - src/managed/Nota.Presentation/TrackArm.cs
+  - src/managed/Nota.App/TrackNames.cs
+  - src/managed/Nota.App/MainWindow.Freeze.cs
+  - src/managed/Nota.App/MainWindow.LiveFreeze.cs
+  - src/managed/Nota.App/MainWindow.Recent.cs
+  - src/managed/Nota.App/ArrangementView.Sizing.cs
+  - src/managed/Nota.App/MenuKit.cs
+  - src/managed/Nota.App/MenuKit.Rows.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+## Các loại track
+
+| Track | Chứa | Phát qua |
+|---|---|---|
+| **Nhạc cụ** | Clip MIDI | Một nhạc cụ — có sẵn hoặc plug-in — rồi tới các hiệu ứng của nó |
+| **Audio** | Clip audio | Các hiệu ứng của nó |
+| **Return** | Không chứa gì — nó nhận **send** từ các track khác | Các hiệu ứng của nó (một reverb hay delay dùng chung) |
+| **Group** | Các track khác, gập bên dưới nó | Các hiệu ứng của nó, như một submix của các track bên trong |
+| **Master** | Tổng của mọi thứ | Ra loa của bạn |
+
+<At id="none" /> Track return và master nằm ở cuối Arrangement, bên dưới các track cuộn được.
+Mỗi hàng này có một đồng hồ mức và một cần gạt âm lượng ghi giá trị bằng dB — vặn send lên
+là thấy đồng hồ của return nhảy, hoặc hạ một return mà không cần mở Mixer.
+Bấm đúp vào cần gạt để đặt lại về 0 dB.
+
+## Thêm track
+
+- <At id="ui:browser.tab.instruments" /> **Bấm đúp vào một nhạc cụ** trong Browser — được một track nhạc cụ mới với nhạc cụ đó
+  và một clip trống dài một ô nhịp. Nếu đang chọn một track nhạc cụ, nhạc cụ đó sẽ
+  **thay** nhạc cụ của track (clip và hiệu ứng giữ nguyên, và Hoàn tác đưa nhạc cụ cũ
+  trở lại), nên bạn thử liền được nhiều nhạc cụ cho cùng một phần. Giữ **⌥** (Alt trên Windows
+  và Linux) khi bấm đúp để luôn tạo track mới. Rack không bao giờ bị thay theo cách
+  này.
+- <At id="ui:arrangement" /> **Kéo** một nhạc cụ, sample hay loop từ Browser thả vào khoảng trống bên dưới các
+  track. Thả lên một track nhạc cụ có sẵn thì nhạc cụ đó **thay** nhạc cụ của
+  track; sample thả lên track audio sẽ nằm trên track đó.
+- **Bấm chuột phải** vào khoảng trống bên dưới các track — **Thêm track nhạc cụ**, **Thêm track
+  audio**, **Thêm track return**. Menu riêng của một track có các mục tương tự trong **Thêm track**
+  (**Nhạc cụ**, **Audio**, **Return**): track mới đặt ngay sau nó (hoặc bên trong nó,
+  nếu đó là group).
+- **Thêm track ▸ Gần đây** liệt kê năm nhạc cụ bạn thêm gần nhất — có sẵn hay
+  plug-in, từ Browser, menu hay trợ lý AI. Bấm vào một nhạc cụ để có track mới với nhạc cụ đó
+  ngay sau track bạn đã bấm. Danh sách này là của bạn, không phải của dự án; plug-in
+  đã gỡ cài đặt sẽ rời danh sách cho tới khi bạn cài lại.
+
+## Đầu track
+
+<Shot id="start-here/main-window" alt="Arrangement với group Rhythm, các track Drums, Bass, Keys, Lead và Texture" />
+
+<At id="ui:arrangement" /> Mỗi đầu track có hai hàng, đồng hồ mức của track chạy dọc mép phải. Hàng đầu mang
+tên và loại track, cùng:
+
+- **M** mute và **S** solo,
+- phím **Cue** (tai nghe), cạnh **S**, khi bạn dùng một đầu ra Cue — nó đưa track vào
+  [bản mix Cue](../../views/mixer/#cue-bản-mix-của-riêng-bạn) riêng của bạn. Trên track audio, phím
+  tai nghe sau nút bật sẵn thu là **nghe trực tiếp** đầu vào, không phải Cue,
+- **●** bật sẵn thu — track sẽ thu khi bạn bấm Thu, và track nhạc cụ đã bật sẵn thu sẽ phát
+  các nốt từ bàn phím của bạn. Một lần bấm chỉ bật sẵn thu riêng track đó, chọn một track nhạc cụ cũng vậy;
+  <Kbd>⌘</Kbd>-bấm để bật nhiều track.
+
+Hàng thứ hai chứa:
+
+- thanh **âm lượng**, ghi giá trị dB bên trong,
+- núm **pan**, giá trị ghi bên cạnh — kéo lên hoặc xuống để xoay,
+- đầu vào — với track audio là đầu vào phần cứng; với track nhạc cụ là **MIDI từ**
+  một track nhạc cụ khác (chồng tiếng — xem bên dưới).
+
+Bấm đúp vào âm lượng hoặc pan để đặt lại. Hàng **Thu gọn** chỉ hiện hàng đầu;
+khi đó âm lượng, pan và đầu vào nằm trong Mixer và menu track.
+
+Hàng **Lớn** còn hiện **send** của track: mỗi track return một thanh, hai thanh một hàng, nhiều
+tới mức chiều cao cho phép. Mỗi thanh ghi chữ cái và màu của return
+(rê chuột lên để xem tên return) và hiện lượng send bên trong, "–" khi không send gì.
+Kéo thanh để đặt send, bấm đúp để đưa về không, hoặc <Kbd>⌥</Kbd>-bấm
+để gõ giá trị. Track return không có send, nên đầu track của chúng không hiện thanh nào.
+
+Kéo đầu track ở chỗ tên để di chuyển track. Thiết bị của track đang chọn mở ở bảng
+dưới cùng.
+
+Track thấp chỉ giữ tên và **M** / **S** / **●** trên một dòng; track cao cho
+đầu vào, cần gạt và pan mỗi thứ một hàng. Kéo mép dưới của track để đổi chiều cao —
+xem [Cỡ track](../../views/arrangement/#kích-thước-track).
+
+## Chọn nhiều track
+
+<At id="ui:arrangement" /> Bấm một đầu track, rồi <Kbd>⇧</Kbd>-bấm một đầu track khác để chọn mọi track ở giữa (theo
+chiều nào cũng được); <Kbd>⌘</Kbd>-bấm thêm hoặc bỏ từng track (hoặc bấm một đầu track rồi
+nhấn <Kbd>⌘ A</Kbd> để chọn tất cả).
+Sau đó <Kbd>⌘ C</Kbd> <Kbd>⌘ X</Kbd> <Kbd>⌘ V</Kbd> để chép, cắt và dán, <Kbd>⌘ D</Kbd>
+nhân đôi và <Kbd>Delete</Kbd> xoá chúng — mỗi việc là một bước hoàn tác. Bấm chuột phải vào
+vùng chọn để tô màu, đổi cỡ, freeze hay gom group tất cả cùng lúc.
+
+## Menu track: tên, màu, chiều cao
+
+<At id="ui:arrangement" /> Bấm chuột phải vào đầu track để mở menu track. Dòng trên cùng ghi tên track, loại
+và vị trí của nó (**Audio · 3**); với một vùng chọn thì ghi **3 track**.
+
+- **Màu** — bấm vào một ô màu ngay trong menu: chín họ màu, mỗi họ có một sắc gốc, một sắc sáng
+  và một sắc tối, cùng **Auto**. Màu hiện tại được viền. Track bạn chưa tô màu
+  lấy màu của group, mỗi track anh em một sắc, nên cả group đọc như một họ màu; ngoài
+  group, track mới lấy màu theo một thứ tự giữ cho các track cạnh nhau khác màu.
+- **Chiều cao** — **Thu gọn**, **Chuẩn** hoặc **Lớn**. <Kbd>⌥</Kbd>-bấm (Alt trên Windows và
+  Linux) để đổi cỡ mọi track cùng lúc. Bạn cũng có thể kéo mép dưới của track.
+- **Đổi tên…** đặt tên cho track; trước khi đặt, track nhạc cụ mang tên nhạc cụ của
+  nó còn track audio là "Audio" kèm số thứ tự. Bạn cũng có thể bấm đúp vào tên ở
+  đầu track trong Arrangement rồi gõ: <Kbd>Return</Kbd> đổi tên track, <Kbd>⇧ Return</Kbd>
+  đặt tên mới cho cả các clip của nó, <Kbd>Esc</Kbd> để huỷ.
+- **Hiện trong Modular** mở [khung Modular](../../views/modular/) cho track này (không dùng cho
+  master). Menu cột của khung Session cũng có mục này.
+
+Các lệnh có lựa chọn hiện tại — **Thu đầu vào**, **MIDI từ** — in lựa chọn đó ở bên
+phải, để bạn đọc được mà không cần mở menu con. **Xoá** luôn ở cuối, màu đỏ.
+
+Thẻ [Track inspector](../../library/browser/#inspector-của-track) của Browser hiện cùng các
+cài đặt đó — tên, màu, chiều cao, đầu vào và freeze, cùng mute, solo, Cue và bật sẵn thu — cho track
+đang chọn, không cần mở menu.
+
+## Group
+
+<At id="ui:arrangement" /> Chọn các track rồi nhấn <Kbd>⌘ G</Kbd> để gom chúng vào một group. Với một group đang chọn,
+<Kbd>⌘ ⇧ G</Kbd> (**Rã group** trong menu của nó) giải tán group: các track của nó lên một cấp và track
+group biến mất cùng hiệu ứng của nó — <Kbd>⌘ Z</Kbd> đưa lại. Với một track bên trong group,
+<Kbd>⌘ ⇧ G</Kbd> (**Đưa ra khỏi group** trong menu của nó) chỉ đưa riêng track đó ra; nó nằm ngay
+sau group, còn group giữ các track khác và hiệu ứng của mình. Bạn cũng có thể kéo đầu
+track ra khỏi group: thả lên một track bên ngoài, hoặc phía trên hàng đầu tiên hay phía dưới
+hàng cuối cùng, cách này dùng được cả khi mọi track trong dự án đều nằm trong group.
+
+Bấm vào làn của group trong Arrangement để chọn group; bấm đúp để xem thiết bị của
+group ở bảng dưới cùng.
+
+Group là một submix: cần gạt, hiệu ứng, mute và solo của nó tác động lên mọi track bên trong cùng lúc, và
+group có thể nằm trong group.
+
+Ở phần đầu track, group là một **khay** mang màu của nó: hàng của group ở trên cùng, các
+track bên trong, và khay khép lại dưới track cuối cùng, nên track kế tiếp rõ ràng nằm
+ngoài. Track trong group chỉ giữ thanh màu riêng của nó. Group lồng trong group là một khay
+trong khay, thụt vào thêm vài pixel, và các nút vẫn thẳng cột dù track nằm
+sâu tới đâu.
+
+Hàng của group luôn mảnh — mũi tên, tên, **M**, **S**, **Link** và một đồng hồ mức ở bên
+phải, thẳng hàng với đồng hồ của các track — và mở ra đủ nút điều khiển khi bạn chọn nó.
+Bấm mũi tên để gập các track của group lại; group đã gập cho biết nó chứa bao nhiêu track,
+kể cả track trong các group lồng bên trong (**Instruments · 4**). [Mixer](../../views/mixer/#group)
+gập theo, và trạng thái gập được lưu cùng dự án.
+
+Ở kiểu dáng cổ điển (**Cài đặt → Giao diện → Kiểu dáng**), đầu track vẽ group như bản 0.59:
+mỗi hàng có sọc màu riêng, thụt vào một chút theo từng cấp, không có khay và không tô màu nền.
+
+### Group liên kết
+
+Khi các track trong một group là những lượt thu của cùng một lần chơi — chẳng hạn một guitar thu thẳng và một guitar qua ampli —
+hãy bật phím **Link** của group (biểu tượng mắt xích cạnh mute và solo, cũng có trên dải Mixer
+của nó và là mục **Liên kết track** trong menu). Các track của group khi đó hoạt động như một:
+
+- **Bật sẵn thu** một track là bật cả nhóm; tắt một track là tắt tất cả.
+- **Bấm vào một clip** cũng chọn các clip bắt đầu và kết thúc cùng chỗ trên các
+  track khác. Di chuyển, cắt gọn, fade, nhân đôi, chép, cắt hay xoá clip đó cũng làm
+  y như vậy với chúng, và một lần <Kbd>⌘ Z</Kbd> hoàn tác trên mọi track.
+- **Tách clip** (<Kbd>⌘ E</Kbd> hoặc **Tách tại đây**) cắt mọi track của group tại điểm đó.
+- Một **khoảng thời gian** vẽ trên một track sẽ trải ra cả group.
+- Di chuyển clip sang track khác thì các clip đi kèm chỉ dời theo thời gian — chúng vẫn ở
+  track của mình.
+
+Muốn làm việc trên một track mà không tắt Link, hãy <Kbd>⌥</Kbd>-bấm vào clip (hoặc nút bật sẵn thu của nó):
+clip được chọn riêng và lần sửa kế tiếp chỉ tác động lên nó. Track liên kết hiện một
+mắt xích nhỏ trước tên; track trong các group lồng bên trong một group liên kết cũng được liên kết.
+
+## Định tuyến
+
+- **Send** — mọi track đều gửi được một phần tín hiệu tới từng track return: vặn send
+  lên ở đầu track (ở chiều cao Lớn — xem
+  [Send ở đầu track](../../views/arrangement/#send-ở-đầu-track)),
+  [Mixer](../../views/mixer/), khung Session, hoặc thẻ **Send** ở cuối
+  chuỗi thiết bị của track (mỗi return một núm, dưới màu, chữ cái và tên của nó). Dự án mới
+  có sẵn hai return để send tới: **Reverb** và **Delay**, cả hai đặt **Wet Only**.
+- **MIDI từ** — track nhạc cụ có thể phát MIDI của một track nhạc cụ khác qua
+  nhạc cụ của chính nó, để chồng hai tiếng. Nó nhận nốt **sau** các hiệu ứng MIDI
+  của track nguồn, nên một arpeggiator trên track nguồn điều khiển cả hai. Thu trên track nhận
+  sẽ ghi các nốt đó thành một clip.
+- **Thu đầu vào** — bấm chuột phải ▸ **Thu đầu vào** chọn thứ track audio sẽ thu: một
+  đầu vào phần cứng, master, hoặc một track khác.
+
+## Freeze track
+
+Một nhạc cụ hay chuỗi hiệu ứng nặng có thể được render thành audio để giải phóng CPU:
+
+- <At id="ui:detail.freeze" /> **Freeze** (ở đầu bảng chi tiết) render track và cho các thiết bị của nó ngủ;
+  nó vẫn phát y hệt. Bấm chuột phải vào **Freeze** để có **Flatten**, biến
+  track thành một track audio thường vĩnh viễn.
+- <At id="ui:detail.live-freeze" /> **Live freeze** bounce ra một track audio liên kết bên dưới và cho track nguồn ngủ. **Sửa**
+  đánh thức track nguồn; **Xong** freeze lại. Trong menu track, **Live freeze** là một công tắc: nó
+  bật khi track đang live-freeze, và tắt nó đi là bỏ freeze (đánh thức track nguồn).
+
+<Aside>
+Hoàn tác áp dụng cho việc thêm, xoá, gom group và di chuyển track. Xem
+[Hoàn tác và nhập giá trị](../undo/).
+</Aside>

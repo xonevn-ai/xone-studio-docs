@@ -1,0 +1,49 @@
+---
+title: "Tay cầm"
+description: "Dùng tay cầm chơi game như một bàn phím nhỏ kiêm bộ điều khiển: các nút mặt và nút vai chơi nốt, nút, cần analog hay cò nào cũng gán được. macOS."
+sidebar:
+  order: 3
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.Gamepad.cs
+  - src/native/nota.engine/modules/io/include/nota/io/gamepad/GamepadInput.h
+  - src/managed/Nota.App/PreferencesWindow.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+Trên macOS, tay cầm chơi game (Xbox, DualShock, DualSense, Switch Pro, 8BitDo) có thể chơi nốt và điều
+khiển XONE Studio.
+
+## Bật tay cầm
+
+**Cài đặt ▸ Tay cầm** ▸ **Dùng tay cầm đã kết nối để chơi nốt và điều khiển các mục đã gán**. Tay cầm
+đang kết nối hiện trong danh sách, kèm nút vừa bấm gần nhất; cắm vào rút ra thoải mái.
+
+<Shot id="preferences/gamepads" alt="Cài đặt ▸ Tay cầm với sơ đồ nút" />
+
+## Chơi nốt
+
+| Điều khiển | Chơi |
+|---|---|
+| Nút mặt | C4 · D4 · E4 · F4 |
+| Nút vai | G4 · A4 · B4 · C5 |
+| D-pad ↑ / ↓ | Quãng tám −1 / +1 |
+| D-pad ← / → | Velocity − / + |
+
+Nốt đi tới track nhạc cụ đang bật sẵn thu (bấm Thu để ghi lại), hoặc tới track bạn đang nghe thử. Rút
+tay cầm ra thì các nốt đang giữ được nhả.
+
+## Gán điều khiển
+
+Qua [MIDI Learn](../midi-learn/), **nút bất kỳ** có thể điều khiển một mục thay vì chơi nốt: nút đó
+thôi chơi nốt, phần còn lại của tay cầm vẫn giữ sơ đồ ở trên, nên một tay cầm vừa chơi vừa mix được.
+**Cần analog và cò** được gán như điều khiển liên tục: quét filter, đẩy cần gạt. Cần analog nghỉ ở giữa
+(có vùng chết, để cần đã mòn không bị trôi), cò nghỉ ở 0. Bảng gán đi theo điều khiển chứ không theo vị
+trí cắm tay cầm, nên cắm lại không làm hỏng gán.
+
+<Aside>
+Ở phiên bản này, đầu vào tay cầm chỉ có trên macOS.
+</Aside>

@@ -1,0 +1,303 @@
+---
+title: Arrangement
+description: Bài nhạc trên trục thời gian — dời và cắt gọn clip, chọn, thu phóng, dải toàn cảnh, các đoạn, tên clip và đầu track nằm bên nào.
+sidebar:
+  order: 1
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/ArrangementView.LaneControl.cs
+  - src/managed/Nota.App/ArrangementView.ClipDrag.cs
+  - src/managed/Nota.App/ArrangementView.Overview.cs
+  - src/managed/Nota.App/ArrangementView.Sections.cs
+  - src/managed/Nota.App/ArrangementView.Meter.cs
+  - src/managed/Nota.App/ArrangementView.Sizing.cs
+  - src/managed/Nota.App/ArrangementView.Sends.cs
+  - src/managed/Nota.Application/Editing/SectionNames.cs
+  - src/managed/Nota.App/ArrangementView.Controls.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Arrangement trải bài nhạc từ trái sang phải: mỗi track một hàng, thời gian chạy dọc theo thước.
+Đây là nơi bài nhạc thành hình hoàn chỉnh.
+
+<Shot id="views/arrangement-timeline" alt="Arrangement hiện trọn bài demo: group Rhythm, Keys, Lead và Texture" />
+
+Từ trên xuống dưới: dải **Toàn cảnh**, làn **Các đoạn**, [track loại
+nhịp](#track-loại-nhịp) khi đang hiện, thước kèm các nút **Thu phóng**, các track, và — ghim ở dưới
+cùng — các track return và master.
+
+## Clip
+
+<At id="ui:arrangement" /> Clip audio hiện dạng sóng theo kiểu chọn ở
+[Cài đặt ▸ Giao diện ▸ Dạng sóng](../../preferences/appearance/#dạng-sóng) — mặc định là
+**Smooth**.
+
+| Làm thế này | Để |
+|---|---|
+| Bấm đúp vào chỗ trống trên track nhạc cụ | Tạo một clip MIDI ở đó |
+| Bấm một clip | Chọn clip |
+| Kéo một clip | Dời clip — dọc theo track, hoặc sang track khác cùng loại |
+| Kéo clip vào khoảng trống dưới track cuối cùng | Dời chúng sang track mới — mỗi track nguồn một track mới, cùng nhạc cụ, thiết bị và mix |
+| <Kbd>←</Kbd> <Kbd>→</Kbd> | Nhích các clip đang chọn theo bước lưới (<Kbd>⌥</Kbd>: theo nốt 1/64) |
+| <Kbd>⌥ ↑</Kbd> <Kbd>⌥ ↓</Kbd> | Dời các clip đang chọn lên hoặc xuống track kế tiếp nhận được chúng, giữ nguyên phách |
+| Kéo mép trái hoặc phải của clip | Cắt gọn clip |
+| <Kbd>⌥</Kbd>-kéo mép một clip MIDI | Kéo giãn hoặc nén nốt, controller, envelope và biểu cảm từng nốt của clip; mép kia đứng yên. Dùng cho clip không loop và không liên kết |
+| Kéo kèm <Kbd>⌥</Kbd> | Bỏ qua lưới trong lần kéo này |
+| Bấm đúp một clip | Mở clip trong [trình sửa clip](../../editing/piano-roll/) |
+| <Kbd>⌘</Kbd>-bấm | Thêm hoặc bỏ một clip khỏi vùng chọn |
+| Kéo qua chỗ trống, trên một track hoặc dưới track cuối | Chọn mọi clip mà khung chữ nhật chạm tới |
+| <Kbd>⌘ A</Kbd> | Chọn tất cả clip |
+| <Kbd>⌘</Kbd>-kéo thân clip | Đặt các bản sao độc lập của clip đang chọn — xem [Bản sao và clip liên kết](#bản-sao-và-clip-liên-kết) |
+| <Kbd>⌘ ⇧</Kbd>-kéo thân clip | Đặt các bản sao liên kết |
+| Kéo góc dưới bên phải của clip | Lặp lại clip — xem [Loop một clip](#loop-một-clip) |
+
+Clip bám theo [lưới bám](../../basics/transport/#lưới-bám) trong lúc kéo —
+ở chế độ **Auto** lưới đi theo mức thu phóng, nên clip rơi đúng vào các vạch đang thấy — và mép của các clip
+bên cạnh cũng hút clip vào. Nút nam châm (<Kbd>⌘ 4</Kbd>) tắt bám lưới. Kéo nhiều clip đang chọn thì chúng di chuyển cùng nhau, gói trong một bước hoàn tác.
+
+Trong lúc kéo clip xuống dưới track cuối, một vòng **Track mới** cho biết chúng sẽ rơi vào đâu.
+Khi thả ra, mỗi track nguồn có thêm một track mới giống nó, đặt phía trên các return, và các clip dời sang
+đó; một lần hoàn tác lấy lại cả hai. Các phím mũi tên cũng dời cả vùng chọn như một khối: nhích sang trái sẽ
+dừng ở đầu bài, còn <Kbd>⌥ ↑</Kbd> / <Kbd>⌥ ↓</Kbd> bỏ qua những track không chứa được clip (clip audio vào
+track audio, clip MIDI vào track nhạc cụ). Mỗi lần bấm phím là một bước hoàn tác.
+
+Bấm chuột phải vào clip để có **Tách tại đây**, **Nhân đôi**, **Xoá**, **Vô hiệu hoá clip**,
+**Đảo ngược** (audio), **Gộp clip**, **Sao chép** / **Cắt** / **Dán**, **Đổi tên…**, **Loop vùng chọn**,
+**Sao chép sang Session** / **Sao chép sang scene**, và — với audio — **Tách stem…** và
+**Chuyển đổi** ([Chuyển audio thành MIDI](../../editing/midi-tools/)). Phần lớn các lệnh này áp dụng cho cả
+vùng chọn cùng lúc.
+
+### Bản sao và clip liên kết
+
+Giữ <Kbd>⌘</Kbd> (<Kbd>Ctrl</Kbd> trên Windows và Linux) rồi kéo thân clip: bản xem trước cho biết các bản sao
+sẽ rơi vào đâu, và khi thả ra các clip đang chọn được chép tới đó — cả audio lẫn MIDI, trên nhiều track cùng
+lúc, giữ nguyên khoảng cách về thời gian và giữa các track. Mỗi bản sao rơi vào một track chứa được nó; nếu có
+bản nào không có chỗ, sẽ không đặt bản nào cả. Các bản sao là độc lập: sửa một bản thì những bản kia vẫn y nguyên.
+
+Thêm <Kbd>⇧</Kbd> khi bắt đầu kéo để đặt bản sao **liên kết**. Các clip MIDI liên kết dùng chung nốt — sửa nốt
+của một clip thì mọi bản liên kết đều theo — trong khi mỗi clip vẫn giữ vị trí và độ dài riêng. Một dấu liên
+kết nhỏ trên clip cho biết nó đang liên kết, và liên kết được lưu cùng dự án.
+
+Từ menu chuột phải của một clip liên kết:
+
+- **Tách thành bản riêng** — gỡ liên kết clip này, để nốt của nó đi theo hướng riêng.
+- **Chọn mọi clip liên kết** — chọn mọi clip dùng chung nguồn với nó.
+- **Tách riêng tất cả** — gỡ liên kết cả nhóm.
+
+Mỗi lệnh là một bước hoàn tác.
+
+### Loop một clip
+
+Kéo **góc dưới bên phải** của clip để lặp nội dung của nó tới điểm kết thúc mới — một loop trống hai ô nhịp
+kéo dài suốt một đoạn verse. Các lần lặp được đánh dấu trên clip, và lần cuối có thể dừng giữa chừng. Đó là
+các lần lặp của một nguồn, không phải bản sao: sửa nốt thì mọi lần lặp đều đổi theo. Loop được lưu cùng dự án.
+
+- **Tách riêng lần lặp này** trong menu của clip biến lần lặp vừa bấm thành một clip riêng, để biến tấu riêng
+  ô nhịp đó.
+- <Kbd>⌥</Kbd>-kéo thân một clip đang loop để **trượt** nội dung bên trong loop mà không dời clip;
+  **Đặt lại độ lệch loop** đưa nó về đầu.
+- **Cài đặt loop…** đặt loop chính xác: **Điểm đầu nguồn** và **Điểm cuối nguồn** (tính bằng phách),
+  **Độ lệch khi phát**, và **Số lần lặp** — hoặc **Giữ độ dài clip hiện tại**; rồi **Áp dụng**.
+- **Đặt loop theo vùng thời gian đã chọn** lấy loop từ [vùng thời gian](#vùng-thời-gian) đã chọn.
+- **Gộp các vòng loop** ghi các lần lặp của clip MIDI đang loop thành nốt bình thường.
+
+<Aside type="tip">
+<Kbd>0</Kbd> vô hiệu hoá các clip đang chọn: chúng vẫn nằm yên, chuyển màu xám, và không phát gì.
+Bấm <Kbd>0</Kbd> lần nữa để bật lại. Một cách nhanh để thử bài khi thiếu một phần nào đó.
+</Aside>
+
+## Vùng thời gian
+
+<Kbd>⇧</Kbd>-kéo ở bất cứ đâu trong các làn — kể cả bắt đầu trên một clip — để chọn một quãng thời gian xuyên
+qua các track thay vì chọn nguyên clip. Vùng thời gian là thứ mà [Nhân đôi đoạn thời gian, Chèn khoảng lặng,
+Cắt và Gộp clip](../../editing/time-ranges/) tác động lên, và <Kbd>⌘ L</Kbd> loop vùng đó.
+
+## Di chuyển trong bài
+
+| Làm thế này | Để |
+|---|---|
+| <At id="ui:arrangement" /> <Kbd>⌘</Kbd> + cuộn, trên các track hoặc bất kỳ hàng nào phía trên — **Toàn cảnh**, **Các đoạn**, loại nhịp, thước | Phóng to và thu nhỏ quanh con trỏ chuột |
+| <Kbd>⇧</Kbd> + cuộn, hoặc vuốt ngang | Cuộn dọc theo bài |
+| Cuộn | Trên các track thì cuộn qua các track; trên các hàng phía trên thì cuộn dọc theo bài |
+| **Thu phóng −** / **+** | Thu nhỏ / phóng to |
+| Bấm vào thước | Dời con trỏ phát |
+| Kéo dọc thước | Vẽ vùng loop |
+| Bấm đúp vào vùng loop | Tắt hoặc bật loop; vùng loop vẫn giữ nguyên |
+
+### Dải toàn cảnh
+
+**Toàn cảnh** phía trên thước hiện toàn bộ bài ở dạng thu nhỏ, với phần đang trên màn hình là một khung phủ lên
+đó. Kéo khung sang ngang để cuộn, kéo lên hoặc xuống — hoặc kéo mép khung — để thu phóng, và bấm đúp vào dải để
+vừa cả bài trên màn hình. Nhãn bên cạnh cho biết đang xem những ô nhịp nào ("ô nhịp 1–8 / 36").
+**Xem ▸ Ẩn/hiện dải tổng quan** ẩn dải này.
+
+## Các đoạn
+
+Làn **Các đoạn** đặt tên cho các phần của bài — Intro, Verse, Drop — để nhìn qua là thấy cấu trúc.
+
+- <At id="ui:arrangement" /> Kéo dọc làn trống để đánh dấu một đoạn trên những ô nhịp đó. Đoạn được đặt tên tự động.
+- Bấm một đoạn để đưa con trỏ phát về đầu đoạn; bấm đúp để đổi tên.
+- Kéo mép đoạn để đổi độ dài, theo ô nhịp nguyên. <Kbd>⌥</Kbd>-kéo chính đoạn đó để chỉ dời mốc của nó, cũng
+  theo ô nhịp nguyên — phần nhạc bên dưới đứng yên.
+- Bấm chuột phải để có **Loop đoạn này**, **Chọn đoạn** (thành vùng thời gian xuyên mọi track),
+  **Nhân đôi**, **Đổi tên…**, **Đặt lại tên mặc định** và **Xoá**. Các lệnh này tác động lên mốc, không động
+  tới phần nhạc bên dưới. **Nhân đôi** đặt một bản sao trống của đoạn, giữ tên, ngay sau nó và dọn chỗ cho bản
+  sao: các đoạn, clip và automation phía sau lùi ra sau đúng bằng độ dài của đoạn. Đoạn nào chồng lên đoạn
+  khác thì chỉ nhận mốc của bản sao.
+
+Mỗi thao tác này là một bước hoàn tác. Các đoạn được lưu cùng dự án. **Xem ▸ Ẩn/hiện các đoạn** ẩn làn này.
+
+### Tên đoạn
+
+Đoạn mới có tên **Section N**, với N là thứ tự của đoạn trong bài, đếm từ trái sang.
+Đây là tên *tự động*: nó tự đánh số lại khi thêm, dời, nhân đôi hoặc xoá đoạn. Đoạn tự đặt tên cũng được tính
+vào — nếu đoạn thứ hai là "Chorus", đoạn thứ ba vẫn là **Section 3** — và tên tự đặt không bao giờ tự đổi.
+
+Bấm đúp một đoạn (hoặc bấm chuột phải ▸ **Đổi tên…**) để mở ô đổi tên:
+
+- Với đoạn tên tự động, ô mở ra trống, tên tự động hiện mờ làm gợi ý. Dòng chú thích dưới ô ghi
+  **Tên tự động** hoặc **Tên tự đặt**, theo những gì bạn gõ.
+- <Kbd>Return</Kbd> giữ tên. Đó là một bước hoàn tác, hoặc không có bước nào nếu không có gì thay đổi. Khoảng
+  trắng ở đầu và cuối bị cắt bỏ, và tên để trống sẽ trở về tên tự động.
+- <Kbd>Esc</Kbd>, hoặc bấm vào chỗ khác, sẽ huỷ và không đổi gì.
+- **Đặt lại mặc định** trong ô trả đoạn về tên tự động. Nút này chỉ có khi tên là tên tự đặt.
+
+**Đặt lại tên mặc định** trong menu chuột phải của đoạn làm điều tương tự, và chuyển xám khi tên đã là tên tự
+động. Từ bàn phím, mở [bảng lệnh](../../basics/command-palette/) và chạy **Đặt lại tên đoạn**: lệnh tác động
+lên đoạn dưới con trỏ phát và báo trên thanh trạng thái việc đã làm.
+
+Hoàn tác và làm lại khôi phục cả tên lẫn việc tên đó có phải tự động hay không. Các đoạn đã đặt tên ở các phiên
+bản XONE Studio trước — kể cả đoạn tên "Section 2" — được nạp thành tên tự đặt; đặt lại một đoạn để nó thành
+tên tự động.
+
+### Sắp xếp lại bài
+
+Kéo một đoạn sang chỗ khác thì phần nhạc đi theo: mọi clip audio và MIDI trong quãng của nó (clip vắt qua mép
+đoạn bị cắt tại đó), automation trên mọi track và master, và các làn lượt thu. Trong lúc kéo, một bóng mờ của
+đoạn đi theo con trỏ, một vạch cam đánh dấu ranh giới giữa các đoạn nơi nó sẽ rơi vào, và các đoạn khác cho
+thấy chúng sẽ nằm ở đâu. Thả ra để dời; thả lại đúng chỗ cũ, hoặc bấm <Kbd>Esc</Kbd>, thì không có gì thay đổi.
+
+Các đoạn mà nó đi qua sẽ khép lại để dọn chỗ, nên bài giữ nguyên độ dài và không có gì trước hay sau phần được
+sắp lại bị dời. Muốn đặt chorus trước verse, kéo chorus sang trái cho tới khi điểm giữa của nó vượt qua điểm
+giữa của verse.
+
+Menu chuột phải của đoạn làm được việc tương tự mà không cần kéo, áp dụng cho đoạn và mọi thứ bên trong:
+
+| Mục | Làm gì |
+|---|---|
+| **Chuyển lên trước** / **Chuyển ra sau** | Đổi chỗ với đoạn đứng trước / sau |
+| **Nhân đôi kèm nội dung** | Đặt một bản sao của đoạn, kèm phần nhạc, ngay sau nó; phần còn lại của bài lùi ra sau |
+| **Xoá kèm nội dung** | Bỏ đoạn và phần nhạc của nó; phần còn lại của bài dồn lên lấp chỗ trống |
+
+Bảng lệnh có đủ bốn lệnh này — **Chuyển đoạn lên trước**, **Chuyển đoạn ra sau**,
+**Nhân đôi đoạn kèm nội dung**, **Xoá đoạn kèm nội dung** — cho đoạn dưới con trỏ phát. Mỗi lệnh là một bước
+hoàn tác.
+
+<Aside>
+Đoạn chồng lên đoạn khác không mang phần nhạc theo được — phần chung thì thuộc về đoạn nào? Kéo nó chỉ dời mốc,
+và các mục menu bị tắt; hãy dời mép để các đoạn không còn chồng lên nhau.
+</Aside>
+
+## Track loại nhịp
+
+<At id="ui:arrangement" /> Khi bài đổi nhịp — một đoạn bridge 3/4 trong bài 4/4, một ô nhịp 7/8 lẻ — đánh dấu mỗi chỗ đổi
+trên track **Loại nhịp**. Track này nằm dưới **Các đoạn** và bị ẩn cho tới khi bạn hiện nó bằng
+**Xem ▸ Ẩn/hiện track loại nhịp** hoặc nút của nó trên thanh transport. Ẩn đi lần nữa thì các chỗ đổi nhịp vẫn
+được phát.
+
+<Shot id="views/arrangement-time-signature-track" alt="Track Loại nhịp dưới Các đoạn, với 4/4 ở ô nhịp 1 và 3/4 ở ô nhịp 5" />
+
+Mỗi chỗ đổi là một mốc ở đầu một ô nhịp, kéo dài tới mốc kế tiếp. Vạch ô nhịp, số ô nhịp, lưới của các trình
+sửa clip, máy đếm nhịp và đếm trước đều theo nó, và ô [loại nhịp](../../basics/transport/#tempo-loại-nhịp-và-tông)
+trên transport hiện nhịp tại con trỏ phát.
+
+- **+ Thêm**, bên phải đầu track, thêm một chỗ đổi nhịp ở ô nhịp của con trỏ phát — hoặc sửa chỗ đổi đã có
+  ở đó.
+- Bấm đúp vào chỗ trống trên track, hoặc bấm chuột phải, để thêm hoặc sửa chỗ đổi ở ô nhịp gần nhất.
+- Bấm một mốc để sửa. Kéo mốc để dời chỗ đổi sang ô nhịp khác; mốc đầu tiên luôn ở ô nhịp 1.
+
+<Shot id="views/arrangement-time-signature-editor" alt="Ô sửa loại nhịp: Ô nhịp 5, Nhịp 3 / 4, Xoá và Áp dụng" />
+
+Ô sửa nhận **Ô nhịp** và **Nhịp**, gõ theo cách transport hiện:
+**3 / 4**. Số dưới nhảy theo các luỹ thừa của hai. **Áp dụng** (hoặc <Kbd>Return</Kbd>) đặt nhịp;
+**Xoá**, hiện với chỗ đổi đã có sau ô nhịp 1, bỏ nó đi. Ô nhịp đã có chỗ đổi thì không nhận thêm chỗ thứ hai —
+ô sửa sẽ báo. Các chỗ đổi được lưu cùng dự án, và mỗi phần của bài giữ
+[kiểu tiếng đếm nhịp và điểm nhấn lưới](../../basics/transport/#máy-đếm-nhịp-và-đếm-trước) riêng.
+
+## Kích thước track
+
+<At id="ui:arrangement" /> Thu thấp track để thấy cả bài lớn cùng lúc, hoặc kéo cao để làm kỹ một phần.
+
+| Làm thế này | Để |
+|---|---|
+| Kéo mép dưới của track (ở đầu track hoặc ở làn) | Làm track cao hơn hoặc thấp hơn, từ 30 đến 256 px; nó hơi hút vào ba cỡ bên dưới |
+| Làm như trên khi đang chọn nhiều track | Đổi cỡ tất cả cùng lúc |
+| <Kbd>⌥</Kbd> + kéo mép dưới | Đổi cỡ mọi track cùng lúc |
+| Bấm đúp vào mép dưới | Về chiều cao chuẩn |
+| <Kbd>⌘ ⌥</Kbd> + lăn chuột trên đầu track | Làm track đó cao hơn hoặc thấp hơn |
+| <Kbd>⌘ ⌥</Kbd> + lăn chuột ở chỗ khác trong Arrangement | Co giãn chiều cao mọi track cùng nhau, giữ tỉ lệ; track dưới con trỏ đứng yên |
+| Bấm chuột phải vào track ▸ **Chiều cao track** | Chọn **Thu gọn**, **Chuẩn** hoặc **Lớn** cho vùng chọn, hoặc cho mọi track |
+| Kéo đường nối giữa đầu track và các làn | Nới rộng hoặc thu hẹp phần đầu track (160–480 px); bấm đúp để đặt lại |
+
+Đầu track hiện những gì vừa chỗ. Các nút của nó — mute, solo, [Cue](../mixer/#cue-bản-mix-của-riêng-bạn) (khi đã đặt
+đầu ra Cue), bật sẵn thu và, trên track audio, nút **nghe trực tiếp** hình tai nghe — luôn đứng cạnh nhau ở mép
+phải, sát đồng hồ mức, ở mọi chiều cao, nên không xê dịch khi đổi cỡ track. Track **thu gọn** giữ tên và các
+nút đó trên một dòng; âm lượng, pan và đầu vào nằm trong [Mixer](../mixer/) và menu của track. Track **chuẩn**
+có ba hàng quen thuộc, với đầu vào (hoặc nguồn MIDI) ở bên trái hàng nút. Track **lớn** đặt các nút dưới tên,
+rồi dành cho đầu vào (hoặc nguồn MIDI), cần gạt âm lượng và pan mỗi thứ một hàng — hoặc đặt âm lượng và pan cạnh
+nhau khi có hiện [send](#send-ở-đầu-track). Clip, dạng sóng và automation lớn lên theo hàng.
+
+Các hàng return và master ghim ở dưới cùng đổi cỡ theo cùng cách — kéo mép dưới, hoặc bấm chuột phải ▸
+**Chiều cao** — và lúc đầu ở cỡ **thu gọn**. <Kbd>⌘</Kbd>- hoặc <Kbd>⇧</Kbd>-bấm các return để chọn nhiều cái
+và đổi cỡ cùng lúc. Return hiện nút mute từ chiều cao chuẩn và hiện pan khi ở cỡ lớn. <Kbd>⌥</Kbd>-kéo và các
+cỡ áp cho mọi track không đụng tới chúng. Khi chúng chiếm hơn khoảng nửa Arrangement, phần ghim sẽ cuộn được.
+
+Chiều cao track, return, master và độ rộng phần đầu track được lưu cùng dự án. Chúng không đi vào lịch sử
+hoàn tác.
+
+**Xem ▸ Đầu track nằm bên phải** đưa danh sách track sang phải, để trục thời gian bắt đầu từ mép trái, sát
+Browser. Đầu của return và master, cùng các dải cạnh Toàn cảnh, Các đoạn và thước, dời theo. Kéo đường nối về
+phía các làn để nới rộng phần đầu track; bấm đúp để đặt lại độ rộng. Cùng lựa chọn này có ở **Cài đặt ▸
+Bố cục ▸ Tiêu đề track** (**Trái** / **Phải**). XONE Studio nhớ bên đã chọn; lựa chọn này không lưu trong dự án.
+
+## Send ở đầu track
+
+Track ở chiều cao **Lớn** (128 px) trở lên hiện các send dưới âm lượng và pan: mỗi track return một núm nhỏ,
+**A**, **B**, … theo thứ tự các return, kèm mức bên cạnh (**–** khi send tắt). Nhờ đó chỉnh được lượng tín hiệu
+của track đi vào reverb mà không phải mở [Mixer](../mixer/). Hàng này chỉ hiện khi dự án có return; track thấp
+hơn để send của nó trong Mixer.
+
+<Shot id="views/arrangement-track-sends" alt="Các track trong Arrangement ở chiều cao Lớn: dưới âm lượng và pan của mỗi track là núm send A tới return Reverb" />
+
+| Làm thế này | Để |
+|---|---|
+| Kéo núm send | Đặt mức send |
+| Rê chuột lên núm | Xem tên return và mức, ví dụ **Send A · Reverb · 35%** |
+| Bấm đúp núm | Tắt send |
+| <Kbd>⌥</Kbd>-bấm núm | Gõ giá trị |
+
+Mức này cũng chính là mức mà Mixer và thẻ Sends của track hiện, nên chỉnh ở một chỗ thì mọi chỗ đều đổi theo.
+Ở phần đầu track hẹp, các núm bỏ chữ cái và mức — rê chuột lên để đọc.
+
+Chỉnh send không phải là một bước hoàn tác, và send không có làn automation.
+
+## Tên clip và group
+
+Clip chỉ hiện tên ở chỗ một chuỗi clip bắt đầu, nên một pattern lặp lại trông như một khối; clip tự đặt tên thì
+luôn hiện tên. **Xem ▸ Tên clip** đổi giữa hiện tên mọi clip, chỉ clip đầu mỗi chuỗi, và không hiện.
+
+Hàng đầu của group là một thanh mảnh có tên, kèm mute, solo và mức, mở ra đủ các nút điều khiển khi được chọn;
+các track của group nằm dưới nó trên một khay mang màu của group — xem
+[Track](../../basics/tracks/#group).
+
+## Arrangement và Session cùng lúc
+
+Clip di chuyển giữa Arrangement và [Session](../session/) qua clipboard hoặc
+<Kbd>⌘ ⇧ C</Kbd> — xem [Sao chép, dán và kéo](../../editing/clipboard/). Khi một track đang phát clip Session,
+các clip Arrangement của nó tạm chờ; **Về Arrangement** trên thanh công cụ Session trả các track về lại.

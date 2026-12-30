@@ -1,0 +1,73 @@
+---
+title: "Flux"
+description: "Synth vector biết lắng nghe: biến hoá giữa bốn thế giới âm sắc trên một pad XY, và để âm thanh của track khác đẩy filter, pitch, không gian hoặc chính vector."
+sidebar:
+  order: 10
+updated: "0.57.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
+  - src/native/nota.engine/modules/devices/src/instruments/flux/FluxSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/FluxInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Flux bề ngoài gọn nhưng bên trong nhiều thứ. Một **pad XY** trộn bốn thế giới âm sắc; vài macro mỗi
+thứ một núm nắn chúng; và **React** cho synth *lắng nghe* một track khác — một loop trống có thể làm
+pad thở theo nhịp.
+
+<Shot id="devices/instruments/flux/card" alt="Flux: pad vector, React và các macro" />
+
+**Đường tín hiệu:** vector (trộn bốn thế giới) → oscillator (saw ↔ square ↔ noise, kèm một bản sao
+lệch cao độ) + sub → drive → filter low-pass → envelope âm lượng → **Space** (reverb stereo nhỏ và độ
+rộng).
+
+## Vector
+
+<At id="ui:device.instruments.flux" /> Bốn góc của pad là các **thế giới**: **Warm** (saw mềm), **Glass** (square sáng), **Moog**
+(dày và cộng hưởng) và **Grain** (sạn, nhiều noise). Kéo chấm để trộn chúng. Mỗi thế giới mang theo
+resonance, unison và drive riêng, nên dời chấm sẽ đổi tất cả cùng lúc — bạn không bao giờ chỉnh trực
+tiếp các thông số đó. Một vòng nét đứt màu xanh mòng két cho thấy Motion và React đang kéo chấm về đâu.
+
+## React
+
+React biến âm thanh của track khác thành nguồn điều biến — không phải ducker, mà là một nguồn.
+
+| Núm | Tác dụng |
+|---|---|
+| Nguồn | Track mà Flux lắng nghe — hoặc một pad, chain hay giọng của track đó, liệt kê dưới track (**chưa gán nguồn** = React tắt). React nghe tín hiệu sau các hiệu ứng của nó |
+| **Listen** | Phản ứng mạnh cỡ nào |
+| **Target** | Thứ được dời: **Filter**, **Pitch**, **Space** hoặc **Vector** (chấm nhảy theo nhịp) |
+
+Khung scope cho thấy Flux nghe được gì — envelope, transient, độ nghiêng phổ — cạnh phản ứng.
+
+## Macro
+
+| Núm | Tác dụng |
+|---|---|
+| **Age** | Độ mòn analog: cao độ trôi và một chút tiếng xì |
+| **Motion** | Vector trôi chậm, bám tempo, kèm tốc độ |
+| **Filter** | Độ sáng |
+| **Env** | Dạng envelope — từ kiểu pluck tới chậm rãi |
+| **Space** | Reverb và độ rộng |
+| **Glide** · **Tune** · **Gain** | Portamento, cao độ, mức |
+
+Dòng trạng thái đọc lại patch bằng lời — tỉ lệ trộn các thế giới, hoặc React đang làm gì.
+
+## Preset
+
+25 preset có sẵn: pad (**Warm Drift**, **Velvet Pad**, **Grain Pad**, **Tape Choir**, **Slow
+Tide**), bass (**Moog Bass**, **Sub Pressure**, **Rubber Bass**), lead (**Moog Lead**,
+**Portamento Lead**, **Analog Brass**), keys (**Glass Keys**, **Glass Pluck**, **Crystal Bells**,
+**Night Keys**), patch phản ứng (**Reactive Vector**, **Filter Chase**, **Pumping Chords**, **Duck
+Space**, **Vector Dance**, **Pitch Wobble**) và texture (**Dust Drone**, **Grain Storm**, **Digital
+Rain**, **Broken Radio**).
+
+## Mẹo
+
+- **Nhún mà không cần compressor:** chọn track trống làm nguồn React, Target **Filter** — pad mở và
+  đóng theo kick.
+- **Automation cho chấm:** Vector X và Y là tham số — vẽ chúng trong làn automation để âm sắc đi một
+  hành trình chậm.

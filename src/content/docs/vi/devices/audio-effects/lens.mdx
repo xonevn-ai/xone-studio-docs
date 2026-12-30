@@ -1,0 +1,111 @@
+---
+title: "Lens"
+description: "Analyzer — phổ, oscilloscope có trigger và waterfall trong cùng một thẻ, có giữ peak, con trỏ đo, mid / side và độ lớn. Âm thanh đi qua nguyên vẹn."
+sidebar:
+  order: 22
+updated: "0.59.2"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/lens/Lens.h
+  - src/managed/Nota.App/DeviceCards/Bodies/LensDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Lens cho thấy một âm thanh được làm từ những gì. Nó không đổi gì cả — đặt ở bất cứ đâu trong chuỗi, hoặc trên
+master, để xem phổ, dạng sóng, hay âm thanh biến đổi theo thời gian ra sao.
+
+<Shot id="devices/audio-effects/lens/card" alt="Lens, khung Spectrum" />
+
+**Bố cục:** một đồ thị lớn với ba khung — **Spectrum** (bên cạnh là Smooth, Decay và Tilt, bên dưới là
+cỡ FFT và Mid / Side), **Scope** (bên cạnh là Time/Div, Volt/Div và mức trigger, bên dưới là Sync,
+trigger hoặc span và Afterglow) và **Waterfall** (bên cạnh là Gain, Floor và Contrast, bên dưới là
+tốc độ) — với nguồn (**L+R** / **L** / **R**) và **Freeze** trên thanh thẻ, cùng một bảng bên phải
+đổi theo khung: giữ peak, cửa sổ, lấy trung bình, mức sàn và thang của phổ, kèm số đo
+peak / crest / LUFS và con trỏ; công tắc **Cursors** và bố cục của scope, holdoff, key,
+thiết lập afterglow và số đo lần chụp (số đo của các con trỏ khi bật Cursors); cửa sổ,
+FFT, độ chồng, lấy trung bình và tốc độ khung hình của waterfall. Analyzer không có tầng đầu ra, nên
+không có núm đầu ra. Công tắc **S / L / XL** trên thanh tiêu đề thu thẻ về cỡ **S**: phổ nằm trên
+nguồn, cùng **Smooth**, **Decay**, **Tilt** và **Floor**. **XL** mở trình sửa trong một bảng lớn
+phía trên chuỗi.
+
+## Spectrum
+
+Phổ FFT trên thang tần số log: cỡ và cửa sổ **FFT**, **Avg**, làm mượt, decay, **Tilt**
+(để một bản mix cân bằng trông phẳng), mức sàn và **giữ peak**. **Mid/Side** hiện mid hoặc
+side thay cho trái / phải.
+
+## Scope
+
+<Shot id="devices/audio-effects/lens/scope" alt="Lens, khung Scope" />
+
+<At id="ui:device.audio-effects.lens" /> Một oscilloscope có trigger, hoạt động như máy đo trên bàn thí nghiệm: đường vẽ được ghim vào điểm
+trigger và đứng yên, các lượt cũ mờ dần (**Afterglow**). **Free** chạy không trigger; chụp **Single**
+giữ lại một lượt quét. **Cursors** A và B đo thời gian và mức giữa hai điểm. **Xuất
+WAV** lưu cửa sổ đã chụp.
+
+### Đồng bộ theo tempo
+
+Bật **Sync** phía trên scope để canh nó theo bài thay vì theo trigger. Chọn **Span**:
+¼ phách, ½ phách, 1 phách, 2 phách, 1 ô nhịp, 2 ô nhịp hoặc 4 ô nhịp (ô nhịp tính theo loại nhịp). Khi
+bài đang phát, scope hiện đúng đoạn đó của lưới phách: span 1 ô nhịp bắt đầu ở một vạch ô nhịp và
+kết thúc ở vạch kế tiếp. Vạch phách được vẽ ngang qua, vạch ô nhịp đậm hơn, và nhãn bên dưới
+ghi ô nhịp và phách ở mỗi mép.
+
+Một vạch quét đi theo con trỏ phát. Bên trái nó là lượt đang vẽ; bên phải, lượt
+trước mờ dần, nên lúc nào cũng thấy đủ một span. Nhờ vậy dễ thấy tiếng đánh của một nốt nằm
+đúng phách hay chậm hơn một chút, hết ô nhịp này sang ô nhịp khác.
+
+- Span dài được vẽ từ lịch sử peak, nên tiếng click hay transient vẫn giữ đủ chiều cao kể cả ở 4
+  ô nhịp.
+- Khi tua hoặc khi loop quay vòng, lượt vẽ bắt đầu lại ở vị trí mới, thay vì
+  vẽ âm thanh cũ dưới các vạch phách mới.
+- Khi dừng, scope chạy tự do trên track vẫn còn tiếng (nhạc cụ đang chơi, hoặc một
+  đầu vào đang nghe trực tiếp), với chữ **free** ở góc. Track audio đã dừng thì im lặng, nên scope của nó giữ
+  lượt cuối.
+- Khi bật Sync, các núm time base và trigger tạm nghỉ. **Freeze** giữ nguyên cả hai lượt như hiện tại.
+
+### Lớp key chồng lên
+
+Lens nhận một key sidechain, giống Compressor. Trong **Key** ở bảng Scope, chọn một
+track khác: âm thanh của nó (sau các hiệu ứng) được vẽ màu xanh mòng két chồng lên đường vẽ của track này, ở cả scope đồng bộ
+lẫn scope có trigger — nơi nó theo cùng trigger và time base. Công tắc bên cạnh
+ẩn đường vẽ của key.
+
+- **Key Gain** (−24 tới +24 dB) chỉ co giãn đường vẽ của key, để so một key nhỏ với một tín hiệu
+  to. Nó không đổi gì trong phần nghe thấy.
+- **Bố cục** đặt cả hai đường vẽ trên cùng một trục (**Overlay**) hoặc đặt key ở nửa dưới (**Stacked**).
+- **Nguồn** và **Mid/Side** chọn kênh cho cả hai đường vẽ.
+
+Một cách dùng điển hình: đặt Lens lên bass, lấy key từ kick, đặt Sync 1 ô nhịp, và xem
+bass có hõm xuống đúng chỗ kick đánh không.
+
+### Khung lớn hơn
+
+Chọn **XL** để kéo giãn các khung trên một bảng phía trên chuỗi, hoặc bấm nút **tách cửa sổ** cạnh
+công tắc kích cỡ để mở Lens trong cửa sổ riêng — đổi cỡ hoặc chuyển nó sang màn hình khác. Khi
+cửa sổ đang mở, thẻ trong chuỗi thu lại nhường chỗ. Cả hai được mô tả trong
+[Thiết bị](../../../devices/).
+
+## Waterfall
+
+<Shot id="devices/audio-effects/lens/waterfall" alt="Lens, khung Waterfall" />
+
+Phổ theo thời gian, cuộn liên tục — thấy cộng hưởng ngân, đuôi reverb tắt dần và pattern trống lặp lại.
+**Contrast** và độ sáng quyết định hiện bao nhiêu chi tiết.
+
+## Điều khiển chung
+
+**Freeze** dừng hiển thị; **Nguồn** chọn thứ được phân tích; đỉnh và khoảng của thang đặt
+khung nhìn dọc. Dòng trạng thái ghi độ lớn và các số đo.
+
+## Preset
+
+32 preset có sẵn: phổ (**Mix Overview**, **Fine Resolution**, **Fast Response**, **Low End
+Focus**, **Tonal Balance**, **Peak Finder**, **Flat-Top Calibration**, **Mid / Side Check**, **Noise
+Floor**, **Tuning Check**, **Loudness Watch**, **Linear Sweep**, **Master Bus**), scope (**Scope ·
+Waveform**, **· Transient**, **· Single Shot**, **· Sub Bass**, **· Clip Watch**, **· Side Signal**, **·
+Afterglow**, **· Cursor Measure**, **· High Frequency**, **· Left Channel**, **· Right Channel**, **·
+Falling Edge**) và waterfall (**Waterfall · Arrangement**, **· Detail**, **· Resonance Hunt**, **·
+Reverb Tail**, **· Noise Print**, **· Drum Pattern**, **· Vocal Formants**).

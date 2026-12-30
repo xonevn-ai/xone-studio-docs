@@ -1,0 +1,59 @@
+---
+title: "Shifter"
+description: "Dịch cao độ theo nửa cung, dời tần số theo Hz, hoặc tạo dải biên nghe như kim loại, kèm LFO stereo, delay có feedback và điều khiển bằng MIDI."
+sidebar:
+  order: 29
+updated: "0.63.1"
+since: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/shifter/Shifter.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/ShifterParams.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/ShifterLfo.h
+  - src/native/nota.engine/modules/devices/src/effects/shifter/Shifter.cpp
+  - src/managed/Nota.App/DeviceCards/Bodies/ShifterDeviceBody.cs
+  - src/managed/Nota.App/Controls/ShifterWave.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.audio-effects.shifter" /> Thêm **Shifter** từ **Hiệu ứng audio → Modulation**. Muốn nghe rõ khác biệt giữa các chế độ, chơi một nốt ngân dài và đặt **Dry/Wet** lên 100%.
+
+<Shot id="devices/audio-effects/shifter/card" alt="Shifter ở chế độ Pitch với dạng sóng stereo dạng bậc và delay nốt đen" />
+
+## Chọn chế độ
+
+Đầu thẻ đổi theo chế độ đang chọn và hiện **MIDI** khi nốt nhạc điều khiển cao độ. Rê chuột lên một chế độ để xem giải thích. Các núm bị làm mờ vẫn giữ giá trị cho tới khi dùng được trở lại.
+
+- **Pitch** dịch toàn bộ âm thanh. Thử **Coarse** ở +12 st để lên một quãng tám. Chỉnh **Fine** theo cent. **Window** dài hợp với nốt bass ngân, ngắn thì giữ tiếng trống gọn hơn.
+- **Freq** cộng cùng một số Hz vào mọi partial. Một âm 440 Hz với +100 Hz thành 540 Hz.
+- **Ring** tạo ra cả hiệu lẫn tổng. Cùng cài đặt đó cho 340 và 540 Hz. Bật **Drive** để có thêm hài âm.
+
+Khi bật **Wide**, **Fine** thành **Spread** và dời hai kênh theo hai hướng ngược nhau. Một chút spread trộn với tiếng gốc sẽ tạo lớp double tinh tế.
+
+## Dựng tiếng vọng dịch cao độ
+
+Chọn **Falling fifths**, hoặc đặt **Pitch** −7 st, bật **Delay**, chọn **Sync** và đặt thời gian 1/4. Tăng **Feedback** để mỗi lần lặp lại thấp thêm một quãng năm. Hạ **Tone** để các lần lặp sau tối dần. Chế độ **ms** giữ thời gian delay cố định khi tempo bài thay đổi.
+
+## Thêm chuyển động
+
+Chọn một dạng sóng dưới đồ thị, đặt **Rate** theo Hz hoặc theo trường độ nốt, rồi tăng **Amount**. Kéo ngang trên đồ thị để đổi **Duty**. Kéo dọc để chỉnh **Phase** giữa hai kênh, hoặc chọn **Spin** để hai kênh chạy khác tốc độ. **Random** dùng phase. **Random S&H** dùng **Width**. Chỉ kéo dọc mới đổi thông số này. Ở 0% hai kênh giống nhau, ở 100% chúng chạy ngược chiều. Ở **Sync**, dùng **Offset** để dời dạng sóng so với phách.
+
+Bật **Envelope** để độ dịch phản ứng theo mức đầu vào. **Attack** và **Release** đặt tốc độ bám theo khi mức tăng và giảm. **Amount** âm sẽ dịch xuống ở những cú đánh mạnh. Một cung nét đứt và giá trị sáng lên trên **Coarse** cho biết LFO hoặc envelope đang điều biến cao độ chỉnh tay.
+
+## Điều khiển hiệu ứng từ track khác
+
+<Shot id="devices/audio-effects/shifter/midi" alt="Tab MIDI với Keys làm nguồn ở chế độ Ring" />
+
+Mở tab **MIDI** ở bảng giữa. Chuyển **Control** sang **MIDI** và chọn một track nhạc cụ ở **MIDI từ**. Shifter nhận nốt sau các hiệu ứng MIDI. Ở **Pitch**, Đô giữa (C4) giữ nguyên cao độ. Ở **Freq** và **Ring**, nốt quyết định tần số. Dùng **Glide** để lướt giữa các nốt chồng nhau và **Pitch bend** để đặt tầm của bánh xe pitch từ 0 đến 24 nửa cung. Chọn **Internal** để quay về các núm chỉnh cao độ.
+
+## Chế độ thu gọn
+
+<Shot id="devices/audio-effects/shifter/mini" alt="Shifter ở khung thu gọn S với đồ thị LFO stereo, bộ chọn chế độ và bốn núm" />
+
+Gạt **S / L** trên đầu thẻ để thu thẻ về **S**, giữ lại vệt LFO stereo, bộ chọn **Pitch / Freq / Ring**, **Coarse**, **Fine / Spread**, độ sâu **LFO** và **Dry/Wet**.
+
+Khi **MIDI** đang bật, **Glide** và **Pitch bend** thay cho hai núm chỉnh cao độ. Chuyển lại **Internal** ở khung lớn để lấy lại chúng.
+
+<Shot id="devices/audio-effects/shifter/mini-midi" alt="Shifter thu gọn do MIDI điều khiển, có Glide và Pitch bend cạnh LFO và Dry/Wet" />

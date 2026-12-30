@@ -1,0 +1,131 @@
+---
+title: "Volt"
+description: "Synth virtual-analog hai đường — hai oscillator và noise đi vào hai filter, envelope filter và âm lượng, hai LFO và vibrato, ma trận điều biến 7 × 6 và tám macro."
+sidebar:
+  order: 5
+updated: "0.55.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/volt/VoltSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/VoltInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Volt là synth virtual-analog mô phỏng các máy analog hai oscillator kinh điển, thêm một điểm khác:
+hai **đường tín hiệu** đầy đủ. Mỗi nguồn có thể đi vào Filter 1, Filter 2 hoặc cả hai, và mỗi
+filter có amp riêng kèm pan — nên một patch có thể là hai âm thanh chồng lớp.
+
+<Shot id="devices/instruments/volt/card" alt="Volt, thẻ Osc" />
+
+**Đường tín hiệu:**
+
+```
+Osc 1 ┐                          ┌─ Filter 1 → Amp 1 (pan, level) ─┐
+Osc 2 ┼─ route each to F1 / F2 ──┤                                 ├─→ out
+Noise ┘                          └─ Filter 2 → Amp 2 (pan, level) ─┘
+               (Filter 1 can also feed Filter 2: "To F2")
+```
+
+Các **wheel** bên trái (pitch bend, mod wheel) luôn hiện ở mọi thẻ. Cột bên phải hiện điều khiển
+**Global** hoặc **Voice**.
+
+## Osc
+
+Osc 1, Osc 2 và Noise dạng bảng: **wave**, **Oct**, **Semi**, **Fine**, **Shape**, **PW**, **Phase**
+bắt đầu, **Level** và **Route** (đi vào filter nào). Noise có **Color**.
+
+- **Shape** biến dần dạng sóng đã chọn sang dạng kế tiếp theo thứ tự sine → triangle → saw →
+  square. Ở 0 (tắt) bạn nghe đúng dạng sóng đã chọn; từ saw vặn nửa đường thì nghe nửa saw, nửa
+  square. Trên square nó không làm gì, vì không còn dạng sóng nào sau đó.
+- **PW** (độ rộng xung) làm sóng vuông hẹp hoặc rộng ra từ 5 % đến 95 %. Ở 50 % là sóng vuông thường;
+  xung hẹp nghe mỏng và nghẹt mũi hơn.
+
+## Filter
+
+<Shot id="devices/instruments/volt/filter" alt="Volt, thẻ Filter" />
+
+<At id="ui:device.instruments.volt" /> Hai filter state-variable — **LP**, **HP**, **BP** hoặc **Notch**, 12 hoặc 24 dB — mỗi cái có
+cutoff, cộng hưởng, và lượng **Env**, **Key** và **LFO**. Kéo ô đáp tuyến để chỉnh cutoff và cộng
+hưởng. Trên Filter 1, **To F2** đưa một phần tín hiệu vào Filter 2 để lọc nối tiếp.
+
+Hai núm tác động lên cả hai filter, nên chúng giữ nguyên khi bạn chuyển giữa 1 và 2:
+
+- **Drive** làm bão hoà tín hiệu trên đường vào filter, từ sạch tới gain gấp 12 lần. Nó thêm độ sần
+  và làm cộng hưởng gầm lên, như bass acid.
+- **Wheel** (Wheel → LFO) cho mod wheel mở LFO của từng filter vào cutoff, tới ±2 quãng tám, cộng
+  thêm lượng LFO riêng của filter. Đẩy wheel lên để có tiếng wobble.
+
+## Env
+
+<Shot id="devices/instruments/volt/env" alt="Volt, thẻ Env với envelope âm lượng và envelope filter" />
+
+Envelope **amp** và **filter** đặt cạnh nhau (A · D · S · R), có hình vẽ kéo được.
+
+## LFO
+
+**LFO 1**, **LFO 2** và **Vibrato** dạng bảng: dạng sóng (sine, triangle, square, S&H), tốc độ, độ
+sâu, sync theo tempo và **Fade** (fade-in theo từng nốt), mỗi cái hiện nơi nó tác động. Vibrato có
+thể giao cho mod wheel (**By wheel**).
+
+## Mod
+
+<Shot id="devices/instruments/volt/mod" alt="Volt, thẻ Mod với ma trận điều biến" />
+
+<At id="ui:device.instruments.volt" /> Một **ma trận 7 × 6**: Amp Env, Flt Env, LFO 1, LFO 2, Velocity, Key và Mod Wheel đối với Pitch, Osc 2
+Pitch, Cutoff, Reso, Level và Pan. Kéo ô lên để có +, xuống để có −; <Kbd>⌥</Kbd>-bấm để gõ lượng
+(−100…+100 %), bấm đúp để xoá.
+
+## Macro
+
+Tám macro, mỗi cái có một giá trị, một lượng và một trong mười hai đích — sáu đích của ma trận, mức
+của ba nguồn, cutoff của Filter 2 và tốc độ của một trong hai LFO.
+
+## Cột bên phải
+
+**Global:** chế độ giọng, tầm bend (1–12 nửa cung), cutoff, cộng hưởng, glide, **Gain**, **Drive**
+và **Pan**.
+
+- **Poly** chơi tối đa 16 nốt. **Mono** chơi một nốt: mỗi nốt mới chạy lại envelope từ đầu, và khi
+  nhả phím trên cùng thì nốt rơi về phím bạn vẫn đang giữ. **Legato** là Mono, nhưng nốt chơi đè lên
+  nốt đang giữ sẽ lướt vào mà không có attack mới.
+- **Drive** làm bão hoà đầu ra, từ sạch tới gain gấp 8 lần, và giữ mức ổn định khi đẩy lên.
+
+**Voice:** cả hai amp đầu ra (mức và pan), phần unison, và **Vel Amp** / **Vel Fil** (velocity đổi
+mức và cutoff nhiều hay ít).
+
+- **Unison** chọn số giọng cho mỗi oscillator. **1** thêm một bản sao lệch cao độ cho mỗi
+  oscillator, và **Detune** đặt lệch bao xa (tới 25 cent). **2**, **4** và **7** chồng chừng ấy bản
+  sao của mỗi oscillator, trải trong ±50 cent theo **Detune**, và **Spread** pan chúng ra khắp
+  trường stereo: đó là tiếng supersaw. Với 2 đến 7 giọng và một ít Spread, mỗi bên trường stereo có
+  filter riêng.
+
+<Shot id="devices/instruments/volt/voice" alt="Volt, cột Voice với preset Super Saw 7: Unison 7, Detune và Spread" />
+
+## Preset
+
+74 preset có sẵn. 25 preset riêng của Volt: pad (**Warm Pad**, **String Machine**, **Choir Pad**,
+**Glass Pad**), bass (**Fat Bass**, **Sub Sine**, **Wobble Bass**, **Acid Bass**, **Reese Bass**,
+**Growl Bass**), lead (**Bright Lead**, **Super Saw**, **Solo Lead**, **Hard Lead**), phím (**Soft
+Pluck**, **Drifting Keys**, **Electric Keys**, **Bell Tone**, **Clav Stab**) và các patch hai đường
+hoặc chuyển động (**Split Filter**, **Dark Drone**, **Sample & Hold**, **Noise Sweep**, **Siren**,
+**Serial Filters**).
+
+49 preset còn lại là thư viện cũ của [Synth](../synth/) và [Bass](../bass/), dựng lại trên Volt để
+nghe y như trước. Preset của Synth được xếp chung với preset của Volt (Pads, Bass, Leads, Keys &
+Plucks, Bells & Mallets, Textures & FX). Preset của Bass giữ thư mục riêng: **Sub Bass**, **Analog
+Bass**, **Acid**, **Growl & Wobble** và **Electric Bass**. Chỗ nào Volt đã có preset cùng tên thì
+preset chuyển sang được đổi tên: ví dụ Super Saw của Synth thành **Super Saw 7** và Reese Bass của
+Bass thành **Deep Reese**.
+
+## Mẹo
+
+- **Hai âm thanh trong một:** đưa Osc 1 vào F1 (low-pass, pan trái) và Osc 2 vào F2 (band-pass, pan
+  phải).
+- **Tiếng bíp S&H kinh điển:** LFO 1 ở S&H, đưa vào cutoff, sync 1/16.
+- **Supersaw:** saw trên cả hai oscillator, **Unison 7**, Detune khoảng 30 %, tăng Spread.
+- **Sub dưới bass:** Osc 2 ở sine, Oct −1, đưa vào cùng filter.
+- **Dòng 303:** saw hoặc square vào low-pass 24 dB, cộng hưởng cao, tăng envelope filter, thêm chút
+  Drive, **Legato** với một chút glide.

@@ -1,0 +1,98 @@
+---
+title: Detail panel and device windows
+description: The panel under the view — Devices, Pattern and Clip — its own window for a second screen, and device windows for rack chains.
+sidebar:
+  order: 5
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/MainWindow.Detail.cs
+  - src/managed/Nota.App/MainWindow.DetailWindow.cs
+  - src/managed/Nota.App/DetailWindow.cs
+  - src/managed/Nota.App/DeviceWindow.cs
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/MainWindow.Browser.cs
+  - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/ClipEditorView.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:detail" /> The panel under the Arrangement or Session shows what you're working on in detail.
+Double-click empty space in a track header to open **Devices**. Double-click the name to rename the track. Double-click a clip or a filled Session slot to open **Clip**.
+
+A plain click only selects, so the panel doesn't take room from the view until you ask for it.
+Once it is open, it follows the selection: click another track and it shows that track's
+devices; click another clip while the **Clip** tab is up and it shows that clip. To have every
+click open it, turn on **Open the detail panel when you select a track or clip** in
+[Settings ▸ Editing](../../preferences/editing/).
+
+<Shot id="views/detail-panel" alt="The detail panel showing the Keys track: Pentad and EQ-8" />
+
+## Devices, Pattern, Clip
+
+<At id="ui:detail.devices" /> The tabs in its top-left corner switch what it shows — <Kbd>Tab</Kbd> cycles them:
+
+- **Devices** — the track's [device chain](../../devices/): MIDI effects, the instrument and
+  the effects, left to right. Scroll sideways when they don't fit.
+- **Pattern** — the step grid of a MIDI clip on a Drum Rack track. The tab is there only on a
+  Drum Rack track.
+- **Clip** — the selected clip in the [MIDI](../../editing/piano-roll/) or
+  [audio](../../editing/audio-clips/) clip editor.
+
+The tabs show icons by default. For labels, choose **Settings ▸ Appearance ▸ Detail panel tabs ▸ Text**.
+
+Drag the top edge to resize the panel. **Pattern** and **Clip** share the height you choose and remember it across launches. Double-click the edge to put the tab back at its default height — the
+browser's edge and a docked Mixer's top edge reset the same way. **Devices** has a fixed
+height that fits the cards, so it can't be resized.
+
+## Where the panel docks
+
+By default the panel runs the full width of the window, under the browser too. To keep the
+browser at full height instead, choose **Settings ▸ Layout ▸ Detail panel ▸ Center**: the panel
+then sits under the Arrangement or Session only, and a docked Mixer moves with it. See
+[Layout](../../preferences/layout/).
+
+## The clip editor filling the window
+
+On **Clip** and **Pattern**, the expand button at the right of the header — or
+<Kbd>⌘ ⇧ F</Kbd>, or **View ▸ Clip editor fills the window** — gives the editor the whole
+window: the browser, the Arrangement (or Session, Modular) and a docked Mixer fold away. The
+same button, now pointing inwards, or the same key brings them back at the heights they had.
+Picking a view, showing the Mixer or the browser, or switching to **Devices** also goes back
+to the split.
+
+The header names the track and its type; for an instrument track it also shows the delay the
+chain adds (**PDC**), which XONE Studio compensates automatically.
+
+On the right: **Freeze** and **Live freeze** ([freezing a track](../../basics/tracks/#freezing-a-track)),
+the ⧉ button and × to close the panel. **View ▸ Toggle detail panel** shows or hides it, on the current selection.
+
+## The panel in its own window
+
+⧉ moves the panel into a window of its own — useful on a second screen. That window shows the
+**clip editor on top and the device chain underneath**, both at once, with a splitter between
+them. Close it and the panel docks back under the view.
+
+The **Devices** switch in that window's clip editor hides the device chain, so the notes and the
+velocity lane get the whole window, and shows it again. The window remembers its own setting —
+also in [Settings ▸ Editing](../../preferences/editing/) — apart from the docked panel.
+
+## Device windows
+
+A device inside a rack — a Drum Rack pad's sampler, an Instrument Rack chain's synth, an
+effect in an Audio Effect Rack chain or on a Rhythm voice — opens in a window of its own.
+Its title bar carries the device and track name and the preset picker, plus the **S / L** size
+switch and the bypass switch where the device has them; the full device sits underneath, with a
+status line at the bottom.
+
+<Shot id="views/device-window/nota-bass-l" alt="A device window: Bass opened from an Instrument Rack chain" width={560} />
+
+<Aside>
+The transport keys — <Kbd>Space</Kbd>, <Kbd>Return</Kbd>, <Kbd>⌘ R</Kbd> — and undo keep
+working while a detached window has focus.
+</Aside>

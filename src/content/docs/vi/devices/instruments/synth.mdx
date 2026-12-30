@@ -1,0 +1,85 @@
+---
+title: "Synth"
+description: "Synth trừ cơ bản — một oscillator có unison, envelope âm lượng và filter nhiều chế độ. Chỉnh nhanh, nhẹ CPU."
+sidebar:
+  order: 1
+updated: "0.55.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/synth/Synth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/SynthInstrumentCard.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+
+<Aside title="Volt đã thay thế">
+Synth không còn có trong Browser hay cho track mới: [Volt](../volt/) làm được mọi thứ nó từng
+làm (độ rộng xung, unison 1 / 2 / 4 / 7 giọng có spread, Poly / Mono / Legato) và mang theo toàn bộ
+preset của nó. Dự án đã dùng Synth vẫn mở, phát và hiện thẻ này bình thường.
+</Aside>
+
+Synth từng là nhạc cụ đơn giản nhất trong XONE Studio: một oscillator, một envelope và một filter,
+và là nhạc cụ mặc định của track mới.
+
+<Shot id="devices/instruments/synth/card" alt="Synth ở cỡ lớn, thẻ Osc" />
+
+**Đường tín hiệu:** oscillator (có unison) → envelope âm lượng → filter → pan và gain. Tối đa 16
+giọng.
+
+## Hai cỡ
+
+Công tắc **S / L** ở đầu thẻ đổi cỡ thẻ. **S** chỉ hiện đường cong filter và bốn núm — Cutoff, Reso,
+Attack, Release — để chỉnh nhanh; **L** có ba thẻ (**Osc**, **Env**, **Filter**) và một cột với các
+điều khiển giọng và đầu ra. Cả hai cỡ cùng sửa một âm thanh; Synth mới mở ở cỡ nhỏ.
+
+## Osc
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Wave** | Saw, Square, Triangle hoặc Sine |
+| **Pulse W** | Độ rộng xung của sóng vuông |
+| **Detune** | Độ lệch giữa các giọng unison với nhau |
+| **Octave** | −2 … +2 quãng tám |
+| **Unison** | 1, 2, 4 hoặc 7 giọng chồng mỗi nốt, lệch cao độ cho rộng |
+
+## Env
+
+<Shot id="devices/instruments/synth/env" alt="Synth, thẻ Env" />
+
+Envelope âm lượng: **Attack**, **Decay**, **Sustain**, **Release** — kéo các điểm gãy trên đồ thị
+hoặc vặn núm. **Vel → Vol** đặt đánh mạnh hơn thì nốt to hơn bao nhiêu.
+
+## Filter
+
+<Shot id="devices/instruments/synth/filter" alt="Synth, thẻ Filter" />
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Type** | Off, LP (low-pass), HP (high-pass) hoặc BP (band-pass) |
+| **Cutoff** · **Reso** | Filter cắt ở đâu và cộng hưởng ở đó bao nhiêu — hoặc kéo đường cong |
+| **Env → Cutoff** | Envelope mở filter bao xa ở mỗi nốt |
+
+## Cột bên phải
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Voices** | **Poly 16**, **Mono**, hoặc **Legato** (mono, và nốt chơi đè lên nốt đang giữ sẽ lướt sang mà không kích lại) |
+| **Glide** | Thời gian lướt từ nốt này sang nốt kế |
+| **Spread** | Độ rộng stereo của các giọng unison |
+| **Volume** · **Pan** | Mức và vị trí đầu ra |
+
+Dải ở dưới cùng đọc lại patch bằng lời — "Saw · unison 4 · detune 12 c".
+
+## Preset
+
+25 preset có sẵn, từ **Init Saw** đến pad (**Warm Pad**, **Glass Pad**, **String Ensemble**,
+**Choir Pad**), bass (**Rubber Bass**, **Sub Bass**, **Acid Bass**, **Growl Bass**), lead
+(**Super Saw**, **Solo Lead**, **Slide Lead**), phím (**Electric Piano**, **Organ Tone**, **Music
+Box**) và chuyển động (**Drone**, **Air Sweep**, **Filter Sweep**).
+
+## Mẹo
+
+- **Sub bass nhanh:** Sine, Mono, Attack và Release ngắn, Octave −1.
+- **Pad rộng từ một oscillator:** Saw, Unison 7, tăng Detune, tăng Spread, Attack và Release chậm,
+  filter LP quanh mức giữa.

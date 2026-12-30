@@ -1,0 +1,44 @@
+---
+title: "Chord"
+description: "Biến mỗi nốt thành một hợp âm — tối đa sáu giọng thêm, mỗi giọng có quãng và velocity riêng, strum, voicing mở rộng và gập vào âm giai."
+sidebar:
+  order: 2
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/chord/MidiChord.h
+  - src/managed/Nota.App/DeviceCards/Midi/ChordMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Chord chơi một hợp âm từ mỗi nốt bạn chơi: một ngón tay, đủ cả hoà âm.
+
+<Shot id="devices/midi-effects/chord/card" alt="Chord: kiểu hợp âm, các shift và bàn phím kết quả" />
+
+## Kiểu và shift
+
+<At id="ui:device.midi-effects.chord" /> **Type** chọn một dạng — **Maj7**, **Min7**, **Sus4**, **5th** — hoặc **Custom**. Các **Shifts**
+là sáu giọng thêm: mỗi giọng có một chấm bật / tắt, một quãng từ −12 … +12 nửa cung (có tên — M3,
+P5, M7…) và độ lệch velocity kéo được. Sửa một shift sẽ chuyển kiểu sang Custom. **Keep root** phát
+cả nốt bạn đã nhấn.
+
+## Kết quả
+
+Tên các nốt của hợp âm và một bàn phím ba quãng tám — nốt của bạn, các nốt thêm, và nốt gốc không
+được phát thì chỉ vẽ viền. Hợp âm được strum mỗi ô nhịp một lần khi transport chạy, và sau mỗi lần
+sửa, để bạn nghe được dạng của nó.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Strum** | Rải các nốt của hợp âm từ thấp lên cao, cách nhau chừng ấy ms — như quạt chả guitar |
+| **Spread** | Mở voicing: ở ⅓ cứ cách một giọng lại lên một quãng tám, ở ⅔ thì cả các giọng còn lại |
+| **Fold in scale** | Nốt thêm nằm ngoài âm giai (**Fold Key**, trưởng hoặc thứ) hạ xuống nửa cung vào âm giai |
+
+## Preset
+
+34 preset có sẵn: hợp âm ba và hợp âm bảy (**Major Triad**, **Minor Triad**, **Sus2**, **Sus4**, **Power
+Chord**, **Augmented**, **Maj7**, **Min7**, **Dominant 7**, **Sixth**, **Minor 6**, **Diminished 7**,
+**Half-Diminished**) và các voicing rộng, hiện đại (**Maj7 Wide**, **Add9 Open**, **Min9 Open**,
+**Neo-Soul m11**, **Rootless Maj9**, **Rootless Dom9**, **Quartal**, …).

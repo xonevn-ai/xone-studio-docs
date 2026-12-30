@@ -1,0 +1,72 @@
+---
+title: "Patch và thẻ thiết bị"
+description: "Dựng thiết bị tự tạo bằng các hộp và dây nối, bố trí thẻ của nó rồi lưu lại để dùng ở dự án khác."
+since: "0.62.3"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.App/CustomDevices/DevicePatchView.cs
+  - src/managed/Nota.App/CustomDevices/DevicePatchParams.cs
+  - src/managed/Nota.App/CustomDevices/PatchInspector.cs
+  - src/managed/Nota.App/CustomDevices/CardDesigner.cs
+  - src/managed/Nota.App/CustomDevices/CustomDeviceSaveMenu.cs
+  - src/managed/Nota.App/SavedDeviceActions.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.Library.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+
+Thêm một [Hiệu ứng tự viết](../audio-effects/custom/), [Hiệu ứng MIDI tự viết](../midi-effects/custom/) hoặc [Nhạc cụ tự viết](../instruments/custom/) từ Browser. Bấm **Sửa** trên thẻ của nó.
+
+Dùng **Mã** để viết DSP, **Patch** để nối các hộp và **Thẻ** để bố trí những núm cần chạm tới khi chơi. [Patch công cụ](../../ai/scripts/#vẽ-công-cụ-dạng-patch) được dựng riêng trong **Script** và tác động lên dự án.
+
+## Dựng patch thiết bị
+
+1. Mở **Patch**. Thiết bị viết bằng **Mã** hiện thành một hộp **Script**. Bấm **Bắt đầu patch** để bắt đầu từ các đầu vào và đầu ra ban đầu của thiết bị. Có thể hoàn tác bước này trong trình soạn để lấy lại mã.
+2. Tìm trong **Boxes** theo tên hoặc họ hộp. Dùng phím mũi tên và <Kbd>Enter</Kbd> để thêm hộp đang sáng, hoặc kéo nó lên bảng. Ô tìm kiếm cũng tìm ra các hộp đã có trên bảng. Dùng **Vừa khung** để thấy toàn bộ patch, hoặc giữ Ctrl và cuộn chuột để phóng to thu nhỏ.
+3. Kéo từ một đầu ra tới một đầu vào. Các hộp có sẵn tuỳ theo loại thiết bị. Hiệu ứng có thể nối **Audio in** tới **Audio out**, hiệu ứng MIDI nối **Notes in** tới **Notes out**, còn nhạc cụ dùng **Note** và **Voice out**.
+4. Bấm một hộp để xem các đầu vào và đầu ra của nó. Bỏ chọn để sửa tham số của thiết bị. Hộp **Tham số** có một đầu ra cho mỗi tham số bạn khai báo.
+5. Bấm **Áp dụng** để nghe thay đổi. Khi patch có lỗi, XONE Studio vẫn phát phiên bản áp dụng gần nhất. Bấm vào một lỗi trong inspector để tìm ra hộp của nó. Hộp mới và hộp đã sửa có viền cho tới khi áp dụng. Mỗi lần áp dụng là một bước hoàn tác của dự án.
+
+### Ví dụ: tremolo
+
+Mở **Patch** trên một **Hiệu ứng tự viết** và bấm **Bắt đầu patch**. Bấm vào dây từ **Audio in** tới **Audio out** rồi nhấn <Kbd>Delete</Kbd>. Bỏ chọn rồi bấm **Thêm** dưới **Tham số thiết bị**. Đặt tên tham số là `rate`, khoảng 0.1–20, mặc định 4 và đơn vị `Hz`. Thêm các hộp **Tham số**, **Gain** và **Công thức**.
+
+<Shot id="devices/custom-devices/patch" alt="Patch Tremolo với Audio in, Tham số, Công thức, Gain và Audio out. Hộp Công thức đang được chọn và mã của nó hiện trong inspector." />
+
+| Từ | Tới |
+| --- | --- |
+| **Audio in** | **Gain**, đầu vào audio |
+| **Tham số**, `rate` | **Công thức**, `x` |
+| **Công thức**, `out` | **Gain**, amount |
+| **Gain**, đầu ra | **Audio out** |
+
+Gõ đoạn sau vào inspector của **Công thức**, bấm ra ngoài ô chữ rồi bấm **Áp dụng**.
+
+```js
+let phase = 0
+phase = wrap(phase + x / sr, 1)
+out = 1 - 0.6 * (0.5 + 0.5 * sin(tau * phase))
+```
+
+Phát track và vặn núm `rate` để đổi tốc độ điều biến. Lỗi công thức có kèm dòng và cột. Nếu nối vòng feedback audio trong một patch khác, cho vòng đó đi qua **Delay 1 sample**.
+
+**Chuyển thành mã** mở DSP được sinh ra trong **Mã**. **Quay lại patch** lấy lại patch bạn đã chuyển. Muốn giữ mã được sinh ra làm nguồn của thiết bị, bấm **Áp dụng**.
+
+## Bố trí thẻ thiết bị
+
+Mở **Thẻ**. Bấm một tham số để đặt nó thành núm phù hợp, hoặc kéo nó lên thẻ. Thêm nhãn và đoạn để nhóm các núm. Một **Đồng hồ mức** hoặc **Scope** có thể hiển thị tín hiệu bạn gửi tới một điểm lấy tín hiệu trong thiết bị.
+
+<Shot id="devices/custom-devices/card" alt="Trình soạn thẻ với núm rate xếp trong đoạn LFO trên lưới." />
+
+Kéo để dời một núm và kéo góc của nó để đổi cỡ. Lưới cách nhau 8 px. Phím mũi tên dời núm đang chọn đi một ô lưới. Giữ Shift để dời từng pixel. Chọn một núm để sửa cài đặt của nó trong inspector. Bấm **Áp dụng** để dùng bố cục cho thiết bị.
+
+## Lưu và chia sẻ thiết bị
+
+- Bấm chuột phải vào thẻ và chọn **Lưu** để giữ thiết bị đã áp dụng dưới tên hiện tại. Lưu lần nữa sẽ thay bản trong thư viện. Dùng **Lưu thành…** để đổi tên thiết bị trên track và lưu thành một bản riêng.
+- Thiết bị đã lưu nằm ở mục **Patch** trong tab Browser tương ứng. Bấm đúp hoặc kéo một hàng để thêm vào track. Nếu bản trong dự án khác bản đã lưu, menu của thẻ có mục **Dùng bản đã lưu**.
+- Chọn **Xuất…** từ thẻ hoặc từ hàng đã lưu để tạo tệp `.notadevice`. Mở tệp bằng **Nhập thiết bị tự tạo…** trong bảng lệnh hoặc **Nhập thiết bị…** trong menu của hàng đã lưu. Xem lại thiết bị đã nhập và cho phép nó trước khi nó được chạy.
+
+<Shot id="devices/custom-devices/library" alt="Browser Hiệu ứng audio với Tremolo nằm dưới mục Patch." />

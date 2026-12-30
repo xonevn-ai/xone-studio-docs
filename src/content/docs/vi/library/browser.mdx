@@ -1,0 +1,204 @@
+---
+title: "Browser"
+description: "Các thẻ của Browser — nhạc cụ, hiệu ứng, tệp, preset, dự án, gán MIDI, lịch sử và inspector của track — tìm kiếm, mục yêu thích và tag, kéo thả vào dự án."
+sidebar:
+  order: 1
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/BrowserView.cs
+  - src/managed/Nota.Presentation/BrowserTabMemory.cs
+  - src/managed/Nota.App/TrackInspectorView.cs
+  - src/managed/Nota.App/MainWindow.Browser.cs
+  - src/managed/Nota.App/MainWindow.Files.cs
+  - src/managed/Nota.App/MainWindow.Dnd.cs
+  - src/managed/Nota.App/TagEditorWindow.cs
+  - src/managed/Nota.Application/Palette/DeviceCategories.cs
+  - src/managed/Nota.App/MenuKit.cs
+  - src/managed/Nota.Presentation/ViewModels/BrowserViewModel.cs
+  - src/managed/Nota.App/BrowserView.Files.cs
+  - src/managed/Nota.App/BrowserView.Projects.cs
+  - src/managed/Nota.App/LocateMenu.cs
+  - src/managed/Nota.Application/Browser/FileBrowseState.cs
+  - src/managed/Nota.Infrastructure/Persistence/ProjectSummaryReader.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Browser ở bên trái cửa sổ chính chứa mọi thứ bạn đưa được vào dự án. Các
+thẻ của nó là những biểu tượng dọc mép trái; nút ở dưới cùng thu gọn nó (hoặc **Xem ▸ Ẩn/hiện
+Browser**).
+
+<Shot id="start-here/browser-instruments" alt="Browser, thẻ Nhạc cụ" width={300} />
+
+## Các thẻ
+
+| Thẻ | Có gì trong đó |
+|---|---|
+| <At id="ui:browser" /> **Nhạc cụ** | Nhạc cụ của XONE Studio (**Có sẵn**) và nhạc cụ plug-in của bạn (**Plug-in**). Mỗi thiết bị mở ra các thư mục preset gốc — Pads, Bass, Leads, Keys & Plucks… — với **Init** ở trên cùng |
+| **Hiệu ứng audio** | Hiệu ứng có sẵn và plug-in, kèm preset — Vocals, Drums, Mix & Bus, Mastering… |
+| **Hiệu ứng MIDI** | Arpeggiator, hợp âm, âm giai, độ dài, velocity, ngẫu nhiên, kèm preset |
+| **Modular** | Chỉ có khi [khung Modular](../../views/modular/) đang mở: các node của nó — LFO, Envelope Follower, MIDI → CV, ADSR, Macro, Math, Scope — mỗi node ghi loại và công dụng. Kéo một node lên vùng vẽ, hoặc bấm đúp để đặt nó vào giữa |
+| **Tệp** | Các thư mục sample của bạn dạng cây thư mục, hoặc bất kỳ thư mục nào trên máy với **Duyệt** — xem [Tệp](#tệp) bên dưới và [Sample thông minh](../smart-samples/) |
+| **Preset** | Preset bạn tự lưu (bấm chuột phải vào đầu thiết bị ▸ **Lưu preset**). Bấm chuột phải vào một preset để hiện nó trong thư mục hoặc **Xoá…** nó (vào Thùng rác); bấm chuột phải vào một hàng thư mục để mở thư mục preset |
+| **Dự án** | Các dự án trong thư mục dự án của bạn, mới nhất trước — xem [Dự án](#dự-án) bên dưới |
+| **Gán MIDI** | Mọi nút điều khiển đã gán cho bộ điều khiển, tay cầm chơi game hay điện thoại — xem [MIDI Learn](../../control/midi-learn/) |
+| **Lịch sử** | Các [phiên bản](../../basics/version-history/) của dự án đang mở |
+| **Inspector của track** | Cài đặt của track đang chọn ở cùng một chỗ — xem bên dưới |
+
+Trong Modular, Browser nhớ thẻ cuối cùng riêng: lần đầu mở Modular nó hiện thẻ
+**Modular**, sau đó là thẻ bạn chọn gần nhất ở đó; quay lại Arrangement hay Session, nó
+trở về thẻ bạn đã dùng ở đó.
+
+## Tệp
+
+### Thư mục sample
+
+<At id="ui:browser.tab.files" /> Thẻ **Tệp** hiện mọi thư mục trong danh sách thư mục sample của bạn. Với một thư mục, thẻ trông
+như trước giờ; thêm thư mục thứ hai thì mỗi thư mục thành một hàng cấp trên cùng riêng.
+
+<Shot id="library/files-folders" alt="Thẻ Tệp với hai thư mục sample, Nota Samples và Splice" width={300} />
+
+- **Thêm** thư mục bằng nút **+** cạnh **Cây thư mục | Duyệt**, bằng cách thả một thư mục từ Finder /
+  Explorer vào danh sách, hoặc trong [Cài đặt ▸ Thư viện](../../preferences/library/).
+- **Bấm chuột phải** vào hàng trên cùng của một thư mục để có **Đổi tên** (chỉ đổi tên XONE Studio hiển thị — thư mục trên đĩa
+  giữ tên cũ), **Đặt làm mặc định**, **Hiện trong Finder** và **Bỏ khỏi Browser** (tệp
+  vẫn còn trên đĩa).
+- Thư mục **mặc định** là nơi cài [gói sample](../sample-packs/). Bỏ nó đi thì thư mục
+  kế tiếp thành mặc định, sau một câu hỏi xác nhận.
+- Thư mục trên ổ đĩa chưa cắm vẫn ở trong danh sách, bị làm mờ, và trở lại khi cắm ổ.
+- Thư mục đã có trong danh sách, hoặc nằm bên trong (hay bao quanh) một thư mục đã có, sẽ không được thêm — một dòng ở
+  thanh trạng thái cho biết nó trùng với thư mục nào, để không tệp nào bị liệt kê hai lần.
+
+Mọi thư mục đều được [Sample thông minh](../smart-samples/) tìm kiếm và phân tích. Bấm chuột phải vào bất kỳ tệp hay
+thư mục nào để có **Sao chép đường dẫn**.
+
+### Duyệt toàn bộ máy tính
+
+**Cây thư mục | Duyệt** chuyển thẻ sang cách xem từng thư mục một, ở bất kỳ đâu trên máy. Nó
+mở ở thư mục sample mặc định của bạn.
+
+<Shot id="library/files-browse" alt="Thẻ Tệp ở chế độ Duyệt: một thư mục có tệp audio, MIDI và các tệp khác" width={300} />
+
+| Nút | Tác dụng |
+|---|---|
+| **‹** **›** | Lùi và tiến qua các thư mục bạn đã mở (<Kbd>⌘</Kbd><Kbd>[</Kbd> · <Kbd>⌘</Kbd><Kbd>]</Kbd>) |
+| **↑** | Thư mục cấp trên (<Kbd>⌘</Kbd><Kbd>↑</Kbd>); trên cấp ổ đĩa, **Máy tính** liệt kê các ổ |
+| **⌂** | Trang nhà — về thư mục sample mặc định |
+| Đường dẫn | Bấm một phần của nó để nhảy tới đó. Bấm vào phần trống, hoặc nhấn <Kbd>⌘</Kbd><Kbd>L</Kbd>, để gõ hay dán một đường dẫn; đường dẫn của tệp sẽ mở thư mục chứa nó với tệp đó được chọn |
+| **Sao chép đường dẫn** | Đường dẫn đầy đủ của thư mục, để dán chỗ khác |
+
+Mỗi hàng có một biểu tượng cho biết nó là gì — thư mục, ổ đĩa, tệp audio, tệp MIDI hay tệp khác —
+và tệp hiện **phần mở rộng** và **kích thước** ở cột riêng. Bấm đúp vào một thư mục (hoặc
+chọn nó rồi nhấn <Kbd>Return</Kbd>) để mở. Tệp audio và MIDI dùng như trong cây thư mục: bấm để
+nghe trong [trình nghe thử](../preview-player/), kéo vào dự án, bấm đúp.
+Tệp XONE Studio không dùng được — ảnh, tài liệu — hiện chữ mờ và không kéo hay mở được.
+Ô tìm kiếm lọc thư mục bạn đang ở. Bấm chuột phải vào một thư mục để có **Thêm vào Browser**, giữ
+nó làm thư mục sample.
+
+Trên Windows và Linux, phím tắt dùng <Kbd>Ctrl</Kbd>; <Kbd>Alt</Kbd><Kbd>←</Kbd> <Kbd>→</Kbd>
+<Kbd>↑</Kbd> cũng dùng được.
+
+### Tìm tệp của một clip
+
+Bấm chuột phải vào một clip audio trong Arrangement hay một ô Session để có **Định vị**:
+
+- **Trong Browser** mở thẻ Tệp tại tệp mà clip được tạo từ đó — trong cây thư mục nếu tệp nằm trong
+  một thư mục sample của bạn, nếu không thì ở chế độ duyệt — và chọn nó mà không phát.
+- **Trong Finder** (**Trong Explorer**, **Trong trình quản lý tệp**) hiện tệp đó trong trình quản lý tệp của hệ thống.
+  Với bản thu, clip từ dự án lưu trước khi XONE Studio biết nhớ tệp của nó, hoặc tệp đã
+  mất, lệnh này hiện bản sao audio riêng của dự án, và **Trong Browser** bị làm xám.
+
+Khi một clip audio đang được chọn, tệp của nó được đánh dấu màu cam trong thẻ Tệp mỗi khi thư mục
+chứa nó đang mở.
+
+<Shot id="library/files-located" alt="Thẻ Tệp: tệp của clip đang chọn, Kick 808, được đánh dấu màu cam" width={300} />
+
+## Dự án
+
+<At id="ui:browser.tab.projects" /> Thẻ **Dự án** liệt kê các dự án trong thư mục dự án của bạn (đặt trong
+[Cài đặt ▸ Thư viện](../../preferences/library/)), dự án lưu gần nhất ở trên. **Ngày | Tên**
+phía trên danh sách chuyển sang thứ tự chữ cái; lựa chọn được giữ lại. Dưới mỗi tên: lần lưu
+gần nhất, tempo, tông, độ dài và số track. Một chấm đánh dấu dự án đang mở.
+
+<Shot id="library/projects-tab" alt="Thẻ Dự án, mới nhất ở trên, kèm ngày, tempo, tông, độ dài và số track" width={300} />
+
+Bấm đúp vào một dự án để mở. Bấm chuột phải để có **Mở**, **Hiện trong Finder** (**Hiện trong
+Explorer** trên Windows, **Hiện trong trình quản lý tệp** trên Linux) hoặc **Xoá** (vào Thùng rác).
+
+## Inspector của track
+
+Biểu tượng cuối cùng trên dải, tách riêng bằng một vạch mảnh, mở **Inspector của track**. Nó hiện
+track mà bảng Thiết bị đang hiện: chọn một track là nó theo. Khi không chọn gì, nó ghi
+**Chưa chọn track**. Nó gom những thứ bạn vẫn phải mở từ menu chuột phải của
+track; menu vẫn giữ đủ các mục.
+
+<Shot id="library/track-inspector-tab" alt="Thẻ Inspector của track khi đang chọn track audio Texture" width={300} />
+
+| Mục | Tác dụng |
+|---|---|
+| **Tên** | Gõ để đổi tên; <Kbd>Enter</Kbd> hoặc bấm ra chỗ khác để giữ, <Kbd>Esc</Kbd> trả lại tên cũ. Tên trống đưa track về tên tự động |
+| **Mute**, **Solo**, **Sẵn thu**, **Cue** | Các nút ở đầu track. Return chỉ có **Mute**; group có **Mute** và **Solo**. Nút **Cue** (tai nghe) đứng cuối, trên mọi loại track, khi bạn dùng [Cue](../../views/mixer/#cue-bản-mix-của-riêng-bạn) |
+| **Đầu vào** | Trên track audio, **Thu đầu vào** (đầu vào phần cứng, master, track khác hay return) và **Nghe đầu vào** (**Bật** / **Tắt**; không có khi master là đầu vào). Trên track nhạc cụ, **MIDI từ** |
+| **Màu** | Bảng màu track — chín họ màu, mỗi họ có sắc gốc, sáng và tối — và **Auto** |
+| **Chiều cao** | **Thu gọn**, **Chuẩn** hoặc **Lớn**. Không có với return |
+| **Freeze** | Các lệnh freeze của menu track dưới dạng nút — **Freeze track**, **Live freeze**, **Unfreeze track**, **Flatten thành track audio**, và trên một liên kết live freeze có **Sửa nguồn**, **Xong — freeze lại**, **Bỏ chỉnh sửa** và **Flatten (bỏ track nguồn)**. Chỉ cho track audio và nhạc cụ |
+
+Mọi nút làm đúng như ở đầu track và trong menu, nên hoàn tác, bật sẵn thu độc quyền và
+luật không nghe trực tiếp master hoạt động y như vậy. Thẻ nhận thay đổi làm ở bất kỳ đâu — đầu
+track, menu, hoàn tác — chỉ trong chốc lát. Return hiện tên, **Mute** và màu; master
+chỉ hiện tên. Âm lượng, pan, send và đầu ra vẫn ở đầu track và trong
+[Mixer](../../views/mixer/). Thẻ này không có ô tìm kiếm.
+
+## Tìm kiếm
+
+<At id="ui:browser.search" /> Ô tìm kiếm lọc thẻ và đếm số kết quả. Mọi thẻ dùng chung một ô: chuyển thẻ
+thì thẻ mới được lọc theo nội dung trong ô. Tìm kiếm mở các thư mục preset quanh
+kết quả, và tên thư mục ("Mastering") liệt kê thư mục đó trên mọi thiết bị. Dòng trạng thái ở
+dưới cùng đếm những gì đang hiện — `16 built-in · 0 plug-ins`.
+
+**Nút lọc danh mục** nằm trên danh sách ở các thẻ **Nhạc cụ**, **Hiệu ứng audio** và **Hiệu ứng
+MIDI** — **Synth**, **Trống**, **Sampler**…; **EQ & filter**, **Dynamics**, **Reverb &
+delay**, **Modulation**…; **Tạo** và **Shape**. Bấm một nút để chỉ xem loại thiết bị đó,
+bấm lần nữa để xem tất cả. Mỗi thẻ giữ lựa chọn riêng, và nút lọc kết hợp được với tìm kiếm,
+mục yêu thích và tag. Plug-in của bạn vào cùng các danh mục theo danh mục chúng tự khai; thứ gì
+XONE Studio không nhận ra thì vào **Khác**.
+
+Nút ⋮ cạnh ô tìm kiếm chứa các tuỳ chọn hiển thị — tag loại, nút lọc danh mục, nhóm theo
+nguồn, yêu thích lên đầu — và trình sửa tag.
+
+## Mục yêu thích và tag
+
+Khi bật nhóm theo nguồn, tiêu đề **Có sẵn** và **Plug-in** thu gọn được: bấm một tiêu đề để gập
+mục đó, bấm lần nữa để mở ra.
+
+Gắn sao (★) cho một thiết bị hay preset để đưa vào mục yêu thích — mục yêu thích xếp lên đầu mục của nó.
+**Tag** cho phép bạn nhóm mọi thứ theo cách riêng: gán tag từ menu chuột phải, sửa tên và
+màu trong trình sửa tag, và lọc bằng các nút dưới ô tìm kiếm.
+
+## Đưa vào dự án
+
+| Làm thế này | Để |
+|---|---|
+| Bấm đúp vào một nhạc cụ | Thay nó vào track nhạc cụ đang chọn (clip và hiệu ứng giữ nguyên); khi không chọn track nhạc cụ nào, tạo track mới với nhạc cụ đó và một clip trống dài một ô nhịp |
+| ⌥ + bấm đúp vào một nhạc cụ | Luôn tạo track mới với nhạc cụ đó |
+| Bấm đúp vào một hiệu ứng | Thêm nó vào track đang chọn |
+| Bấm đúp vào một tệp MIDI | Đặt nó lên một track mới |
+| Kéo vào một track hoặc chỗ trống | Thêm nhạc cụ, hiệu ứng, sample hay loop vào đó |
+| Kéo vào một chuỗi thiết bị | Chèn hiệu ứng giữa các thẻ (một vạch đánh dấu vị trí) hoặc thay thẻ dưới con trỏ |
+| Kéo vào một ô Session | Đặt sample hay tệp MIDI vào ô đó |
+| Kéo vào một chain của rack hoặc một pad | Nạp nó vào đó |
+
+Hiệu ứng và preset cũng thả được vào track return hoặc master.
+
+Preset nhạc cụ thả vào một track nhạc cụ sẽ nạp vào nhạc cụ của track đó — nó
+đổi nhạc cụ nếu preset dành cho nhạc cụ khác, và hiệu ứng của track giữ nguyên. Thả
+vào chỗ trống thì nó tạo track mới. Thả gì đi nữa, track nhận nó sẽ thành track đang
+chọn, kể cả track vừa được tạo.
+
+## Nghe trước khi nạp
+
+**Trình nghe thử** ở dưới cùng Browser phát sample, preset, kit và thiết bị trước khi
+bạn nạp chúng — xem [Trình nghe thử](../preview-player/).

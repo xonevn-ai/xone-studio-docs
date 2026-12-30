@@ -1,0 +1,561 @@
+---
+title: Piano roll
+description: Sửa clip MIDI — các công cụ sửa, vẽ và dời nốt, velocity, bộ điều khiển, lưới và quantize, âm giai và Fold, envelope của clip, công cụ tạo nốt và biến đổi.
+sidebar:
+  order: 1
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.Application/Midi/MidiRandomize.cs
+  - src/managed/Nota.App/MidiClipToolbar.cs
+  - src/native/nota.engine/modules/engine/src/model/MidiClip.h
+  - src/managed/Nota.App/PianoRollView.cs
+  - src/managed/Nota.App/Pattern/PatternView.cs
+  - src/managed/Nota.App/Pattern/PatternLane.cs
+  - src/managed/Nota.Application/Editing/VelocityReset.cs
+  - src/managed/Nota.App/PianoRollView.Expression.cs
+  - src/managed/Nota.App/PianoRollView.Controllers.cs
+  - src/managed/Nota.App/PianoRollView.Fold.cs
+  - src/managed/Nota.Presentation/PianoRowMap.cs
+  - src/managed/Nota.App/ClipEditorView.cs
+  - src/managed/Nota.App/ClipPropsView.cs
+  - src/managed/Nota.App/MainWindow.Detail.cs
+  - src/managed/Nota.App/ClipEditorKit.cs
+  - src/managed/Nota.App/MidiToolsView.cs
+  - src/managed/Nota.App/PianoRollView.ClipStrip.cs
+  - src/managed/Nota.Application/Editing/ClipSet.cs
+  - src/managed/Nota.Application/Editing/NotePlacementDrag.cs
+  - src/managed/Nota.Application/Editing/VelocityWheel.cs
+  - src/managed/Nota.Application/Midi/MidiToolCatalog.cs
+  - src/managed/Nota.Application/Midi/MidiGenerators.cs
+  - src/managed/Nota.Application/Midi/MidiTransforms.cs
+  - src/managed/Nota.App/PianoRollView.Articulations.cs
+  - src/managed/Nota.App/SnapChip.cs
+  - src/managed/Nota.App/ClipToolPalette.cs
+  - src/managed/Nota.App/ClipToolKeys.cs
+  - src/managed/Nota.App/ClipSidePanel.cs
+  - src/managed/Nota.App/PianoRollView.Tools.cs
+  - src/managed/Nota.App/PianoRollView.Tools.Strokes.cs
+  - src/managed/Nota.App/PianoRollView.Expression.Tools.cs
+  - src/managed/Nota.Application/Editing/EditTools/EditTool.cs
+  - src/managed/Nota.Application/Editing/EditTools/ToolOptions.cs
+  - src/managed/Nota.Application/Editing/SegmentBend.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:arrangement" /> Bấm đúp vào một clip MIDI — trong Arrangement hay một ô Session — clip mở ra trong thẻ **Clip**
+của bảng phía dưới.
+
+<Shot id="start-here/clip-editor" alt="Một clip MIDI trong trình sửa clip: một hàng đầu có bảng công cụ, bảng bên ở bên trái, các nốt và que velocity bên cạnh" />
+
+Mở mũi tên cạnh tên clip để chuyển giữa các clip sửa được. Rê chuột hoặc
+Tab tới một nút điều khiển để xem trợ giúp. Mũi tên sau các công cụ mở tuỳ chọn
+của công cụ đang dùng, gồm cả **Khung chọn** và **Lasso** cho **Chọn**. Trong dock, **⋯**
+chứa các thao tác của track như **Freeze** và các nút điều khiển không còn đủ chỗ.
+
+## Trình sửa clip
+
+<At id="ui:clip-editor" /> Trình sửa clip có một hàng đầu, vùng nốt, một bảng bên và một dòng trạng thái.
+
+**Hàng đầu**, từ trái sang phải: tên clip, **Nốt | Envelope** (không có với ô
+Session, vì ô Session không có envelope clip), [bảng công cụ](#công-cụ-sửa) với tuỳ chọn
+của công cụ đang chọn bên cạnh, nút [lưới bám](../../basics/transport/#lưới-bám), nút [âm giai](#âm-giai), **Vừa khung**,
+**Nghe nốt** ([nghe nốt](#nghe-nốt)) và nút ẩn hoặc hiện bảng bên.
+
+**Bảng bên** chứa mọi thứ còn lại. Một dải biểu tượng hẹp dọc mép bảng chọn mục:
+
+- **Clip** — công tắc **Clip | Track** ([chế độ Track](#chế-độ-track)), **Bắt đầu** và **Độ dài**,
+  **Loop** kèm độ dài loop, và **Tự nới dài** ([Giới hạn clip](#giới-hạn-clip)).
+  Kéo một giá trị lên hay xuống, hoặc bấm đúp để gõ: **Bắt đầu** dời clip trong
+  Arrangement, **Độ dài** dời điểm cuối, và **Loop** lặp các nốt của clip, độ dài cạnh
+  công tắc là một vòng. Ô Session không có **Bắt đầu** và luôn loop.
+- **Nốt** — cao độ, điểm bắt đầu, độ dài và velocity của nốt đang chọn, hoặc số lượng, dải cao độ và
+  velocity của nhiều nốt. Bấm vào một giá trị để gõ số chính xác; khi chọn nhiều nốt, cao độ
+  hay velocity mới áp cho tất cả, và lăn chuột trên ô velocity dời chúng một bậc (với
+  <Kbd>⇧</Kbd>, mười bậc), giữ nguyên chênh lệch giữa chúng. Rồi tới **Quantize** với bước riêng
+  (1/32 tới 1/2, có cả chùm ba; mặc định 1/16), không đổi theo mức phóng: nó kéo
+  nốt về bước đó theo mức **Cường độ** — 100 % là cứng hoàn toàn, thấp hơn thì giữ lại chút cảm giác
+  (bấm đúp vào thanh để đặt 80 %). Các công cụ clip dùng cùng bước này. **Dịch giọng** — **−** và
+  **+** dời các nốt của clip mỗi lần nửa cung.
+- **Âm giai** — cùng công tắc, tông và điệu thức như nút ở hàng đầu, **Fold**, **Xoá nốt ngoài âm giai**
+  và **Giữ nốt vẽ ra trong âm giai** (xem [Âm giai](#âm-giai)).
+- **Hiển thị** — **Tô màu theo articulation**.
+- **Tạo** — các [công cụ tạo nốt và biến đổi](#tạo).
+
+Khi trình sửa cao, các mục xếp chồng lên nhau; khi thấp — gắn dưới
+Arrangement — bảng hiện mục bạn bấm và bao nhiêu mục sau nó vừa chỗ. Bảng
+không bao giờ cuộn: hàng nào không vừa chuyển vào **Thêm** ở cuối mục. Bảng nằm bên
+trái; [Cài đặt ▸ Bố cục](../../preferences/layout/) ▸ **Bảng của trình sửa clip** đưa nó sang phải.
+
+**Dòng trạng thái** dưới vùng nốt cho biết công cụ đang chọn làm gì tại chỗ con trỏ chuột, và ở
+bên phải tóm tắt vùng chọn.
+
+## Nốt
+
+Với công cụ **Chọn** — công cụ mà trình sửa dùng lúc mở — chuột hoạt động như sau (các
+[công cụ khác](#công-cụ-sửa) dùng để vẽ, tô, tẩy, tách và mute):
+
+| Làm thế này | Để |
+|---|---|
+| <At id="ui:clip-editor" /> Bấm vào ô lưới trống | Thêm một nốt, với độ dài và velocity của nốt bạn vừa bấm, dời, đổi độ dài hay đổi velocity gần nhất (<Kbd>⌥</Kbd>-bấm: không bám lưới) |
+| Bấm lần nữa, giữ nút chuột và kéo | Dời nốt mới, theo thời gian và cao độ |
+| … và giữ <Kbd>⇧</Kbd> | Đặt độ dài — điểm cuối theo con trỏ |
+| … và giữ <Kbd>⌘</Kbd> | Đặt velocity — kéo lên cho to hơn, xuống cho nhỏ hơn |
+| Bấm đúp vào một nốt | Xoá nốt |
+| Kéo một nốt | Dời nốt theo thời gian và cao độ |
+| <Kbd>⌘</Kbd>-kéo phần giữa nốt | Dời bản sao của các nốt đang chọn, để nguyên bản gốc (<Kbd>Esc</Kbd> huỷ) |
+| Kéo phần trên của nốt | Đổi velocity của các nốt đang chọn cùng lúc (<Kbd>Esc</Kbd> huỷ) |
+| Kéo kèm <Kbd>⌥</Kbd> | Bỏ qua lưới trong lần kéo này |
+| Kéo mép nốt | Đổi điểm bắt đầu hoặc kết thúc |
+| <Kbd>⌥</Kbd>-kéo mép nốt | Co giãn vùng chọn theo thời gian từ đầu đó: điểm bắt đầu và độ dài co giãn theo tỉ lệ, đầu kia đứng yên (<Kbd>⇧</Kbd> — không bám lưới) |
+| Bấm một nốt · <Kbd>⇧</Kbd>-bấm | Chọn nốt · thêm vào vùng chọn |
+| Kéo ngang ô lưới trống | Chọn các nốt trong khung chữ nhật |
+| <Kbd>Q</Kbd> | Đưa điểm bắt đầu của các nốt đang chọn về bước [Quantize](#trình-sửa-clip), kể cả khi tắt bám lưới |
+| <Kbd>I</Kbd> · <Kbd>N</Kbd> | Tách các nốt đang chọn tại con trỏ phát · nối các nốt đang chọn thành một (chúng phải chạm hoặc chồng lên nhau, cùng một clip, cùng cao độ và velocity, không có expression đã thu) |
+| Bấm chuột phải vào một nốt | **Cắt nốt tại đây** (tại con trỏ chuột), **Nối các nốt đã chọn**, **Mute nốt** / **Bỏ mute nốt** |
+| <Kbd>⌘ A</Kbd> | Chọn mọi nốt |
+| <Kbd>←</Kbd> <Kbd>→</Kbd> | Dời vùng chọn theo lưới |
+| <Kbd>↑</Kbd> <Kbd>↓</Kbd> · <Kbd>⇧ ↑</Kbd> <Kbd>⇧ ↓</Kbd> | Dịch giọng nửa cung · một quãng tám |
+| <Kbd>⌘ D</Kbd> | Nhân đôi vùng chọn ngay sau nó (thay các nốt nằm ở chỗ nó rơi vào) |
+| <Kbd>⌘ C</Kbd> <Kbd>⌘ X</Kbd> <Kbd>⌘ V</Kbd> | Sao chép, cắt, dán nốt |
+| <Kbd>Delete</Kbd> | Xoá các nốt đang chọn |
+| Bấm vào thước · kéo dọc thước | Dời con trỏ phát tới đó · tua, bám lưới (<Kbd>⌥</Kbd> — tự do) |
+| Kéo vạch con trỏ phát | Tua, trên thước hoặc trên ô lưới trống — bấm vào nó vẫn chỉ là bấm |
+
+Bấm vào một nốt mới lần thứ hai và kéo không thả tay, nốt được tạo hình ngay trong cùng
+thao tác. XONE Studio đọc <Kbd>⇧</Kbd> và <Kbd>⌘</Kbd> trong lúc kéo, nên bạn chuyển qua lại
+giữa dời, kéo dài và đặt velocity ngay giữa lần kéo; nốt tiếp tục từ chỗ nó đang ở, và
+<Kbd>⌘</Kbd> thắng nếu giữ cả hai. Dời và kéo dài bám lưới, <Kbd>⌥</Kbd> bỏ qua lưới.
+Velocity đổi một bậc MIDI mỗi 2 điểm ảnh, từ 1 tới 127. Thả tay mà không dời thì bạn được một nốt
+mới bình thường. Nốt vừa tạo hình được tính là nốt bạn chạm gần nhất, nên nốt tiếp theo bạn thêm lấy
+độ dài và velocity của nó. Với clip trong Arrangement, thêm và tạo hình nốt là một bước hoàn tác; với
+ô Session, lần kéo là bước thứ hai.
+
+Nốt **bị mute** vẽ màu xám và không phát, nhưng vẫn sửa được; trạng thái mute được lưu cùng
+dự án. Tách, nối và quantize gán lại phím được trong [Cài đặt ▸ Phím tắt](../../preferences/shortcuts/).
+
+Chỉnh sửa có hiệu lực ngay — kéo một nốt khi loop đang chạy là nghe nó dời. Con trỏ phát
+hiện trong piano roll dù transport đang phát hay dừng, nên bạn thấy được chỗ
+bắt đầu phát. Thước đọc theo vị trí của clip trong Arrangement — clip ở ô nhịp 9
+bắt đầu từ 9 — và chuyển sang thời gian theo ô hiển thị vị trí của transport. Clip trong ô
+Session phát theo đồng hồ loop riêng, nên thước của nó đếm từ đầu ô và không dời
+con trỏ phát.
+
+## Công cụ sửa
+
+<At id="ui:clip-editor" /> Bảng công cụ ở hàng đầu chọn việc chuột làm trên các nốt và trong các làn bên dưới
+chúng. Tuỳ chọn của công cụ nằm cạnh nó và được nhớ sau khi khởi động lại.
+
+| Công cụ | Phím | Trên các nốt |
+|---|---|---|
+| **Chọn** | <Kbd>1</Kbd> | Chọn, dời và đổi độ dài, như trong [Nốt](#nốt). Tuỳ chọn: **Khung chọn** hoặc **Lasso** — kéo một khung chữ nhật, hoặc vẽ một vòng quanh các nốt |
+| **Vẽ** | <Kbd>2</Kbd> | Bấm để đặt một nốt; giữ nút chuột và kéo sang phải để đặt độ dài; kéo một nốt có sẵn để dời nó |
+| **Tô nốt** | <Kbd>3</Kbd> | Kéo để đặt một nốt ở mỗi bước; đưa chuột lên hay xuống khi đang tô để đổi cao độ |
+| **Đường** | <Kbd>4</Kbd> | Kéo một đường: mỗi bước một nốt, từ chỗ bạn nhấn tới chỗ bạn thả |
+| **Tẩy** | <Kbd>5</Kbd> | Bấm vào một nốt, hoặc kéo ngang qua các nốt, để xoá chúng |
+| **Tách** | <Kbd>6</Kbd> | Bấm vào một nốt để cắt làm đôi; <Kbd>⇧</Kbd>-bấm cắt mọi nốt nằm dưới đường cắt |
+| **Mute** | <Kbd>7</Kbd> | Bấm vào một nốt, hoặc kéo ngang qua các nốt, để mute chúng; làm lại để bỏ mute |
+
+Các tuỳ chọn:
+
+- **Vẽ** — **Độ dài**: **Dùng gần nhất** (độ dài của nốt bạn chạm gần nhất) hoặc một bước lưới;
+  **Velocity** (ban đầu là 100); **Hợp âm**: **Tắt**, hoặc một hợp âm — **Trưởng**, **Thứ**,
+  **Giảm**, **Tăng**, **Sus2**, **Sus4**, **Trưởng 7**, **Thứ 7**, **7 át** —
+  đặt trọn hợp âm bằng một cú bấm vào nốt gốc. Một lần hoàn tác bỏ cả hợp âm.
+- **Tô nốt** — **Step** (ban đầu là 1/16); kiểu mẫu: **Lặp lại** (một cao độ), **Lên**, **Xuống**
+  hoặc **Ngẫu nhiên** (đi theo âm giai khi bật âm giai); **Velocity**.
+- **Đường** — hình dạng, **Đường thẳng**, **Đường cong** hoặc **Bậc** (trong các làn; trên vùng nốt, đường
+  vẫn là đường thẳng), và **Step**.
+- **Tẩy** — lần kéo xoá gì: **Nốt**, các điểm **Làn** bên dưới, hoặc **Cả hai**.
+- **Tách** — **Cắt tại** **Lưới** hoặc **Con trỏ**; **Mọi nốt nằm dưới đường cắt** làm một cú bấm thường
+  cắt hết, như <Kbd>⇧</Kbd>-bấm.
+
+**Vẽ**, **Đường** và **Tách** ở chế độ **Lưới** bám lưới (<Kbd>⌥</Kbd> bỏ qua lưới); **Tô nốt** đặt nốt
+theo **Step** riêng của nó. Mỗi nét là một bước hoàn tác, và khi bật **Nghe nốt**, các nốt bạn đặt sẽ phát.
+
+**Hai công cụ trong tầm tay.** Bên cạnh công cụ đang chọn có một công cụ **phụ**, được đánh dấu trong bảng
+(ban đầu là **Vẽ**). Bấm chuột phải vào một công cụ trong bảng, hoặc nhấn <Kbd>⇧</Kbd> cùng số của nó,
+để đặt nó làm công cụ phụ. Giữ <Kbd>Tab</Kbd> thì công cụ phụ hoạt động cho tới khi thả tay;
+<Kbd>Esc</Kbd> khi đang giữ quay về công cụ chính. Nhấn nhanh <Kbd>Tab</Kbd> mà không bấm chuột vẫn
+chuyển thẻ của bảng chi tiết.
+
+**Bấm chuột phải để xoá.** Với mọi công cụ trừ **Chọn**, bấm chuột phải xoá nốt hoặc điểm
+dưới con trỏ. **Chọn** giữ các menu của nó — menu nốt trên một nốt, **Xoá** trong các làn.
+
+Phím có thể đổi trong [Cài đặt ▸ Phím tắt](../../preferences/shortcuts/), mục **Công cụ
+sửa clip**. Công cụ bạn chọn giữ nguyên khi chuyển giữa các clip; sau khi khởi động lại, trình sửa
+bắt đầu với **Chọn**.
+
+## Giới hạn clip
+
+<At id="ui:clip-editor" /> Với clip trong Arrangement, thước đánh dấu chỗ clip bắt đầu và kết thúc. Kéo một trong hai
+mép để làm clip dài hay ngắn lại ngay tại đây — bám lưới, hoặc tự do với <Kbd>⌥</Kbd>;
+<Kbd>Esc</Kbd> huỷ. Ô Session không có điểm bắt đầu, nên thước chỉ đánh dấu điểm cuối: kéo nó
+để đặt độ dài loop của ô.
+
+Cuộn qua khỏi hai đầu clip để vẽ nốt trước hoặc sau nó; phóng to gần một mép giữ nguyên
+phách dưới con trỏ. Khi bật **Tự nới dài** trong mục
+**Clip** của [bảng bên](#trình-sửa-clip), nốt đặt hay kéo dài ra ngoài điểm đầu hoặc cuối của clip
+sẽ nới clip để chứa nó; thêm nốt và nới clip hoàn tác cùng nhau. Khi tắt,
+clip giữ nguyên kích thước.
+
+## Nghe nốt
+
+<At id="ui:clip-editor" /> Khi bật **Nghe nốt** ở hàng đầu trình sửa clip (mặc định bật, và hiện có màu), nốt phát trên
+nhạc cụ của track khi bạn đặt, bấm hay kéo nó, và phát lại ở mỗi cao độ
+mới khi kéo — nên bạn tìm cao độ bằng tai mà không cần bật phát. Tắt
+đi để sửa trong im lặng; XONE Studio nhớ lựa chọn này. Không có gì phát theo cách này khi đang thu.
+
+Các phím bên trái cũng là một bàn phím đàn, bất kể **Nghe nốt** đang thế nào:
+
+| Làm thế này | Để |
+|---|---|
+| Bấm một phím | Phát nó cho tới khi thả tay |
+| <Kbd>⇧</Kbd>-kéo dọc các phím | Lướt qua chúng, phát từng phím |
+| <Kbd>⌘</Kbd>-bấm một phím · <Kbd>⌘ ⇧</Kbd>-bấm | Chọn mọi nốt có cao độ đó · thêm chúng vào vùng chọn |
+| Kéo lên hay xuống trên các phím | Phóng các hàng (phím ngừng kêu) |
+
+## MPE đã thu
+
+Nốt thu từ [bộ điều khiển MPE](../../control/midi/#pitch-wheel-aftertouch-và-mpe) hoặc các phím
+**Expressive** của XONE Studio Remote mang theo expression của nó: một đường trên nốt vẽ lại cao độ nó đã chơi
+(mỗi nửa cung một hàng) và một vùng tô dâng từ đáy nốt thể hiện lực nhấn. Dời, sao chép, nhân đôi,
+dịch giọng hay quantize nốt thì expression đi theo.
+
+### Sửa expression
+
+Làn dưới vùng nốt chuyển theo các nhãn bên trái nó: **Vel** (velocity), **Bend**, **Pres**
+(lực nhấn) và **Slide**; thẻ bên dưới chúng sửa một [bộ điều khiển MIDI](#bộ-điều-khiển). Trong làn MPE, đường cong của mỗi nốt vẽ trên đúng quãng của nốt đó; đường cong
+của các nốt đang chọn là đường bạn sửa, có đánh dấu điểm.
+
+| Làm thế này | Để |
+|---|---|
+| Kéo ngang một nốt | Vẽ đường cong của nó trên quãng bạn kéo (nốt cao nhất ở đó được chọn nếu chưa có nốt nào được chọn) |
+| <Kbd>⌥</Kbd>-kéo | Vẽ một đường thẳng |
+| Kéo một điểm | Dời nó theo thời gian và giá trị |
+| Bấm đúp | Thêm một điểm · trên một điểm thì xoá nó |
+| Bấm chuột phải | **Xoá** đường cong của làn này hoặc **Xoá toàn bộ expression** trên các nốt đang chọn |
+
+Các [công cụ sửa](#công-cụ-sửa) cũng dùng được ở đây, trong quãng của mỗi nốt: **Chọn** kéo khung
+quanh các điểm và dời các điểm đã chọn cùng lúc, **Vẽ** vẽ tự do, **Đường** vẽ một đoạn dốc
+theo hình dạng của nó (**Đường cong** được ghi thành các điểm), **Tô nốt** đặt mỗi bước một giá trị và **Tẩy**
+xoá các điểm nó đi qua — đường cong bị xoá hết sẽ về trung tính. Trên quãng không có
+nốt, dòng trạng thái báo như vậy: expression luôn vẽ trên một nốt.
+
+**Bend** tính bằng nửa cung và tự co giãn theo dữ liệu có sẵn (±2, 12, 24, 48 hoặc 96); **Pres** và
+**Slide** chạy 0–100 %, slide nghỉ ở giữa. Mỗi thao tác là một bước hoàn tác và phát lại
+ngay. Expression vẽ tay dùng được trên mọi nốt — không cần bộ điều khiển MPE — và phát trên các synth
+nhận [MPE](../../control/midi/#pitch-wheel-aftertouch-và-mpe).
+
+## Velocity
+
+<At id="ui:clip-editor" /> Làn dưới vùng nốt hiện velocity của mỗi nốt bằng một que. Kéo que để đặt velocity; khi
+chọn nhiều nốt, chúng dời cùng lúc. <Kbd>⇧</Kbd> thêm một nốt vào vùng chọn. Với
+**Vẽ** hoặc **Tô nốt**, kéo ngang các que, mỗi que nhận giá trị dưới con trỏ; với
+**Đường**, kéo từ que này sang que khác để có một đoạn dốc giữa chúng.
+
+Muốn đưa một nốt về velocity mặc định (0.8, mức mà nốt đầu tiên nhận), bấm đúp vào que
+của nó, hoặc bấm chuột phải rồi chọn **Đặt lại velocity**. Khi nốt đang được chọn, cả
+vùng chọn được đặt lại. Một lần hoàn tác lấy lại velocity cũ, dù cú bấm đúp
+cũng đã bấm vào que. Nốt đã ở mức mặc định thì giữ nguyên, các nốt của một
+clip tham chiếu bị khoá cũng vậy. Mức mặc định cố định: không theo nốt bạn chạm gần nhất.
+
+Kéo phần trên của nốt để đổi velocity của các nốt đang chọn cùng lúc, ngay trên
+lưới.
+
+Bạn cũng đổi được velocity từ lưới: đặt con trỏ trên một nốt, <Kbd>⇧</Kbd> + lăn chuột
+tăng hoặc giảm một bậc MIDI mỗi nấc, từ 1 tới 127. Nếu nốt đang được chọn, cả
+vùng chọn đổi cùng lúc. Một chuỗi nấc lăn là một bước hoàn tác. Khi con trỏ ở chỗ khác,
+<Kbd>⇧</Kbd> + lăn chuột vẫn cuộn theo thời gian, và trên một nốt của clip tham chiếu bị khoá
+cũng vậy. Các cú vuốt nhỏ trên trackpad được cộng dồn, nên vuốt chậm vẫn đổi được bậc. Chiều và
+cỡ một bậc nằm trong [Cài đặt ▸ Phím tắt](../../preferences/shortcuts/#con-lăn-chỉnh-velocity).
+
+## Bộ điều khiển
+
+<At id="ui:clip-editor" /> Thẻ thứ năm trong các nhãn của làn sửa một bộ điều khiển MIDI trên cả clip — pedal
+sustain, mod wheel, bất kỳ CC nào. Thẻ hiện tên ngắn của bộ điều khiển và một mũi tên nhỏ. Bấm vào để
+hiện làn; bấm lần nữa để chọn bộ điều khiển khác:
+
+- các bộ điều khiển mà clip đã có dữ liệu đứng đầu, có đánh dấu biểu tượng;
+- rồi tới **Sustain**, **Mod wheel**, **Pitch wheel**, **Channel pressure**, **Expression** và
+  **Breath**;
+- **CC khác** liệt kê mọi số bộ điều khiển còn lại, theo nhóm 16.
+
+Lần đầu mở thẻ, nó hiện bộ điều khiển đầu tiên mà clip có dữ liệu, hoặc Sustain
+nếu chưa có. Làn ghi tên bộ điều khiển ở góc trên bên trái, và hiện giá trị
+dưới con trỏ ở bên phải.
+
+**Pedal** — Sustain và các bộ điều khiển bật/tắt khác (CC 64–69) — vẽ thành các khối: pedal
+được nhấn ở chỗ có khối.
+
+| Làm thế này | Để |
+|---|---|
+| Kéo ngang làn trống | Vẽ một khối, bám lưới |
+| Kéo một khối | Dời nó |
+| Kéo mép khối | Đổi điểm bắt đầu hoặc kết thúc |
+| <Kbd>⌘</Kbd> khi đang kéo | Bỏ qua lưới |
+| Bấm đúp vào một khối · chọn nó rồi nhấn <Kbd>Delete</Kbd> | Xoá nó |
+
+**Mọi bộ điều khiển khác** là một đường cong:
+
+| Làm thế này | Để |
+|---|---|
+| Kéo ngang làn | Vẽ đường cong trên quãng bạn kéo; phần còn lại của đường cong giữ nguyên |
+| <Kbd>⌥</Kbd>-kéo | Vẽ một đường thẳng |
+| Kéo một điểm | Dời nó theo thời gian và giá trị |
+| Kéo đoạn nối giữa hai điểm | Uốn nó lên hoặc xuống |
+| Bấm đúp | Thêm một điểm · trên một điểm thì xoá nó · trên đoạn đã uốn thì làm thẳng lại |
+
+Uốn dùng được với **Chọn** và **Vẽ**; đoạn nối giữa hai giá trị bằng nhau thì không có gì để
+uốn. [Envelope](#envelope) của clip, envelope của clip audio và
+[automation](../automation/) uốn cùng cách. Với **Đường**, một lần kéo vẽ đoạn dốc theo hình dạng
+bạn chọn, với **Tô nốt** mỗi bước một giá trị, còn **Tẩy** xoá các điểm (hoặc khối
+pedal) nó đi qua.
+
+Pitch wheel bám về giữa khi bạn vẽ gần đó. Bấm chuột phải vào làn và chọn
+**Xoá** (lệnh có ghi tên bộ điều khiển) để bỏ dữ liệu của nó khỏi clip. Mỗi thao tác là một bước
+hoàn tác và phát lại ngay.
+
+Khi track có một [làn automation](../automation/#bộ-điều-khiển-midi) có điểm cho cùng
+bộ điều khiển, làn báo **Automation của track đang ghi đè làn này**: làn của track là
+thứ được phát, còn dữ liệu của clip cho bộ điều khiển đó chờ tới khi làn được làm trống.
+
+### Thêm làn
+
+Muốn xem nhiều bộ điều khiển cùng lúc, bấm **+ làn** dưới các mục của cột trái: một
+làn mới mở ra dưới các làn khác, có menu bộ điều khiển riêng ở góc trên bên trái (tên
+bộ điều khiển và số CC). Nút **×** bên cạnh ẩn làn; dữ liệu của bộ điều khiển
+vẫn nằm trong clip. Mỗi làn bộ điều khiển có thang **127 / 64 / 0** ở bên trái, thẳng hàng
+với đường cong. Các làn thêm dùng chung mức phóng và vị trí cuộn theo thời gian với vùng nốt, và cuộn
+lên xuống khi không vừa hết.
+
+Kéo vạch chia phía trên làn Velocity hoặc phía trên bất kỳ làn bộ điều khiển nào để làm làn đó cao
+hay thấp lại. XONE Studio nhớ từng chiều cao, cả sau khi khởi động lại; thêm lại cùng làn hay bộ điều khiển đó
+thì nó trở lại với chiều cao cũ.
+
+## Nhiều clip cùng lúc
+
+<At id="ui:arrangement" /> Muốn sửa nốt xuyên nhiều clip — một dòng bass chia ra nhiều clip, hay một giai điệu viết
+theo hợp âm của track khác — chọn hai clip MIDI trở lên trong Arrangement (trên
+một hay nhiều track) rồi bấm đúp vào một trong số đó. Bấm chuột phải → **Sửa chung các clip
+đã chọn**, hoặc cùng lệnh đó trong bảng lệnh, cũng làm được.
+
+<Shot id="editing/multi-clip-editor" alt="Hai clip bass và hai clip hợp âm mở cùng lúc, dải clip dưới thước hiện clip bass đang hoạt động" />
+
+Nốt của mọi clip đang mở nằm trên các ô nhịp của Arrangement, mỗi clip mang màu track của nó. Clip
+bạn bấm đúp là clip **đang hoạt động**: nốt của nó sáng nhất, hàng đầu và
+bảng bên hiện nó, **Envelope** sửa nó, và nốt mới đi vào nó. Nốt của các clip khác
+nhạt hơn nhưng vẫn sửa được như thường.
+
+- Chọn, dời, dịch giọng, quantize, xoá hay chạy một công cụ **Tạo** xuyên các clip — mỗi nốt vẫn ở
+  trong clip của nó, và một lần hoàn tác trả lại toàn bộ chỉnh sửa.
+- Kéo một nốt qua đường nối sang clip đang mở kế tiếp của track, nó chuyển vào clip
+  đó. Khoảng trống giữa các clip, hoặc clip không mở, chặn nó ở mép.
+- **Dải clip** dưới thước hiện các clip đang mở. Bấm vào một clip để nó hoạt động (bấm
+  vào một nốt của clip khác cũng vậy); bấm vào ổ khoá của nó để giữ nó làm clip **tham chiếu**
+  mờ, nhìn và nghe được nhưng không sửa được. Clip đang hoạt động không khoá được.
+- Khi thẻ **Clip** đang mở, các clip MIDI khác bạn chọn trong Arrangement hiện thành
+  **nốt bóng**: mờ, mang màu track của chúng và chỉ đọc, để bạn viết theo.
+  Bấm đúp hoặc **Sửa chung các clip đã chọn** để sửa chúng. Con mắt trên một track trong dải
+  clip ẩn hoặc hiện nốt bóng và vạch velocity của track đó.
+- Bản sao <Kbd>⌘ D</Kbd> chạy quá điểm cuối của clip tiếp tục vào clip đang mở kế tiếp;
+  bản sao không có clip nào để rơi vào bị bỏ.
+
+## Chế độ Track
+
+<At id="ui:clip-editor" /> Muốn làm trên cả một phần thay vì chọn từng clip, chuyển trình sửa sang chế độ **Track**. Công tắc
+**Clip | Track** nằm ở đầu mục **Clip** trong bảng bên (chỉ với clip
+Arrangement — ô Session không có công tắc này), và bảng lệnh có **Bật/tắt chế độ track trong trình sửa clip**.
+
+Ở chế độ **Track**, trình sửa mở mọi clip MIDI trên track của clip, đặt trên chính
+các ô nhịp của Arrangement từ ô nhịp 1 — nên một dòng bass trải trên cả chục clip cuộn như một
+khối. Dải clip dưới thước đánh dấu chỗ mỗi clip bắt đầu và kết thúc. Cách sửa
+giống như [nhiều clip cùng lúc](#nhiều-clip-cùng-lúc): nốt dời được qua đường nối,
+khung chọn có thể trải qua nhiều clip, clip **tham chiếu** bị khoá vẫn chỉ đọc, và một lần hoàn tác trả lại
+toàn bộ chỉnh sửa. Kể cả track chỉ có một clip cũng dùng các ô nhịp của Arrangement ở đây.
+
+- Bấm đúp vào một clip MIDI, hoặc chọn một clip, track của nó mở ra với clip đó **đang hoạt động** và
+  được cuộn vào tầm nhìn. Nếu track đã mở, trình sửa không dựng lại: clip chỉ
+  chuyển sang hoạt động. Chọn một clip trên track khác thì track đó mở ra.
+- Clip bạn vẽ, dán hay thu trên track sẽ vào trình sửa. Tách một clip (<Kbd>⌘ E</Kbd>,
+  **Tách tại đây**, hoặc tách theo một đoạn thời gian) thì cả hai nửa vẫn mở — giữ nguyên mức phóng,
+  vị trí cuộn và vùng chọn nốt, và clip đang hoạt động là clip vẫn bắt đầu ở cùng ô nhịp.
+  Clip **tham chiếu** bị khoá vẫn khoá ở những chỗ clip không bị dời.
+- Khoảng trống giữa các clip không thuộc clip nào, nên vẽ ở đó không có tác dụng — giống như với
+  nhiều clip.
+- **Sửa chung các clip đã chọn** rời chế độ **Track** và chỉ mở các clip bạn đã chọn.
+
+Chuyển chế độ sẽ mở lại trình sửa ở clip đang hoạt động: **Clip** chỉ hiện riêng clip đó. Thanh trạng thái
+cho biết bạn đang ở chế độ nào, và XONE Studio nhớ nó giữa các phiên làm việc — mặc định là **Clip**.
+
+## Phóng to thu nhỏ
+
+| Làm thế này | Để |
+|---|---|
+| <Kbd>⌘</Kbd> + lăn chuột | Phóng theo thời gian, hướng về con trỏ |
+| <Kbd>⇧</Kbd> + lăn chuột | Cuộn theo thời gian — trên một nốt thì đổi [velocity](#velocity) |
+| <Kbd>⌘ ⌥</Kbd> + lăn chuột | Làm các hàng cao hay thấp lại |
+| Kéo lên hay xuống trên các phím | Hàng cao hơn (kéo xuống) hoặc thấp hơn (kéo lên) |
+| <Kbd>⌥</Kbd> + chụm hai ngón trên trackpad | Hàng cao hơn hoặc thấp hơn |
+| <Kbd>⇧ F</Kbd> hoặc **Vừa khung** ở hàng đầu | Phóng vừa các nốt |
+| Kéo bằng nút giữa chuột | Lia theo thời gian và cao độ |
+
+Hàng cao từ 6 tới 36 điểm ảnh. Phóng to để bấm trúng nốt, hoặc thu nhỏ để thấy cả
+bàn phím: ở mức nhỏ nhất, đủ 88 phím vừa màn hình. Cao độ dưới con trỏ giữ nguyên
+vị trí khi phóng. **Phóng vừa các nốt** — cũng có trong bảng lệnh — chỉnh cỡ và cuộn các
+hàng để mọi nốt trong clip đều trong tầm nhìn. Trên Windows và Linux dùng <Kbd>Ctrl</Kbd> thay
+<Kbd>⌘</Kbd> và <Kbd>Alt</Kbd> thay <Kbd>⌥</Kbd>.
+
+Mỗi clip nhớ mức phóng và vị trí cuộn riêng; clip chưa mở lần nào bắt đầu ở chiều cao
+hàng chuẩn, căn giữa các nốt của nó.
+
+## Lưới bám
+
+Nốt bám theo [lưới bám](../../basics/transport/#lưới-bám) của piano roll: nút
+ở hàng đầu trình sửa clip hiện bước lưới (**Auto · 1/16**) và mở menu lưới, trong đó
+còn có **Chia nhịp chấm dôi**. Ở **Auto**, lưới theo mức phóng, giống của Arrangement, nhưng
+hai bên có cài đặt riêng (trình sửa clip audio dùng chung với piano roll). Phím mũi tên dời
+vùng chọn theo bước đó.
+
+## Âm giai
+
+<At id="ui:clip-editor" /> Bấm công tắc trên nút **Âm giai** ở hàng đầu để bật âm giai, và phần còn lại của
+nút để chọn **Tông** và **Điệu thức**. Hàng của các nốt trong âm giai sáng hơn các hàng
+khác và hàng nốt gốc sáng nhất; bàn phím chỉ ghi tên các nốt trong âm giai và đánh dấu
+nốt gốc; nốt ngoài âm giai được gạch chéo, vẫn giữ màu track. **Xoá nốt ngoài âm giai**, trong
+mục **Âm giai** của bảng bên, xoá mọi nốt không khớp. Cài đặt này giữ nguyên
+khi chuyển giữa các clip.
+
+Khi bật **Giữ nốt vẽ ra trong âm giai** (cùng mục đó; nó chờ khi âm giai đang
+tắt), mọi nốt mà **Vẽ**, **Tô nốt** và **Đường** đặt xuống đều rơi vào nốt gần nhất trong âm giai, nên
+một chuỗi nốt hay một hợp âm không bao giờ có nốt sai. Nốt bạn dời giữ nguyên cao độ. Hiệu ứng MIDI
+[Scale](../../devices/midi-effects/scale/) dùng cùng các âm giai này để sửa nốt trực tiếp.
+
+## Fold
+
+**Fold**, trong mục **Âm giai** của bảng bên (<Kbd keys="⌥ ⇧ F" />), ẩn các hàng bạn không cần:
+
+- **Khi bật âm giai**, chỉ các nốt trong âm giai còn hàng — bảy hàng mỗi quãng tám với âm giai trưởng hay
+  thứ. Mọi nốt của clip cũng giữ hàng của nó, nên Fold không bao giờ giấu nốt; nốt ngoài
+  âm giai giữ nguyên chỗ, bị làm mờ.
+- **Trên track Drum Rack**, các hàng là các pad của rack, mỗi hàng mang tên pad (**Kick**,
+  **Snare**…). Hai pad trên cùng một nốt dùng chung một hàng (**Kick / Kick 2**). Nốt không có pad
+  giữ một hàng không tên, bị làm mờ.
+- **Khi tắt âm giai**, trên mọi track khác, chỉ các cao độ clip dùng còn hàng.
+
+Khi đã Fold, thao tác dời đi theo hàng: <Kbd keys="↑ ↓" /> và kéo nốt nhảy sang hàng hiện kế tiếp,
+nên một hợp âm dời lên một hàng giữ nguyên hình dạng trong âm giai (A–C–E thành B–D–F). <Kbd keys="⇧ ↑" />
+và <Kbd keys="⇧ ↓" /> vẫn dời một quãng tám. Fold được lưu theo từng track, nên track trống
+có thể giữ Fold trong khi track phím đàn hiện cả bàn phím. Đây là cách xem, không phải chỉnh sửa: không
+thêm bước hoàn tác nào.
+
+## Envelope
+
+<At id="ui:clip-editor" /> **Envelope** (cạnh **Nốt**) vẽ các đường cong trên clip: **Velocity** co giãn velocity của
+nốt, **Âm lượng** là đầu ra của nhạc cụ khi clip phát. Bấm để thêm điểm, kéo
+điểm, bấm chuột phải để xoá. Kéo đoạn nối giữa hai điểm để uốn; bấm đúp vào đó để
+làm thẳng lại. Bạn nghe thay đổi khi kéo, và <Kbd>Esc</Kbd> trả envelope về như cũ.
+
+Chọn nhiều điểm hoặc một quãng thời gian, sao chép, **Biến đổi**, **Điểm**, **Hình dạng**, **Dọn dẹp** và
+**Đặt lại** hoạt động như trong clip audio — xem [Clip audio](../audio-clips/#nhiều-điểm-cùng-lúc).
+
+## Tạo
+
+<At id="ui:clip-editor" /> **Tạo**, mục cuối của bảng bên, chứa các công cụ tạo nốt và biến đổi viết nốt giúp bạn. Chọn một công cụ, đặt
+tham số, rồi **Áp dụng** — **Thêm** đặt kết quả chồng lên các nốt của clip, **Thay thế**
+thay chúng; **Gieo lại** thử một **Seed** khác, **Hoàn nguyên** quay lại.
+
+**Công cụ tạo nốt** — cho clip trống:
+
+| Công cụ | Tác dụng |
+|---|---|
+| **Rhythm** | Đặt một mẫu nhịp dựa vào các phách mạnh, dày tới mức bạn muốn |
+| **Seed** | Học quãng và nhịp của clip, rồi viết một phiên bản mới cùng chất giọng |
+| **Stacks** | Phát triển mỗi nốt thành một hợp âm, xếp nốt như cách bạn chơi |
+| **Euclidean** | Rải một số tiếng đánh đều nhất có thể trên một số bước |
+| **Melodic Steps** | Step sequencer theo bậc âm giai — chọn hướng đi và tầm, được một dòng giai điệu |
+| **Shape** | Vẽ một đường cong trên clip và đặt nốt ở mỗi chỗ nó đi qua một bước |
+
+**Biến đổi** — cho các nốt đã có:
+
+| Công cụ | Tác dụng |
+|---|---|
+| **Arpeggiate** | Rải hợp âm thành một chuỗi nốt chạy |
+| **Connect** | Lấp khoảng trống giữa các nốt bằng chuỗi nốt đi dần tới cao độ kế tiếp |
+| **Ornament** | Trang trí nốt bằng nốt hoa mỹ, láy và rải |
+| **Quantize** | Kéo nốt về lưới, có swing và cường độ dưới mức cứng hoàn toàn |
+| **Recombine** | Tách cao độ và nhịp ra rồi ghép lại theo cách khác |
+| **Span** | Viết lại độ dài nốt — từ staccato qua legato tới chồng lên nhau |
+| **Strum** | Rải các nốt của hợp âm theo thời gian thay vì đánh cùng lúc |
+| **Time Warp** | Uốn trục thời gian để câu nhạc nhanh dần, kéo lê hay có chỗ thở |
+| **Randomize** | Biến đổi cao độ, quãng tám, velocity và điểm vào, có thể bỏ bớt nốt |
+| **Velocity Shaper** | Vẽ một đường cong qua các velocity thay vì sửa từng cái |
+
+### Randomize
+
+Chọn các nốt, hoặc để trống vùng chọn để áp cho cả clip. Mở **Tạo → Biến đổi → Randomize**
+hoặc tìm **Randomize** trong bảng lệnh. Thử **Chance** 100% và **Note** ±3.
+Vừa chỉnh vừa nghe bản xem trước. **Áp dụng** ghi ra các nốt sửa được trong một bước hoàn tác.
+
+Muốn lặp lại một lượt **Random** đã khoá, khớp **Seed** và số ô nhịp đang giữ trong **Khoá ô nhịp**.
+**Chance** tương ứng với **Roll**, còn **Drop** hoạt động độc lập. **Timing** có thể dời nốt
+sớm hơn hoặc muộn hơn. **Giữ trong âm giai** theo âm giai đang bật của trình sửa. Chọn C trưởng để khớp với thiết bị.
+
+## Mẫu
+
+Mỗi clip MIDI còn có thẻ **Mẫu** trong bảng chi tiết, giữa **Thiết bị** và **Clip**: một
+lưới bước, mỗi nốt một hàng. Đây không phải bản sao của clip — lưới *chính là* clip, nên bước
+bạn đặt ở đây là nốt trong piano roll, và nốt vẽ bên đó sáng lên thành bước.
+
+<Shot id="editing/pattern" alt="Thẻ Mẫu: ba hàng mang tên nốt, mỗi hàng có số bước và nút độ phân giải, các bước có độ cao phần tô thể hiện velocity" />
+
+**Hàng.** Trên track [Drum Rack](../../devices/racks/drum-rack/), các hàng là các pad đã nạp. Trên mọi
+track nhạc cụ khác (nhạc cụ có sẵn, plug-in, hoặc track cấp tín hiệu cho track khác), các hàng
+là mọi nửa cung trong các quãng tám mà nốt của clip trải qua, mang tên nốt — **C2**–**B2** khi
+clip trống. **Thêm hàng** thêm một hàng, và menu chuột phải của đầu hàng
+đổi tên hàng, dời nó nửa cung hay một quãng tám (**Cao độ**), hoặc bỏ hàng cùng các nốt của nó. Bấm đúp
+vào đầu hàng để đổi tên. Tên bạn đặt cho một hàng Drum Rack chỉ hiện ở đây; pad vẫn giữ tên riêng.
+Giữ chuột trên đầu hàng để nghe nốt của nó. Nếu clip có nốt ở cao độ chưa có hàng, hàng đầu báo
+như vậy và **Thêm hàng** thêm chúng vào.
+
+**Âm giai.** Trên track không có Drum Rack, **Âm giai** ở hàng đầu thu gọn các hàng ngoài
+âm giai: chọn tông và điệu thức (**Trưởng**, **Thứ tự nhiên**, **Dorian**…) bên cạnh. Hàng bị thu gọn
+chỉ bị ẩn — nốt của chúng vẫn còn, và hàng đầu cho biết bao nhiêu hàng đang thu gọn. Bấm **Âm giai**
+lần nữa để hiện mọi hàng. Âm giai được giữ theo từng track và lưu cùng dự án.
+
+<Shot id="editing/pattern-scale" alt="Thẻ Mẫu của một clip bass khi bật âm giai La thứ tự nhiên: chỉ các nốt trong âm giai có hàng" />
+
+**Cỡ bước theo từng hàng.** Nút trên mỗi hàng (**1/16 ▾**) chọn cỡ bước của hàng đó: 1/4, 1/8, 1/16
+hoặc 1/32, thường hoặc chùm ba. Mỗi hàng trải trên cả clip, nên trong một ô nhịp 4/4, hàng 1/16 có 16
+bước, hàng 1/8 chùm ba có 12 và hàng 1/4 có 4 — đủ cho đa nhịp. Khi mở một clip, mỗi hàng
+lấy cỡ bước thô nhất mà các nốt của nó nằm trên; **Dò theo nốt** trong menu của nút làm lại
+việc đó cho một hàng, **Áp dụng cho mọi hàng** chép cỡ bước sang các hàng khác, và **Tất cả các hàng** ở
+hàng đầu đặt mọi hàng một lượt. Nốt nằm giữa các bước hiện thành một vạch nhỏ trong bước chứa nó
+và không bao giờ bị dời khi đổi cỡ bước.
+
+**Tô bước.** Bấm vào một bước để đặt hoặc bỏ một tiếng đánh; bấm cao hay thấp trong bước quyết định velocity
+của nốt mới — gần đỉnh là to, gần đáy là nhỏ. Kéo dọc một hàng để tô — bước
+đầu tiên quyết định lần kéo bật hay tắt bước, độ cao của con trỏ đặt velocity cho từng nốt
+mới, và nét tô chỉ nằm trên hàng nó bắt đầu. Dấu × hiện trên đầu hàng
+dưới con trỏ (hoặc **Xoá trắng hàng** trong menu của nó) xoá nốt của hàng đó và để nguyên các hàng khác.
+
+**Mute và solo.** **M** trên đầu hàng mute hàng đó và **S** solo nó, như trên track: solo
+mute mọi nốt khác của clip, và bấm **S** lần nữa trả lại các mute bạn có từ trước.
+Nó dùng chính mute của nốt, nên piano roll hiện nốt bị mute giống vậy và bản xuất phát
+đúng những gì bạn nghe. Bước bị mute chuyển xám, và nốt bạn thêm vào hàng bị mute cũng bị mute.
+
+**Velocity** là độ cao phần tô của mỗi bước đang sáng, trên mọi hàng cùng lúc:
+
+- <Kbd>⇧</Kbd>-kéo lên hay xuống trên một bước đặt velocity của nó; trên bước trống, <Kbd>⇧</Kbd>-bấm
+  đặt một nốt ở độ cao bạn bấm.
+- <Kbd>⇧</Kbd>-kéo ngang dọc một hàng quét velocity đó lên các bước đang sáng bạn đi qua.
+- <Kbd>⇧</Kbd>-bấm một bước đang sáng bật hoặc tắt nhấn mạnh (accent) của nó.
+- <Kbd>⌘</Kbd> + lăn chuột trên một bước nhích velocity của nó.
+
+**Hàng** ở hàng đầu chuyển giữa **Cao** (mặc định, có chỗ để nhắm velocity) và
+**Thường**, vừa tám hàng trong bảng gắn dưới. Clip dài lật trang theo ô nhịp, và **Xoá** chỉ bỏ nốt của các hàng —
+nốt ở cao độ khác giữ nguyên. Tên hàng và cỡ bước được lưu cùng dự án.

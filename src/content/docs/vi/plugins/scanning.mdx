@@ -1,0 +1,78 @@
+---
+title: "Quét plug-in"
+description: "XONE Studio tìm plug-in VST3, VST2 và AU ở đâu, cách thêm thư mục riêng và quét lại."
+sidebar:
+  order: 2
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PluginScan.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Store.cs
+  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
+  - src/managed/Nota.App/PreferencesWindow.Plugins.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+XONE Studio lập danh mục các plug-in đã cài bằng cách nạp từng plug-in mới trong một tiến trình riêng, nên
+plug-in lỗi không làm XONE Studio sập theo. Plug-in đã có trong danh mục thì không nạp lại, nên chỉ lần quét
+đầu một bộ sưu tập lớn mới mất thời gian.
+
+## XONE Studio tìm ở đâu
+
+- **VST3** — các thư mục VST3 chuẩn của hệ thống: trên macOS là `~/Library/Audio/Plug-Ins/VST3` và
+  `/Library/Audio/Plug-Ins/VST3`; trên Windows là `C:\Program Files\Common Files\VST3`; trên Linux là `~/.vst3`,
+  `/usr/lib/vst3` và `/usr/local/lib/vst3` — cộng thêm thư mục XONE Studio cài plug-in từ kho vào, và
+  mọi thư mục bạn thêm.
+- **VST2** — trên macOS là `~/Library/Audio/Plug-Ins/VST` và `/Library/Audio/Plug-Ins/VST`; trên Windows là
+  thư mục VST ghi trong registry, `C:\Program Files\Steinberg\VstPlugins`, `C:\Program Files\VstPlugins` và
+  `C:\Program Files\Common Files\VST2`; trên Linux là `~/.vst`, `/usr/lib/vst` và `/usr/local/lib/vst`; cộng
+  các thư mục trong biến môi trường `VST_PATH` và mọi thư mục bạn thêm. Plug-in dạng shell chứa
+  nhiều plug-in trong một tệp được liệt kê riêng từng cái.
+- Thư mục **plugins** riêng của XONE Studio trong thư mục dữ liệu, bên trong có thư mục `VST3` và `VST2` — thả
+  plug-in vào đó rồi quét lại.
+- **AU** (macOS) — sổ đăng ký Audio Unit của hệ thống.
+
+## Thêm thư mục và quét lại
+
+<Shot id="preferences/plugins" alt="Cài đặt ▸ Plug-in: thư mục quét và Quét lại" />
+
+1. <At id="cmd:prefs.plugins" /> Mở **Cài đặt ▸ Plug-in**.
+2. Chọn **VST3** hoặc **VST2** phía trên danh sách thư mục. **Thêm thư mục…** thêm một thư mục để tìm định
+   dạng đó; **Xoá** bỏ một thư mục đi.
+3. **Quét lại plug-in** duyệt mọi thư mục và nạp những plug-in chưa thấy. Trong lúc quét, dòng trạng thái
+   đếm số plug-in, ví dụ **Đang quét plug-in · 312/1.000 · …**. Quét xong, nó cho biết XONE Studio đã
+   biết bao nhiêu plug-in và bao nhiêu plug-in không nạp được.
+
+Plug-in cài từ [Cài đặt ▸ Tải về](../get-plugins/) được quét tự động — chỉ quét thư mục chứa chúng, nên
+cài một plug-in không làm quét lại cả bộ sưu tập.
+
+## Quá trình quét
+
+- XONE Studio nạp bốn plug-in cùng lúc.
+- Plug-in bị treo sẽ bị dừng sau 30 giây và được thử lại riêng một lần, với hai phút để nạp, nên
+  plug-in nặng chỉ chậm thôi vẫn vào được.
+- Kết quả quét được lưu dần trong lúc quét. Nếu thoát XONE Studio giữa chừng, lần quét sau làm tiếp từ chỗ
+  đã dừng.
+- Plug-in bị sập, treo hoặc hoá ra không chứa gì sẽ được ghi nhớ và bỏ qua ở các lần quét sau, để không
+  tốn thời gian nữa. Nó được thử lại khi tệp của nó thay đổi (bạn cập nhật nó) hoặc khi bạn bấm
+  **Quét lại plug-in**.
+
+Để Browser gọn gàng khi một plug-in được cài ở nhiều định dạng, xem
+[Plug-in đã phát hiện](../../preferences/plugins/#plug-in-đã-phát-hiện).
+
+## Nhật ký quét
+
+Mỗi lần quét ghi tệp `plugin-scan.log` vào thư mục `logs` trong thư mục dữ liệu của XONE Studio:
+
+| Hệ điều hành | Thư mục |
+|---|---|
+| macOS | `~/Library/Application Support/XONE Studio/logs` |
+| Windows | `%APPDATA%\XONE Studio\logs` |
+| Linux | `~/.config/xone-studio/logs` |
+
+Mỗi plug-in được nạp có một dòng: chạy được hay không, bên trong có bao nhiêu plug-in và mất bao lâu.
+Plug-in không hiện ra, hoặc lần quét lâu hơn nhiều so với dự kiến, thường tìm được nguyên nhân dễ dàng ở
+đây — đính kèm tệp này khi [báo lỗi](https://github.com/xonevn-ai/Xone-Studio-Desktop/issues/new).

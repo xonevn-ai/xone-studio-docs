@@ -1,0 +1,73 @@
+---
+title: "Pendulum"
+description: "Phím đàn tự sinh: giữ một hợp âm, các quả lắc đung đưa sẽ chơi nó thành một arpeggio luôn đổi khác, bằng một giọng phím điện ấm."
+sidebar:
+  order: 7
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/pendulum/PendulumSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/PendulumInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Pendulum biến một hợp âm đang giữ thành chuyển động. Các quả lắc đung đưa qua lại trên hợp âm như
+con lắc; mỗi khi một quả đi từ nốt này sang nốt kế tiếp của hợp âm, nốt đó kêu. Vài quả lắc ở tốc độ
+khác nhau đan thành một arpeggio không ngừng đổi — chỉ từ một hợp âm giữ yên.
+
+<Shot id="devices/instruments/pendulum/card" alt="Pendulum, thẻ Balls với mỗi quả lắc một làn" />
+
+**Đường tín hiệu:** hợp âm đang giữ → các quả lắc (vị trí → bậc trong hợp âm → một nốt mỗi lần đi
+qua) → giọng phím ấm → đầu ra.
+
+## Quả lắc (Balls)
+
+Phần giữa vẽ mỗi quả lắc một làn: chiều ngang là cao độ, và bạn thấy bức tường nó vừa rời, bức tường
+nó đang tới và thời gian còn lại. Dưới các làn, một dải ô nhịp hiện các nốt khi chúng rơi xuống.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Sync** / **Free** | Đung đưa theo ô nhịp (kèm phân nhịp) hoặc theo giây (**Time**) |
+| **Rate** | Tốc độ — hai chiều: giá trị âm cho quả lắc chạy ngược |
+| **Motion** | Đường cong đung đưa: Linear, Pendulum, Ease hoặc Bounce |
+| **Balls** | Số quả lắc |
+| **Sort** | **Up** hoặc **Down** — thứ tự các nốt hợp âm trên sân |
+| **Quant** | Bám nốt theo lưới |
+| **Hold** | Giữ hợp âm lại sau khi đã nhả phím |
+| **First note** | Bắt đầu lại mẫu mỗi khi có hợp âm mới |
+| **Reset** | Đưa các quả lắc về vị trí đầu |
+
+Cột bên phải liệt kê từng quả lắc với phân nhịp, rate, pha và nốt nó đang chơi.
+
+## Giọng (Voice)
+
+<Shot id="devices/instruments/pendulum/voice" alt="Pendulum, thẻ Voice" />
+
+Thứ các quả lắc dùng để chơi: một giọng "phím điện" cộng hài âm mềm, kèm một bản sao lệch cao độ
+làm chorus.
+
+| Điều khiển | Tác dụng |
+|---|---|
+| Wave · **Tone** · **Bright** · **FM** | Tính chất của giọng phím |
+| **Length** | Độ dài nốt |
+| **Attack** · **Decay** · **Release** | Envelope của giọng |
+| **Spread** — rate · detune · pan · humanize | Cho các quả lắc lệch nhau về tốc độ, cao độ, vị trí stereo và thời điểm |
+| **Scale** | Bám các nốt sinh ra theo một âm giai |
+| **Volume** | Mức đầu ra |
+
+## Preset
+
+28 preset có sẵn: chậm và mơ màng (**Slow Bloom**, **Reverse Drift**, **Hold Pad**, **Slow
+Swing**, **Lullaby**), thác nốt (**Warm Cascade**, **Down Runs**, **Minor Cascade**, **Linear
+Ladder**), màu điệu thức (**Dorian Drift**, **Mixolydian Sun**, **Pentatonic Rain**), lấp lánh
+(**Fast Sparkle**, **Glass Bounce**, **Music Box**, **Bell Garden**, **FM Glints**, **Free
+Chimes**, **Wide Shimmer**) và máy móc (**Saw Arp**, **Square Steps**, **Two Clocks**, **Six
+Pendulums**, **Rubber Bounce**, **Eighth Machine**).
+
+## Mẹo
+
+- <At id="ui:device.instruments.pendulum" /> **Hold** một hợp âm, rồi đổi **Balls** và **Spread** trong lúc nó chạy — mẫu tự lớn
+  dần mà không cần chạm phím.
+- Pendulum cần transport chạy để **Sync** và **Quant** hoạt động: bấm phát.

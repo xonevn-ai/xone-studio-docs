@@ -1,0 +1,89 @@
+---
+title: "Plug-in"
+description: "Dùng plug-in VST3, VST2 và AU trong XONE Studio — thêm vào track và rack, thẻ thiết bị và cửa sổ chỉnh, trạng thái, độ trễ và automation."
+sidebar:
+  order: 1
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/PluginCard.cs
+  - src/managed/Nota.App/DeviceChainView.Plugin.cs
+  - src/managed/Nota.App/Controls/PluginPreviewBackdrop.cs
+  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio chạy plug-in **VST3** và **VST2** trên macOS, Windows và Linux, và **AU** (Audio Units) trên macOS —
+cả nhạc cụ lẫn hiệu ứng. Chúng nằm trong chuỗi thiết bị của track hoặc bên trong rack như các thiết bị
+riêng của XONE Studio.
+
+## Thêm plug-in
+
+<At id="ui:browser.tab.instruments" /> Plug-in đã quét hiện trong thẻ **Nhạc cụ** và **Hiệu ứng audio** của Browser, dưới mục
+**Plug-in**, sau các thiết bị có sẵn của XONE Studio. Tag ở mép phải ghi định dạng và hãng,
+để phân biệt bản VST3, VST2 và AU của cùng một plug-in — hoặc ẩn những bản bạn không dùng trong
+[Cài đặt ▸ Plug-in](../preferences/plugins/#định-dạng-trùng). Bấm đúp hoặc kéo một plug-in vào, y như với
+thiết bị có sẵn. Cửa sổ của plug-in mở ra ngay khi nó được thêm vào; tắt việc này ở
+**Cài đặt ▸ Plug-in ▸ Mở cửa sổ plug-in khi chèn vào**. Mở dự án, hoàn tác và dán không bao giờ
+mở cửa sổ này.
+
+Không thấy plug-in? Xem [Quét plug-in](scanning/), hoặc cài plug-in mã nguồn mở miễn phí từ
+[Cài đặt ▸ Tải về](get-plugins/).
+
+## Thẻ plug-in
+
+<At id="ui:detail.devices" /> Thẻ có hai cỡ:
+
+- **Nhỏ** — hãng, định dạng, số tham số và độ trễ, kèm **Mở cửa sổ chỉnh** và **Lưu preset**.
+- **Đầy đủ** — mọi tham số dưới dạng núm, có bộ lọc và phân trang, hiện chữ giá trị riêng của plug-in
+  (bấm đúp vào núm để về mặc định), và nguồn **sidechain** khi plug-in có.
+
+**Mở cửa sổ chỉnh** mở cửa sổ riêng của plug-in — nằm trên cùng và được focus. Khi cửa sổ đang mở,
+nút đổi thành **Đóng cửa sổ chỉnh** và đóng nó; cửa sổ cũng đóng khi thiết bị bị bỏ. Nếu
+không mở được cửa sổ, dòng trạng thái báo như vậy. Khi cửa sổ đang được focus, bàn phím máy tính vẫn chơi nốt và các phím transport vẫn
+hoạt động.
+
+Khi bạn đã mở cửa sổ của plug-in, thẻ của nó hiện plug-in trông thế nào: ảnh chụp
+cửa sổ thành nền của thẻ — cả thẻ nhỏ, cột trái của thẻ đầy đủ —
+được làm dịu theo màu thẻ của giao diện màu để chữ và nút vẫn dễ đọc. Ảnh lấp đầy thẻ
+không bị kéo méo, giữ phần trên cùng của cửa sổ, nơi plug-in đặt tên của nó. Ảnh được
+chụp lại mỗi lần cửa sổ đóng (bằng **Đóng cửa sổ chỉnh** hoặc nút đóng của chính cửa sổ), nên nó
+hiện đúng các thiết lập bạn để lại. Ảnh đi theo thiết bị khi bạn dời, nhân đôi hay sao chép nó và được
+lưu cùng dự án, nên các thẻ trông y như cũ khi bạn mở lại. Plug-in chưa từng mở cửa sổ
+có thẻ trơn.
+
+<Aside>
+Ảnh được chụp trên macOS và Windows. Trên Linux thẻ vẫn trơn.
+</Aside>
+
+## Những gì XONE Studio lo giúp
+
+- **Trạng thái** — thiết lập của mọi plug-in được lưu bên trong dự án.
+- **Độ trễ** — bù trễ plug-in giữ các track thẳng hàng.
+- **Tempo và vị trí** — plug-in nhận tempo, vị trí, trạng thái phát và điểm loop, nên
+  delay đồng bộ, LFO, arpeggiator và looper chạy theo bài.
+- **Automation và MIDI Learn** — tham số plug-in có thể [automation](../editing/automation/) và
+  [gán cho bộ điều khiển](../control/midi-learn/).
+- **Tạm tắt** — công tắc ở đầu thẻ, như mọi thiết bị khác.
+
+## Mở dự án thiếu plug-in
+
+Nếu dự án dùng plug-in không có trên máy này, XONE Studio vẫn mở và cho biết thiếu
+những plug-in nào. Chúng giữ nguyên vị trí, thiết lập và automation, và khi lưu vẫn giữ chúng; thẻ báo
+plug-in chưa được cài và **Thử lại** nạp nó khi đã cài. Nếu [kho plug-in của Nota](get-plugins/) có chúng, XONE Studio đề nghị cài và
+mở lại dự án, để chúng trở lại với thiết lập đã lưu. Plug-in vẫn được tìm thấy kể cả khi
+cài ở thư mục khác với máy đã lưu dự án.
+
+## Nếu plug-in làm XONE Studio bị sập
+
+Nếu XONE Studio đột ngột đóng khi một plug-in đang nạp hoặc đang chạy, lần khởi động sau sẽ mở dự án
+mà không có plug-in đó và cho biết đó là plug-in nào. Thiết lập của nó vẫn nằm trong dự án. Nó tắt cho tới khi bạn
+chọn **Thử lại** trên thẻ của nó. Tính năng này chạy trên macOS và Linux; chưa có trên Windows. Xem
+[An toàn khi sập và khôi phục](../basics/crash-safety/).
+
+<Aside>
+Plug-in được quét trong một tiến trình riêng, nên plug-in bị sập trong lúc quét không thể kéo XONE Studio
+sập theo.
+</Aside>

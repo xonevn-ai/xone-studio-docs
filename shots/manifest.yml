@@ -1,0 +1,315 @@
+# Every screenshot used by <Shot id="…">. `npm run shots [-- <id-prefix>…]` takes them into
+# src/assets/shots/{dark,light}/<id>.webp (see shots/shoot.mjs).
+#
+# source: app — the real app, rendered headlessly by shots/app in both themes (default).
+#   scene: device   args: instrument | effect | midi (engine kind id), preset ("group/Name"),
+#                         tab (text of a tab/segment to click, e.g. "Filter", "L"), card (index), kit
+#   scene: main     args: view (arrangement | session | modular), select (demo track: Rhythm, Drums,
+#                         Bass, Keys, Lead, Texture, Reverb), element (x:Name to crop to), width, height,
+#                         rows (every track row at this height, px), global (view: modular — the Global scope)
+#                         automation (lanes on), masterLane: "tempo" (a ritardando + jump on the master Tempo lane)
+#                         meterTrack (the time signature track shown), meters ("1:4/4,9:3/4" — bar : meter markers),
+#                         meterEditor (bar: its time signature editor open from + Add), metronome (tab: the
+#                         metronome popover open on it) — a popover shot is cropped to the popover and its anchor
+#   scene: palette  args: select (demo track), card (audio effect index to select), origin: "devices",
+#                         query, down (rows), mods (alt | cmd | shift), crop (true: just the palette)
+#   scene: mixer (args: group "Name:Track,Track", fold, compact, select, width, height,
+#                 cue "Track,Track" = a pretend 4-output device with Cue on 3/4 and these tracks in Cue,
+#                 mute (a demo track), cueMissing (the Cue pair gone: the device shrinks to 2 outputs))
+#   scene: patch (args: select (a box id), script (true: Show as script), track (demo track, default Keys))
+#   scene: prefs (args: id = Settings page id — Audio, Outputs, Inputs, MIDI, Gamepads, Remote, MCP, Plug-ins, Downloads, Appearance, Language, Editing, Library, Shortcuts, Updates, height, cue as mixer)
+#   scene: assistant (args: query, select (demo track), showme (start a Show me of the reply), section
+#                     (part of the section id whose Show me to start), crop)
+#   scene: controllersetup (args: port (a name no profile knows), learn (knob 1 and its chip learned),
+#                           step (text of a group tab to go to, e.g. "Session"), hearing (a message arrives))
+#   controllers (main, prefs): "X-TOUCH MINI,KL Essential 61 mk3 MCU/HUI" — virtual ports with those
+#                 names, recognised by their profiles as if plugged in (the knob markers, Settings ▸ MIDI)
+#   scene: start · about · whatsnew · export · unsaved
+# source: remote — the Nota Remote phone page on the app repo's stand-in Nota (src/web/remote/mock),
+#   390 × 844 at 2×, Studio Dark / Studio Light. args: track (name), screen (tab: Pads, Keys, XY,
+#   Mixer, Macros, Scenes), menu (⋯ open), transport (big transport open), theme {dark, light}
+#   (Nota theme ids to wear instead), pick ("<dark>,<light>"), phone (the phone's scheme),
+#   prefs (the phone's own settings, e.g. {sessionAxis: across, groupsOpen: [5]}), scroll (end:
+#   the screen's grid scrolled to its far corner).
+# source: design — a ../nota-design mockup (dark only, shown in both site themes).
+#   file + label ([data-screen-label]) or selector (CSS); inner: true keeps only the content of a
+#   board cell (drops its label and caption).
+# themes: [dark] / [light] to restrict; default is both for app, dark for design.
+#
+# Translated shots: `npm run shots -- --lang fr` retakes the app shots with that interface language into
+# src/assets/shots-fr/. In `args`, name controls by their English text (tab, window …): the harness
+# looks for their translation on screen. Design and remote shots are not translated.
+#
+# Prefer app shots: they match the code and come in both themes. Use design only for what the
+# app can't render or for card states a scene can't reach yet.
+shots:
+
+  # ── Start here · Basics
+  - { id: start-here/start-window, source: app, scene: start }
+  - { id: start-here/main-window, source: app, scene: main, args: {view: "arrangement"} }
+  - { id: start-here/main-window-devices, source: app, scene: main, args: {view: "arrangement", select: "Keys"} }
+  - { id: start-here/whats-new, source: app, scene: whatsnew }
+  - { id: start-here/about, source: app, scene: about }
+  - { id: start-here/update-notice, source: app, scene: main, args: {view: "arrangement", update: "available", element: "UpdateHost"} }
+  - { id: basics/unsaved-dialog, source: app, scene: unsaved }
+  - { id: basics/dsp-monitor, source: app, scene: main, args: {dspMonitor: true} }
+  - { id: basics/transport-bar, source: app, scene: main, args: {view: "arrangement", element: "TransportBar"} }
+  - { id: basics/metronome-pattern, source: app, scene: main, args: {view: "arrangement", metronome: "Click pattern"} }
+  - { id: basics/metronome-sounds, source: app, scene: main, args: {view: "arrangement", metronome: "Sounds"} }
+  - { id: basics/metronome-options, source: app, scene: main, args: {view: "arrangement", metronome: "Options"} }
+  - { id: basics/command-palette, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "тёплый пэд", crop: true} }
+  - { id: basics/command-palette-replace, source: app, scene: palette, args: {select: "Bass", card: 0, origin: "devices", query: "reverb for vocals", mods: "alt", crop: true} }
+  - { id: basics/assistant, source: app, scene: assistant, args: {query: "how do I record several takes"} }
+  - { id: ai/scripts, source: app, scene: scripts }
+  - { id: ai/tool-patch, source: app, scene: patch, args: {select: "if"} }
+  - { id: devices/custom-devices/code, source: app, scene: customeditor, args: {view: code} }
+  - { id: devices/custom-devices/patch, source: app, scene: customeditor, args: {view: patch} }
+  - { id: devices/custom-devices/card, source: app, scene: customeditor, args: {view: card} }
+  - { id: devices/custom-devices/library, source: app, scene: customeditor, args: {view: library} }
+  - { id: basics/assistant-show-me, source: app, scene: assistant, args: {query: "how do I add an effect to my track", select: "Keys", showme: true, section: "first-track"} }
+  - { id: basics/history-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 7, height: 640} }
+  - { id: start-here/clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Lead", element: "DetailPanel", width: 1200, detailHeight: 420} }
+  - { id: start-here/browser-instruments, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 0, height: 640} }
+  - { id: start-here/browser-effects, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 1, height: 640} }
+
+  # ── Views
+  - { id: views/arrangement, source: app, scene: main, args: {view: "arrangement"} }
+  - { id: views/session, source: app, scene: main, args: {view: "session"} }
+  - { id: views/session-across, source: app, scene: main, args: {view: "session", sessionGrid: "across"} }
+  - { id: views/modular, source: app, scene: main, args: {view: "modular", select: "Keys", tab: 9} }
+  - { id: views/mixer, source: app, scene: mixer }
+  - { id: views/mixer-midi-routes, source: app, scene: mixer, args: {routes: true, width: 1400} }
+  - { id: views/mixer-groups, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", select: "Drums", width: 1600} }
+  - { id: views/mixer-group-folded, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", fold: true, select: "Drums", width: 1200} }
+  - { id: views/mixer-compact, source: app, scene: mixer, args: {group: "Beat:Rhythm,Drums,Bass", compact: true, width: 1200} }
+  - { id: views/mixer-cue, source: app, scene: mixer, args: {cue: "Lead,Keys", mute: "Keys", width: 1500} }
+  - { id: views/mixer-cue-compact, source: app, scene: mixer, args: {cue: "Lead,Keys", mute: "Keys", compact: true, width: 760} }
+  - { id: views/mixer-cue-missing, source: app, scene: mixer, args: {cue: "Lead,Keys", cueMissing: true, width: 1500} }
+  - { id: views/detail-panel, source: app, scene: main, args: {view: "arrangement", select: "Keys", element: "DetailPanel"} }
+  - { id: devices/folded, source: app, scene: main, args: {view: "arrangement", select: "Keys", fold: "0", element: "DetailPanel"} }
+  - { id: views/device-window/nota-bass-l, source: app, scene: device, args: {instrument: 3, chainInstrument: 7, trackName: "Bass", window: "Open"} }
+  - { id: views/device-window/nota-level-s, source: design, file: "Nota Device Window.html", label: "Nota Level S" }
+  - { id: views/device-window/dexed-l, source: design, file: "Nota Device Window.html", label: "Dexed L" }
+
+  # ── Editing
+  - { id: editing/piano-roll/midi-clip, source: design, file: "Nota Clip Editor.html", label: "MIDI clip" }
+  - { id: editing/audio-clips/audio-clip, source: design, file: "Nota Clip Editor.html", label: "Audio clip" }
+  - { id: editing/pattern, source: app, scene: main, args: {view: "arrangement", select: "Drums", clip: "Drums", pattern: true, element: "DetailPanel", width: 1200, detailHeight: 260} }
+  - { id: editing/pattern-scale, source: app, scene: main, args: {view: "arrangement", select: "Bass", clip: "Bass", pattern: true, patternScale: "9:1", element: "DetailPanel", width: 1200, detailHeight: 300} }
+  - { id: editing/multi-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Bass", clipIndex: 1, with: "Bass:0,Keys:2,Keys:3", element: "DetailPanel", width: 1200, detailHeight: 460} }
+  - { id: editing/audio-clip-editor, source: app, scene: main, args: {view: "arrangement", clip: "Texture", audio: true, element: "DetailPanel", width: 1200, detailHeight: 420} }
+  - { id: editing/automation-lanes, source: app, scene: main, args: {view: "arrangement", automation: true, fit: true, element: "Timeline", height: 760} }
+  - { id: editing/automation-tempo, source: app, scene: main, args: {view: "arrangement", automation: true, masterLane: "tempo", fit: true, element: "Timeline", height: 760} }
+  - { id: views/arrangement-track-sends, source: app, scene: main, args: {view: "arrangement", rows: 128, element: "Timeline", width: 1100, height: 780} }
+  - { id: views/arrangement-timeline, source: app, scene: main, args: {view: "arrangement", fit: true, element: "Timeline", height: 760} }
+  - { id: views/arrangement-time-signature-track, source: app, scene: main, args: {view: "arrangement", meterTrack: true, meters: "1:4/4,5:3/4,7:4/4", element: "Timeline", width: 1200, height: 520} }
+  - { id: views/arrangement-time-signature-editor, source: app, scene: main, args: {view: "arrangement", meterTrack: true, meters: "1:4/4,5:3/4,7:4/4", meterEditor: 5} }
+
+  # ── Library
+  - { id: library/browser, source: app, scene: main, args: {view: "arrangement", element: "Browser"} }
+  - { id: library/files-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, height: 640} }
+  - { id: library/files-folders, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, places: true, height: 640} }
+  - { id: library/files-browse, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, browse: "Loops", pick: "Pad Am 124 bpm.wav", height: 640} }
+  - { id: library/files-located, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, expand: "Drums", pick: "Hat closed.wav", locate: "Drums/Kick 808.wav", height: 640} }
+  - { id: library/projects-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 5, projects: true, height: 480} }
+  - { id: library/track-inspector-tab, source: app, scene: main, args: {view: "arrangement", select: "Texture", element: "Browser", tab: 8, height: 900} }
+  - { id: control/controllers-settings, source: app, scene: prefs, args: {id: "MIDI", controllers: "X-TOUCH MINI,KL Essential 61 mk3 MCU/HUI", scrollTo: "Controllers Nota listens to"} }
+  - { id: control/controllers-knob-markers, source: app, scene: main, args: {view: "arrangement", select: "Bass", controllers: "X-TOUCH MINI", element: "DetailPanel", width: 760} }
+  - { id: control/controllers-setup, source: app, scene: controllersetup, args: {port: "My Keys 49", learn: true, hearing: true} }
+  - { id: control/controllers-setup-pair, source: app, scene: controllersetup, args: {port: "My Keys 49", step: "Session"} }
+  - { id: control/controllers-edit, source: app, scene: controllermapping, args: {port: "Launchkey MK3 49 LKMK3 DAW", learn: "Metronome", scroll: "Jog wheel"} }
+  - { id: control/controllers-edit-conflict, source: app, scene: controllermapping, args: {port: "Launchkey MK3 49 LKMK3 DAW", conflict: true, scroll: "Stop"} }
+  - { id: control/midi-map-tab, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 6, height: 640} }
+  - { id: preferences/downloads-samples, source: app, scene: prefs, args: {id: "Downloads", tab: "Sample packs"} }
+  - { id: preferences/downloads-models, source: app, scene: prefs, args: {id: "Downloads", tab: "AI models"} }
+  - { id: library/preview-player, source: app, scene: main, args: {view: "arrangement", element: "Browser", tab: 3, expand: "Drums", pick: "Kick 808.wav", height: 640} }
+
+  # ── Controllers & Remote — the phone page on the stand-in Nota (source: remote, 390 × 844)
+  - { id: control/nota-remote/pads, source: remote, args: {screen: "Pads"} }
+  - { id: control/nota-remote/keys, source: remote, args: {track: "Keys", screen: "Keys"} }
+  - { id: control/nota-remote/xy, source: remote, args: {track: "Bass", screen: "XY"} }
+  - { id: control/nota-remote/mixer, source: remote, args: {screen: "Mixer"} }
+  - { id: control/nota-remote/macros, source: remote, args: {track: "Bass", screen: "Macros"} }
+  - { id: control/nota-remote/scenes, source: remote, args: {screen: "Scenes"} }
+  - { id: control/nota-remote/scenes-pinned, source: remote, args: {screen: "Scenes", prefs: {groupsOpen: [5]}, scroll: end} }
+  - { id: control/nota-remote/scenes-across, source: remote, args: {screen: "Scenes", prefs: {sessionAxis: across, groupsOpen: [5]}} }
+  - { id: control/nota-remote/big-transport, source: remote, args: {transport: true} }
+  - { id: control/nota-remote/theme-menu, source: remote, args: {menu: true} }
+  - { id: control/nota-remote/ember, source: remote, args: {theme: {dark: "ember-graphite", light: "ember-paper"}} }
+  - { id: control/nota-remote/connect-phone, source: app, scene: connect }
+  # Desktop-side panels — still mockups (not used on any page)
+  - { id: control/nota-remote/settings, source: design, file: "Nota Remote.html", selector: "[id=\"5b\"]", inner: true }
+  - { id: control/nota-remote/midi-map, source: design, file: "Nota Remote.html", selector: "[id=\"5c\"]", inner: true }
+
+  # ── Export
+  - { id: export/export-window, source: app, scene: export }
+
+  # ── Settings
+  - { id: preferences/audio, source: app, scene: prefs, args: {id: "Audio"} }
+  - { id: preferences/outputs, source: app, scene: prefs, args: {id: "Outputs", cue: ""} }
+  - { id: preferences/inputs, source: app, scene: prefs, args: {id: "Inputs"} }
+  - { id: preferences/midi, source: app, scene: prefs, args: {id: "MIDI"} }
+  - { id: preferences/gamepads, source: app, scene: prefs, args: {id: "Gamepads"} }
+  - { id: preferences/remote, source: app, scene: prefs, args: {id: "Remote"} }
+  - { id: preferences/mcp, source: app, scene: prefs, args: {id: "MCP"} }
+  - { id: preferences/plugins, source: app, scene: prefs, args: {id: "Plug-ins"} }
+  - { id: preferences/downloads, source: app, scene: prefs, args: {id: "Downloads"} }
+  - { id: preferences/downloads-themes, source: app, scene: prefs, args: {id: "Downloads", tab: "Themes"} }
+  - { id: preferences/connections, source: app, scene: prefs, args: {id: "Connections"} }
+  - { id: preferences/appearance, source: app, scene: prefs, args: {id: "Appearance"} }
+  - { id: preferences/appearance-themes, source: app, scene: prefs, args: {id: "Appearance", themes: true, scrollTo: "Ember Graphite"} }
+  - { id: preferences/graphics, source: app, scene: prefs, args: {id: "Graphics"} }
+  - { id: preferences/language, source: app, scene: prefs, args: {id: "Language"} }
+  - { id: preferences/editing, source: app, scene: prefs, args: {id: "Editing"} }
+  - { id: preferences/library, source: app, scene: prefs, args: {id: "Library"} }
+  - { id: preferences/shortcuts, source: app, scene: prefs, args: {id: "Shortcuts"} }
+  - { id: preferences/shortcuts-conflict, source: app, scene: prefs, args: {id: "Shortcuts", keyFilter: "transpose", keyCapture: "roll.transposeUp", keyPress: "⌘D"} }
+  - { id: preferences/shortcuts-edited, source: app, scene: prefs, args: {id: "Shortcuts", keyEdits: true, keyEditedOnly: true} }
+  - { id: preferences/updates, source: app, scene: prefs, args: {id: "Updates", check: true} }
+
+  # ── Instruments — app card (both themes) + every mockup screen
+  - { id: devices/instruments/synth/card, source: app, scene: device, args: {instrument: 0, tab: "L"} }
+  - { id: devices/instruments/sampler/card, source: app, scene: device, args: {instrument: 1} }
+  - { id: devices/instruments/sampler/slice, source: app, scene: device, args: {instrument: 1, samplerSlice: true} }
+  - { id: devices/instruments/physical/card, source: app, scene: device, args: {instrument: 2} }
+  - { id: devices/instruments/aurora/card, source: app, scene: device, args: {instrument: 5} }
+  - { id: devices/instruments/volt/card, source: app, scene: device, args: {instrument: 6} }
+  - { id: devices/instruments/bass/card, source: app, scene: device, args: {instrument: 7} }
+  - { id: devices/instruments/pendulum/card, source: app, scene: device, args: {instrument: 8} }
+  - { id: devices/instruments/operator/card, source: app, scene: device, args: {instrument: 9} }
+  - { id: devices/instruments/grain/card, source: app, scene: device, args: {instrument: 10} }
+  - { id: devices/instruments/flux/card, source: app, scene: device, args: {instrument: 11} }
+  - { id: devices/instruments/rhythm/card, source: app, scene: device, args: {instrument: 12} }
+  - { id: devices/instruments/monolith/card, source: app, scene: device, args: {instrument: 13} }
+  - { id: devices/instruments/pentad/card, source: app, scene: device, args: {instrument: 14} }
+  - { id: devices/instruments/consort/card, source: app, scene: device, args: {instrument: 15} }
+  - { id: devices/instruments/keys/card, source: app, scene: device, args: {instrument: 16} }
+  - { id: devices/instruments/mosaic/card, source: app, scene: device, args: {instrument: 17, preset: "mosaic/Felt Piano"} }
+  - { id: devices/instruments/external-midi/card, source: app, scene: device, args: {instrument: 19} }
+
+  # ── Audio effects
+  - { id: devices/audio-effects/eq-8/card, source: app, scene: device, args: {effect: 0} }
+  - { id: devices/audio-effects/compressor/card, source: app, scene: device, args: {effect: 1} }
+  - { id: devices/audio-effects/reverb/card, source: app, scene: device, args: {effect: 2, clip: kick, blocks: 160} }
+  - { id: devices/audio-effects/delay/card, source: app, scene: device, args: {effect: 3, clip: kick, blocks: 90, set: "6=0.55"} }
+  - { id: devices/audio-effects/utility/card, source: app, scene: device, args: {effect: 4} }
+  - { id: devices/audio-effects/valve/card, source: app, scene: device, args: {effect: 6} }
+  - { id: devices/audio-effects/auto-filter/card, source: app, scene: device, args: {effect: 7} }
+  - { id: devices/audio-effects/vintage/card, source: app, scene: device, args: {effect: 8} }
+  - { id: devices/audio-effects/orbit/card, source: app, scene: device, args: {effect: 9} }
+  - { id: devices/audio-effects/auto-shift/card, source: app, scene: device, args: {effect: 10} }
+  - { id: devices/audio-effects/beat-repeat/card, source: app, scene: device, args: {effect: 11} }
+  - { id: devices/audio-effects/crush/card, source: app, scene: device, args: {effect: 12} }
+  - { id: devices/audio-effects/dynamic-eq/card, source: app, scene: device, args: {effect: 13} }
+  - { id: devices/audio-effects/ceiling/card, source: app, scene: device, args: {effect: 14} }
+  - { id: devices/audio-effects/strata/card, source: app, scene: device, args: {effect: 15, clip: pad, strata: take, strataMute: '1'} }
+  - { id: devices/audio-effects/eq-3/card, source: app, scene: device, args: {effect: 16} }
+  - { id: devices/audio-effects/forge/card, source: app, scene: device, args: {effect: 17} }
+  - { id: devices/audio-effects/level/card, source: app, scene: device, args: {effect: 18} }
+  - { id: devices/audio-effects/shutter/card, source: app, scene: device, args: {effect: 19} }
+  - { id: devices/audio-effects/chamber/card, source: app, scene: device, args: {effect: 20} }
+  - { id: devices/audio-effects/prism/card, source: app, scene: device, args: {effect: 21} }
+  - { id: devices/audio-effects/lens/card, source: app, scene: device, args: {effect: 22, clip: chords, live: 80} }
+  - { id: devices/audio-effects/flanger/card, source: app, scene: device, args: {effect: 23} }
+  - { id: devices/audio-effects/phaser/card, source: app, scene: device, args: {effect: 24} }
+  - { id: devices/audio-effects/chorus/card, source: app, scene: device, args: {effect: 25} }
+  - { id: devices/audio-effects/vocoder/card, source: app, scene: device, args: {effect: 26, clip: voice} }
+  - { id: devices/audio-effects/color/card, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", set: "2=1,3=0.65,4=0.45,7=1,21=0.23", blocks: 24, live: 18} }
+  - { id: devices/audio-effects/color/midi, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", midiKey: "Keys", set: "2=1,3=0.55,7=1,21=0.2,22=1,23=0.3", blocks: 24, live: 18} }
+  - { id: devices/audio-effects/color/mini, source: app, scene: devicecard, args: {effect: 27, clip: synth, trackName: "Bass", set: "2=1,3=0.65,7=1", tab: "S", blocks: 24, live: 16} }
+  - { id: devices/audio-effects/shifter/card, source: app, scene: devicecard, args: {effect: 30, clip: synth, set: "1=0.35417,2=0.54,5=1,7=1,8=1,11=0.4,13=0.44444,17=0.15,25=1,28=0.55,32=0.4", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/shifter/midi, source: app, scene: devicecard, args: {effect: 30, clip: synth, midiKey: "Keys", set: "0=1,13=1,14=1,18=0.1,23=1,30=1,33=1,34=0.25", tab: "MIDI", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/shifter/mini, source: app, scene: devicecard, args: {effect: 30, clip: synth, set: "1=0.35417,2=0.54,5=1,13=0.44444,17=0.15,32=0.6", tab: "S", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/shifter/mini-midi, source: app, scene: devicecard, args: {effect: 30, clip: synth, midiKey: "Keys", set: "0=0.5,13=1,14=1,18=0.1,23=1,33=1,34=0.25,35=0.5", tab: "S", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/fusion/card, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "2=0.60,3=0.28,4=0,6=0.72,17=1,18=0.58", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/fusion/transients, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "4=0.2143,12=1,14=0.48,15=0.65,16=0.75,17=1,18=0.62", tab: "Transients", blocks: 32, live: 12} }
+  - { id: devices/audio-effects/fusion/filters, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "23=0.38,24=0.78,28=0.0,29=0.88,33=0.25,34=1.0", tab: "Filters", blocks: 24, live: 8} }
+  - { id: devices/audio-effects/fusion/mini, source: app, scene: devicecard, args: {effect: 29, clip: synth, sidechain: aux, sidechainName: "Pad", trackName: "Bass", set: "2=0.58,3=0.35,4=0.0714", tab: "S", blocks: 24, live: 8} }
+
+  # ── MIDI effects (on a Nota Synth track)
+  - { id: devices/midi-effects/arp/card, source: app, scene: device, args: {midi: 0, instrument: 0} }
+  - { id: devices/midi-effects/chord/card, source: app, scene: device, args: {midi: 1, instrument: 0} }
+  - { id: devices/midi-effects/scale/card, source: app, scene: device, args: {midi: 2, instrument: 0} }
+  - { id: devices/midi-effects/length/card, source: app, scene: device, args: {midi: 3, instrument: 0} }
+  - { id: devices/midi-effects/velocity/card, source: app, scene: device, args: {midi: 4, instrument: 0} }
+  - { id: devices/midi-effects/random/card, source: app, scene: device, args: {midi: 5, instrument: 0} }
+
+  # ── Racks
+  - { id: devices/racks/instrument-rack/card, source: app, scene: device, args: {instrument: 3, rack: "demo"} }
+  - { id: devices/racks/instrument-rack/zones, source: app, scene: device, args: {instrument: 3, rack: "demo", tab: "Zones"} }
+  - { id: devices/racks/instrument-rack/macros, source: app, scene: device, args: {instrument: 3, rack: "demo", tab: "Macros"} }
+  - { id: devices/racks/instrument-rack/mapping, source: app, scene: device, args: {instrument: 3, rack: "demo", tab: "Map"} }
+  - { id: devices/racks/instrument-rack/rack-out, source: app, scene: device, args: {instrument: 3, rack: "demo", tab: "Rack out"} }
+  - { id: devices/racks/drum-rack/card, source: app, scene: device, args: {instrument: 4} }
+  - { id: devices/racks/audio-effect-rack/card, source: app, scene: device, args: {effect: 5, rack: "demo", clip: "chords"} }
+  - { id: devices/racks/audio-effect-rack/select, source: app, scene: device, args: {effect: 5, rack: "demo", clip: "chords", tab: "Select"} }
+  - { id: devices/racks/audio-effect-rack/rack-out, source: app, scene: device, args: {effect: 5, rack: "demo", clip: "chords", tab: "Rack out"} }
+  - { id: devices/racks/midi-effect-rack/card, source: app, scene: device, args: {midi: 6, rack: "demo"} }
+  - { id: devices/racks/midi-effect-rack/zones, source: app, scene: device, args: {midi: 6, rack: "demo", tab: "Zones"} }
+  - { id: devices/racks/midi-effect-rack/output, source: app, scene: device, args: {midi: 6, rack: "demo", tab: "Output"} }
+
+  # ── Device tabs (app) — one entry per tab a device page shows; edit by hand
+  - { id: devices/instruments/synth/env, source: app, scene: device, args: {instrument: 0, tab: "L>Env"} }
+  - { id: devices/instruments/synth/filter, source: app, scene: device, args: {instrument: 0, tab: "L>Filter"} }
+  - { id: devices/instruments/sampler/pitch, source: app, scene: device, args: {instrument: 1, tab: "Pitch#2"} }
+  - { id: devices/instruments/sampler/env, source: app, scene: device, args: {instrument: 1, tab: "Env"} }
+  - { id: devices/instruments/sampler/filter, source: app, scene: device, args: {instrument: 1, tab: "Filter"} }
+  - { id: devices/instruments/sampler/mod, source: app, scene: device, args: {instrument: 1, tab: "Mod#2"} }
+  - { id: devices/instruments/physical/resonator, source: app, scene: device, args: {instrument: 2, tab: "Resonator"} }
+  - { id: devices/instruments/aurora/import, source: app, scene: device, args: {instrument: 5, preset: "aurora/Glacier Pad", wt1: voice} }
+  - { id: devices/instruments/aurora/filter, source: app, scene: device, args: {instrument: 5, tab: "Filter"} }
+  - { id: devices/instruments/aurora/env, source: app, scene: device, args: {instrument: 5, tab: "Env"} }
+  - { id: devices/instruments/aurora/mod, source: app, scene: device, args: {instrument: 5, tab: "Mod#2"} }   # "Mod" also captions the wheel
+  - { id: devices/instruments/aurora/fx, source: app, scene: device, args: {instrument: 5, tab: "FX"} }
+  - { id: devices/instruments/volt/filter, source: app, scene: device, args: {instrument: 6, tab: "Filter"} }
+  - { id: devices/instruments/volt/env, source: app, scene: device, args: {instrument: 6, tab: "Env"} }
+  - { id: devices/instruments/volt/mod, source: app, scene: device, args: {instrument: 6, tab: "Mod"} }
+  - { id: devices/instruments/volt/voice, source: app, scene: device, args: {instrument: 6, preset: "volt/Super Saw 7", tab: "Voice"} }
+  - { id: devices/instruments/bass/mod, source: app, scene: device, args: {instrument: 7, tab: "Mod"} }
+  - { id: devices/instruments/pendulum/voice, source: app, scene: device, args: {instrument: 8, tab: "Voice"} }
+  - { id: devices/instruments/operator/algorithm, source: app, scene: device, args: {instrument: 9, tab: "Algorithm"} }
+  - { id: devices/instruments/operator/filter-amp, source: app, scene: device, args: {instrument: 9, tab: "Filter \u00b7 Amp"} }
+  - { id: devices/instruments/grain/variation, source: app, scene: device, args: {instrument: 10, tab: "Variation"} }
+  - { id: devices/instruments/grain/filter, source: app, scene: device, args: {instrument: 10, tab: "Filter"} }
+  - { id: devices/instruments/rhythm/fx, source: app, scene: device, args: {instrument: 12, tab: "FX"} }
+  - { id: devices/instruments/rhythm/macro, source: app, scene: device, args: {instrument: 12, tab: "Macro"} }
+  - { id: devices/instruments/monolith/modifiers, source: app, scene: device, args: {instrument: 13, tab: "Modifiers"} }
+  - { id: devices/instruments/pentad/filter-amp, source: app, scene: device, args: {instrument: 14, tab: "Filter"} }
+  - { id: devices/instruments/pentad/poly-mod, source: app, scene: device, args: {instrument: 14, tab: "Poly Mod"} }
+  - { id: devices/instruments/consort/filters-env, source: app, scene: device, args: {instrument: 15, tab: "Filters"} }
+  - { id: devices/instruments/consort/seq, source: app, scene: device, args: {instrument: 15, tab: "Seq"} }
+  - { id: devices/instruments/consort/patch, source: app, scene: device, args: {instrument: 15, tab: "Patch"} }
+  - { id: devices/instruments/keys/clav, source: app, scene: device, args: {instrument: 16, tab: "Clav"} }
+  - { id: devices/instruments/keys/fx, source: app, scene: device, args: {instrument: 16, tab: "FX"} }
+  - { id: devices/instruments/keys/mini, source: app, scene: device, args: {instrument: 16, tab: "S"} }
+  - { id: devices/instruments/mosaic/groups, source: app, scene: device, args: {instrument: 17, preset: "mosaic/Felt Piano", tab: "Groups"} }
+  - { id: devices/audio-effects/compressor/motion, source: app, scene: device, args: {effect: 1, tab: "Motion"} }
+  - { id: devices/audio-effects/compressor/sidechain, source: app, scene: device, args: {effect: 1, tab: "Sidechain"} }
+  - { id: devices/audio-effects/reverb/tone-mod, source: app, scene: device, args: {effect: 2, clip: kick, blocks: 30, tab: "Tone \u00b7 Mod", set: "5=0.4,1=0.7"} }
+  - { id: devices/audio-effects/delay/loop-wow, source: app, scene: device, args: {effect: 3, clip: kick, blocks: 40, tab: "Loop \u00b7 Wow", set: "6=0.55,16=0.35,17=0.6"} }
+  - { id: devices/audio-effects/utility/mono, source: app, scene: device, args: {effect: 4, tab: "Mono"} }
+  - { id: devices/audio-effects/utility/levels, source: app, scene: device, args: {effect: 4, tab: "Levels"} }
+  - { id: devices/audio-effects/valve/cab, source: app, scene: device, args: {effect: 6, tab: "Cab"} }
+  - { id: devices/audio-effects/valve/harmonics, source: app, scene: device, args: {effect: 6, tab: "Harmonics"} }
+  - { id: devices/audio-effects/auto-filter/envelope, source: app, scene: device, args: {effect: 7, tab: "Envelope"} }
+  - { id: devices/audio-effects/auto-filter/lfo, source: app, scene: device, args: {effect: 7, tab: "LFO"} }
+  - { id: devices/audio-effects/vintage/wear, source: app, scene: device, args: {effect: 8, tab: "Wear"} }
+  - { id: devices/audio-effects/vintage/output, source: app, scene: device, args: {effect: 8, tab: "Output"} }
+  - { id: devices/audio-effects/auto-shift/scale, source: app, scene: device, args: {effect: 10, tab: "Scale"} }
+  - { id: devices/audio-effects/beat-repeat/slices, source: app, scene: device, args: {effect: 11, tab: "Slices"} }
+  - { id: devices/audio-effects/beat-repeat/filter, source: app, scene: device, args: {effect: 11, tab: "Filter"} }
+  - { id: devices/audio-effects/crush/spectrum, source: app, scene: device, args: {effect: 12, tab: "Spectrum"} }
+  - { id: devices/audio-effects/crush/transfer, source: app, scene: device, args: {effect: 12, tab: "Transfer"} }
+  - { id: devices/audio-effects/ceiling/reduction, source: app, scene: device, args: {effect: 14, tab: "Reduction"} }
+  - { id: devices/audio-effects/ceiling/loudness, source: app, scene: device, args: {effect: 14, tab: "Loudness"} }
+  - { id: devices/audio-effects/shutter/envelope, source: app, scene: device, args: {effect: 19, tab: "Envelope", preset: "shutter/Trance 16ths"} }
+  - { id: devices/audio-effects/shutter/pattern, source: app, scene: device, args: {effect: 19, tab: "Pattern", preset: "shutter/Trance 16ths"} }
+  - { id: devices/audio-effects/chamber/algorithm, source: app, scene: device, args: {effect: 20, tab: "Algorithm"} }
+  - { id: devices/audio-effects/chamber/eq-mod, source: app, scene: device, args: {effect: 20, tab: "EQ \u00b7 Mod"} }
+  - { id: devices/audio-effects/prism/band-detail, source: app, scene: device, args: {effect: 21, tab: "Band detail"} }
+  - { id: devices/audio-effects/prism/time, source: app, scene: device, args: {effect: 21, tab: "Time"} }
+  - { id: devices/audio-effects/lens/scope, source: app, scene: device, args: {effect: 22, clip: chords, live: 80, tab: "Scope"} }
+  - { id: devices/audio-effects/lens/waterfall, source: app, scene: device, args: {effect: 22, clip: chords, live: 110, tab: "Waterfall"} }
+  - { id: devices/midi-effects/arp/groove, source: app, scene: device, args: {midi: 0, tab: "Groove", instrument: 0} }
+  - { id: devices/racks/drum-rack/mixer, source: app, scene: device, args: {instrument: 4, tab: "Mixer"} }
+  - { id: devices/racks/drum-rack/macro, source: app, scene: device, args: {instrument: 4, tab: "Macro"} }

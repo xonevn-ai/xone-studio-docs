@@ -1,0 +1,128 @@
+---
+title: "Aurora"
+description: "Synth wavetable — hai oscillator wavetable có warp, một sub, unison, hai filter định tuyến được, hai envelope, hai LFO, ma trận mod 8 × 7, tám macro cùng drive, chorus và reverb tích hợp."
+sidebar:
+  order: 4
+updated: "0.58.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/wavetable/WavetableSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/AuroraInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Aurora là synth wavetable: mỗi oscillator đọc qua một **table** gồm nhiều dạng sóng, và dời
+**position** của nó sẽ biến âm thanh từ dạng này sang dạng kế tiếp. Nó được làm cho các pad biến đổi
+dần, bass digital, pluck và chuông.
+
+<Shot id="devices/instruments/aurora/card" alt="Aurora, tab Osc với chồng wavetable" />
+
+**Đường tín hiệu:** Osc 1 + Osc 2 + Sub (có unison) → Filter 1 và Filter 2 (song song hoặc nối tiếp,
+mỗi nguồn định tuyến tới F1, F2, cả hai hoặc đi thẳng) → envelope âm lượng → drive → chorus → reverb.
+
+Các **bánh xe** bên trái (pitch bend, mod wheel) có ở mọi tab. Thanh bên phải hiện các núm **Global**
+hoặc các **Macros**.
+
+## Osc
+
+<At id="ui:device.instruments.aurora" /> Osc 1 và Osc 2 nằm cạnh nhau, mỗi cái có công tắc bật riêng (hiện **bật** hoặc **tắt**), danh sách
+chọn table và warp, một khung hiện table của nó, và các núm. Khung vẽ các frame của table, frame đang
+phát được làm sáng, và bám theo position của từng nốt khi LFO và envelope dời nó; chú thích ghi tên
+table, frame và thứ đang điều biến position — hoặc **không modulation**. Oscillator đang tắt thì xám
+lại tại chỗ và vẫn sửa được. Sub và unison nằm chung một hàng bên dưới.
+
+| Núm | Tác dụng |
+|---|---|
+| **Table** | Wavetable: **Analog**, **Pulse**, **Formant** hoặc **Chroma**, hoặc table bạn đã nhập |
+| **Position** | Oscillator đọc ở chỗ nào trong table (16 frame với các table có sẵn) |
+| **Warp** · chế độ warp | Bẻ dạng sóng: **Off**, **Sync**, **Bend**, **PWM** hoặc **Fold** |
+| **Level** · **Oct** · **Semi** · **Fine** | Mức và cao độ của từng oscillator; mỗi cái tắt riêng được |
+| **Sub** | Oscillator sub: mức, quãng tám và dạng sóng |
+| **Unison** | Số giọng, **Detune** và **Spread** của chồng unison |
+
+### Wavetable của riêng bạn
+
+<Shot id="devices/instruments/aurora/import" alt="Aurora, một bản thu được nhập làm table của Osc 1" />
+
+Thả một tệp WAV, FLAC hoặc MP3 lên một trong hai oscillator, từ Browser hoặc từ màn hình desktop,
+hoặc chọn **Nhập…** trong danh sách table của nó. Aurora biến tệp thành table:
+
+- tệp wavetable (có kích thước frame, hoặc có độ dài là bội số của 2048 sample) giữ nguyên các frame,
+  tối đa 256;
+- tệp dài tới 4096 sample được coi là một chu kỳ duy nhất, phát theo cao độ của nốt;
+- tệp dài hơn, chẳng hạn một bản thu, được cắt thành 16 frame rải đều suốt tệp, để Position quét qua
+  bản thu.
+
+Chỉ 60 giây đầu được đọc. Stereo được trộn thành mono và table được chuẩn hoá. Tệp dài được nạp ngầm;
+tệp không có tiếng hoặc không đọc được sẽ bị từ chối, kèm lý do dưới oscillator. Table đã nhập được
+giới hạn dải như table có sẵn, nên một table sáng phát ở cao vẫn sạch.
+
+- Danh sách table chuyển qua lại giữa table của bạn và các table có sẵn, và bỏ table đã nhập.
+- Nhập và bỏ mỗi việc là một bước hoàn tác. Các nốt đang kêu sẽ dừng khi bạn nhập.
+- Table được lưu bên trong dự án, nên mở cùng dự án kể cả khi tệp gốc đã mất, và preset người dùng
+  cũng mang theo nó. Nếu table đã lưu không đọc được, dự án vẫn mở, oscillator hiện **Thiếu:** cùng
+  tên table, và phát table có sẵn của nó.
+- Aurora nằm trong rack vẫn giữ table nhưng chưa nhập table mới được.
+
+## Filter
+
+<Shot id="devices/instruments/aurora/filter" alt="Aurora, tab Filter" />
+
+Hai filter, **F1** và **F2**: **LP**, **HP**, **BP** hoặc **Notch**, có độ dốc, cutoff, resonance và
+lượng **Env**, **LFO**, **Key** — kéo trên đáp tuyến để chỉnh cutoff và resonance. **Routing** gửi
+Osc 1, Osc 2 và Sub, mỗi cái tới F1, F2, cả hai hoặc đi thẳng, với hai filter **Parallel** hoặc
+**Series**.
+
+## Env và LFO
+
+<Shot id="devices/instruments/aurora/env" alt="Aurora, tab Env với hai envelope và các ô A, D, S, R" />
+
+<At id="ui:device.instruments.aurora" /> **Env 1** nắn biên độ, **Env 2** để trống cho ma trận mod; cả hai đều được vẽ và kéo được. Dưới
+mỗi đồ thị, các ô **A**, **D**, **S** và **R** đều có một núm nhỏ: vặn núm, hoặc kéo lên xuống ở bất
+kỳ chỗ nào trên ô (giữ **Shift** để chỉnh tinh), và bấm đúp vào ô để gõ giá trị chính xác. Bấm đúp vào
+núm để đặt lại. Hai **LFO** — dạng sóng (có cả S&H), tốc độ, độ sâu, tuỳ chọn bám tempo — mỗi cái cho
+biết nó đang định tuyến tới đâu, trên một khung vẽ LFO đang chọn.
+
+## Mod
+
+<Shot id="devices/instruments/aurora/mod" alt="Aurora, tab Mod với ma trận điều biến" />
+
+<At id="ui:device.instruments.aurora" /> Một **ma trận 8 × 7**: nguồn (Env 1, Env 2, LFO 1, LFO 2, Velocity, Key, Mod Wheel, Random) theo
+cột dọc, đích (Pitch, Osc 2 Pitch, Position, Cutoff, Reso, Level, Pan) theo hàng ngang. Kéo một ô lên
+để có lượng dương, xuống để có lượng âm. **Xoá hết** đặt lại ma trận.
+
+**Macros** — có tám cái, mỗi trang ba cái trên thanh bên — mỗi macro đặt một giá trị, một lượng và một
+trong mười hai đích. Gán chúng cho bộ điều khiển bằng MIDI Learn để biến âm sắc bằng tay.
+
+## FX
+
+<Shot id="devices/instruments/aurora/fx" alt="Aurora, tab FX" />
+
+Mỗi khối có công tắc riêng:
+
+- **Drive** — **Tube**, **Tape** hoặc **Fold**, có **Tone**.
+- **Chorus** — 1, 2 hoặc 4 giọng, có tốc độ.
+- **Reverb** — **Room**, **Hall** hoặc **Plate**, có **Size**.
+
+## Global
+
+Chế độ giọng (**Poly 16** hoặc **Mono**), tầm bend, position, cutoff, unison, gain, pan và đồng hồ
+mức của track.
+
+## Preset
+
+25 preset có sẵn: pad (**Warm Pad**, **Glacier Pad**, **Glass Choir**, **Formant Pad**, **Air
+Strings**), bass (**Sub Bass**, **Reese Bass**, **Acid Table**, **Wobble Wave**, **Rubber Bass**), lead
+(**Detuned Lead**, **Super Saw**, **Fold Lead**, **Hollow Lead**), keys và pluck (**Shimmer Arp**,
+**Motion Keys**, **Bright Pluck**, **Nylon Keys**, **Tape Keys**), chuông (**Glass Bells**, **Digital
+Bell**, **Chime Sequence**) và chuyển động (**Deep Drone**, **Aurora Sweep**, **Split Filter**).
+
+## Mẹo
+
+- **Cho âm thanh chuyển động:** trong ma trận, định tuyến LFO 1 tới **Position** với tốc độ chậm —
+  âm sắc trôi dần qua table.
+- **Quét một bản thu:** nhập một câu nói hay một bản thu hiện trường rồi đặt LFO lên Position:
+  oscillator quét qua bản thu theo cao độ của nốt.
+- **Dùng mod wheel để biến âm sắc:** đặt Mod Wheel lên cả Position và Cutoff cùng lúc.

@@ -1,0 +1,73 @@
+---
+title: An toàn khi gặp sự cố và khôi phục
+description: Những gì XONE Studio giữ lại khi nó hoặc máy tính dừng đột ngột — bản sao khôi phục, bản thu đang dở, plug-in bị treo, và dự án có tệp đang vắng mặt.
+sidebar:
+  order: 4
+since: "0.1.0"
+status: done
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="none" /> XONE Studio được làm sao cho một lần sập, một lần mất điện hay một tệp bị thiếu làm bạn mất ít công nhất có thể.
+Trang này gom lại những gì nó làm và những gì bạn thấy.
+
+## Bản sao khôi phục
+
+<At id="none" /> Trong lúc bạn làm việc, XONE Studio giữ một bản sao khôi phục của dự án đang mở ở chế độ nền (khoảng
+30 giây một lần, và chỉ khi có gì thay đổi). Sau một lần sập, lần mở tiếp theo sẽ hỏi bạn muốn **Khôi phục**
+phần việc hay **Bỏ** nó.
+
+- Đóng câu hỏi hoặc cửa sổ khởi động không xoá bản sao. Nó nằm trong **Gần đây** như một dự án cho tới khi
+  bạn chọn **Bỏ qua** hoặc **Bỏ**, và tự động lưu không ghi đè lên nó khi câu hỏi còn mở.
+- Sập thêm lần nữa ngay sau khi khôi phục cũng được bảo vệ: dự án lại được đề nghị khôi phục.
+- Khi mở XONE Studio hai lần, mỗi bản giữ dữ liệu khôi phục riêng.
+- Thư mục khôi phục không phình ra theo mỗi lần tự động lưu.
+
+Bản sao khôi phục là lưới an toàn, không phải bản lưu. Lưu bằng <Kbd>⌘ S</Kbd>; mỗi lần lưu cũng là một phiên bản trong
+[Lịch sử phiên bản](../version-history/).
+
+## Bản thu đang dở
+
+<At id="none" /> Lượt thu được ghi xuống đĩa ngay trong lúc thu. Nếu XONE Studio hoặc máy tính dừng giữa một lượt thu, lần mở
+tiếp theo sẽ đề nghị lấy lại bản thu và đặt nó lên một track mới; chỉ mất khoảng một phần mười giây cuối.
+
+Thoát, hoặc mở dự án khác, trong lúc đang thu sẽ đặt lượt thu lên track của nó trước rồi mới hỏi
+có lưu không. Nếu micro bị rút ra, hoặc tần số lấy mẫu của nó bị đổi trong một chương trình khác,
+bản thu kết thúc, giữ mọi thứ tới thời điểm đó và nói lý do. Xem [Thu âm](../../editing/recording/#ghi-bản-thu-xuống-đĩa).
+
+## Plug-in bị sập
+
+<At id="none" /> Nếu XONE Studio đóng bất ngờ trong lúc một plug-in đang nạp hoặc đang chạy, lần mở tiếp theo mở dự án
+mà không có plug-in đó và cho biết đó là plug-in nào. Cài đặt của nó vẫn an toàn trong dự án. Nó vẫn tắt cho tới khi bạn
+chọn **Thử lại** trên thẻ của nó, hoặc **Nạp với cài đặt mặc định** nếu tệp cài đặt của nó đã mất.
+
+Tính năng này chạy trên macOS và Linux; chưa có trên Windows. Sập bên trong cửa sổ riêng của plug-in thì không bắt được.
+
+## Tệp đang vắng mặt
+
+<At id="none" /> Dự án vẫn mở được khi một số tệp của nó không có ở đó — thư mục đồng bộ còn đang tải, ổ đĩa
+chưa cắm, thư mục chép bằng tay. XONE Studio giữ lại mọi thứ dùng tới các tệp đó:
+
+| Thứ bị thiếu | Bạn thấy gì | Khi lưu thì sao |
+|---|---|---|
+| Tệp âm thanh | Clip, lượt thu và nhạc cụ dùng chúng im tiếng và được đánh dấu | Chúng vẫn ở trong dự án |
+| Cài đặt của nhạc cụ, hiệu ứng, rack và plug-in | Một thông báo nêu tên các thiết bị; tạm thời chúng chạy với cài đặt mặc định, plug-in vẫn tắt | Cho tới khi bạn đổi một thiết bị, nó vẫn trỏ tới tệp của mình |
+| Audio đã freeze của một track | Track im tiếng; một thông báo nêu tên track | Nó vẫn trỏ tới tệp của mình |
+| Plug-in chưa cài | Thẻ của nó báo vậy; âm thanh đi xuyên qua nó | Vị trí, cài đặt và automation của nó được giữ |
+
+Đặt các tệp về chỗ cũ, rồi mở lại dự án. Tệp mới chép được một phần cũng bị phát hiện.
+
+<Aside type="caution">
+Chỉ đổi một thiết bị bị thiếu tệp cài đặt sau khi đã đặt tệp về chỗ cũ. Một khi bạn đổi nó,
+XONE Studio sẽ lưu cài đặt mới thay vào đó.
+</Aside>
+
+## Lưu an toàn
+
+<At id="none" /> Bản lưu được ghi trọn lên đĩa rồi mới thay dự án cũ, nên mất điện thì vẫn còn nguyên một trong hai bản.
+Nếu một tệp audio trong dự án không đọc được, việc lưu dừng lại kèm thông báo thay vì lưu xong mà thiếu tệp đó.
+Bản sao lưu trong thư mục `backups` của dự án giữ đủ âm thanh chúng cần, và dự án do người khác làm
+không chạm được tới tệp ngoài thư mục của chính nó — XONE Studio cho biết đã bỏ qua bao nhiêu tên tệp như vậy.

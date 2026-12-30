@@ -1,0 +1,283 @@
+---
+title: "Fusion"
+description: "Hiệu ứng morph theo sidechain AUX theo thời gian thực, 15 thuật toán DSP, pad Morph/X-fade hai chiều, dịch formant, giữ transient, mixer 3 kênh đã khớp độ trễ và limiter knee mềm."
+sidebar:
+  order: 28
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/fusion/Fusion.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionParams.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionProcess.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionMorphPath.h
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionEnvelope.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionEnvelopeGlide.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionPartials.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionSpectralMorph.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionLattice.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionVoiceConvolve.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionBraidTime.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionShapeBank.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionResonateBank.cpp
+  - src/native/nota.engine/modules/devices/src/effects/fusion/FusionTransientOut.cpp
+  - src/managed/Nota.App/DeviceCards/Bodies/FusionDeviceBody.cs
+  - src/managed/Nota.App/DeviceCards/Bodies/FusionDevicePanels.cs
+  - src/managed/Nota.App/Controls/FusionPadControl.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.fusion" /> Fusion hoà track mà nó đang nằm trên (**A**) với một track sidechain **AUX** (**B**) theo thời gian thực. Thay vì crossfade hai bản thu, nó phân tích cả hai tín hiệu rồi hợp nhất partial, envelope phổ, formant của đường thanh âm, nhịp điệu, pha hoặc hạt âm của chúng qua **15 thuật toán DSP riêng biệt** — từ in dấu phổ kiểu analog không độ trễ, tới vận chuyển tối ưu partial SMS, đường thanh âm LSF uốn theo thang Bark, tích chập chéo tuyến tính 2N, và ghép khảm nối chuỗi trực tiếp.
+
+<Shot id="devices/audio-effects/fusion/card" alt="Fusion (L), thẻ Morph: ô chọn AUX, menu thuật toán và công tắc độ phân giải bên trái; pad Morph/X-fade hai chiều ở giữa; mixer 3 kênh, đồng hồ mức, Limiter, Dry/wet và Output bên phải" />
+
+**Bố cục:** thẻ cỡ **L** có ba cột:
+- **Trái (B / AUX):** công tắc điểm lấy tín hiệu **Pre / Post**, ô chọn nguồn **AUX**, núm chỉnh mức đầu vào **A** và **B** (±24 dB), menu thả xuống **Algorithm**, ô chọn **Resolution** (**Fast / Balanced / Fine**), thanh **Xử lý** với công tắc **Formant**, và ba núm đổi theo ngữ cảnh (hai núm riêng của thuật toán nằm hai bên **Formant**).
+- **Giữa:** ba khung dạng thẻ — **Morph** (pad **Morph / X-fade** hai chiều), **Transient** (giữ onset song song, có xem trước đường formant trực tiếp) và **Filter** (dải Low cut / High cut cho từng kênh).
+- **Phải (Mức):** công tắc **Limiter** có đèn LED báo mức giảm gain, mixer 3 kênh đã khớp độ trễ **Morph / Đầu vào A / Đầu vào B** (có chip **M** mute và **S** solo), đồng hồ peak stereo cho **A**, **B** và **Out**, cùng **Dry/wet** và **Output**.
+
+Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: pad hai chiều thu gọn cạnh menu **Algorithm**, **Morph**, **X-fade** và **Dry/wet**.
+
+<Shot id="devices/audio-effects/fusion/mini" alt="Fusion (S): pad hai chiều thu gọn, ô chọn thuật toán, Morph, X-fade và Dry/wet" />
+
+## Đường tín hiệu và kiến trúc dùng chung
+
+```text
+Track A (input) ──┬─► A trim ──┬─► Transient split (HP 180 Hz) ─┬─► Residual A/B
+                  │            │                                │     ├─► Forward path U (A → B) ─┐
+AUX Track B ──────┼─► B trim ──┘                                │     └─► Reverse path V (B → A) ─┤
+  (Pre / Post)    │                                             │                                 ▼
+                  │                                             └─► Delayed attacks ──► Cos/Sin X-fade
+                  │                                                  [opt. 24-band shift]   │
+                  │                                                                         ▼
+                  │                         ┌─ Morph ch (Low/High cut, M/S) ◄── hybrid + attacks
+                  ├─► Delay-aligned A ──────┼─ Input A ch (Low/High cut, M/S)
+                  ├─► Delay-aligned B ──────┼─ Input B ch (Low/High cut, M/S)
+                  │                         └─► Sum → Output gain → Soft-knee Limiter (−0.1 dBFS)
+                  ▼                                                                         │
+          Delay-aligned raw A ────────────────────► Dry/wet ◄───────────────────────────────┘
+```
+
+Khi chưa có track **AUX** nào được nối (và không có key xem trước nào từ Browser), Fusion cho **Đầu vào A** đi thẳng qua ở gain đơn vị, chỉ trễ đúng bằng độ trễ của thuật toán đang chọn để việc bù độ trễ vẫn khớp.
+
+### Pad Morph / X-fade hai chiều
+
+Pad ở giữa điều khiển cùng lúc hai tham số:
+- **Trục dọc — Morph (0–100 %):** tiếng lai đi xa cỡ nào từ nguồn dẫn (dưới) về phía nguồn mang (trên).
+- **Trục ngang — X-fade (0–100 %):** trộn cosine/sine cùng công suất giữa **chiều thuận `U` (A → B)** ở bên trái và **chiều ngược `V` (B → A)** ở bên phải.
+
+Vì vậy mỗi góc đều ra đúng một nguồn thuần:
+
+| Góc | Morph | X-fade | Kết quả |
+|---|---:|---:|---|
+| Dưới trái | 0 % | 0 % | **A** thuần |
+| Trên trái | 100 % | 0 % | **B** thuần (qua `U`: A → B) |
+| Dưới phải | 0 % | 100 % | **B** thuần |
+| Trên phải | 100 % | 100 % | **A** thuần (qua `V`: B → A) |
+
+Kéo bất cứ đâu trên pad để chơi cả hai trục cùng lúc, giữ <Kbd>Shift</Kbd> để di chuyển tinh gấp 10 lần, bấm nhãn ở góc (`A` hoặc `B`) để nhảy thẳng tới góc đó, hoặc bấm đúp vào pad để đặt lại. Với MIDI Learn, nửa trái gán vào **X-fade** và nửa phải gán vào **Morph**.
+
+### Nền tảng DSP dùng chung
+
+Mọi thuật toán dựa trên STFT dùng chung một lõi thời gian thực tất định, không cấp phát bộ nhớ:
+
+- **Cửa sổ:** cửa sổ phân tích/tổng hợp `sqrt-Hann` tuần hoàn dài `N`, bước nhảy `H = N / 4` (chồng 75 %) để tái tạo WOLA đúng gain đơn vị.
+- **Co giãn theo tần số lấy mẫu (`s`):** cỡ cửa sổ tự co giãn theo tần số lấy mẫu: `s = 1` (≤ 75 kHz), `s = 2` (75–150 kHz), `s = 4` (≥ 150 kHz), tối đa `16 384` sample.
+- **Đổi trực tiếp không click:** đổi **Algorithm** hoặc **Resolution** dùng engine hai đường, làm nóng đường đích trên các vòng đệm đầu vào dùng chung liên tục rồi crossfade sạch, không bị ngắt tiếng.
+- **True Envelope cepstral lặp, thích ứng theo F0:** tối đa 5 lượt cepstral ôm đỉnh có giãn quá (`over-relax = 0.55`, dừng sớm khi độ hụt đỉnh lớn nhất xuống dưới ~2 dB). Khi dò được âm cơ bản `f₀`, bậc cepstral bị giới hạn dưới `0.72 × (N / 2) / f₀_bins` để giọng cao không rò gợn hài âm vào đường formant.
+- **Envelope Glide (vận chuyển tối ưu 1D):** thay vì crossfade hai bướu formant tĩnh, `computeEnvelopeGlide` chiếu cả hai True Envelope lên một lưới ERB cảm thụ 64 điểm và chạy nội suy dịch chuyển Wasserstein / McCann 1D chính xác `O(64)`, để các đỉnh formant trượt mượt qua tần số khi **Morph** quét từ 0 tới 1.
+- **Phân tách HPR và đặt lại pha theo transient:** mỗi khung kết hợp độ liền pha giữa các khung với **bộ lọc trung vị 5 khung ngang (thời gian) và 5 bin dọc (tần số)** để chia năng lượng thành thành phần hài, thành phần gõ và phần dư. Khi có onset dải rộng mạnh (`transientStrength > 0.35`), trạng thái phase vocoder STFT được đặt lại về phía nguồn đang đánh để giảm nhoè pre-echo.
+- **EQ động theo thành phần (`Gamma`):** định hình dải động của envelope phổ qua `exp = 0.25 + 1.45 × Gamma` — `0 %` nâng formant nhỏ lên (kiểu OTT), `50 %` giữ formant tự nhiên (`~1.0`), và `100 %` khoét hõm sâu kiểu talk-box máy móc (`1.70`).
+- **Đường tổng hợp chéo hai chặng:** dùng bởi **Weave**, **Lattice**, **Shape smooth/crisp**, **Pulse** và **Transplant**. Đẩy **Morph** từ `0 → 50 %` chuyển cấu trúc chi tiết từ nguồn dẫn sang nguồn mang trong khi giữ **100 %** envelope phổ của nguồn dẫn (nên `50 %` là in dấu không rò); đẩy từ `50 → 100 %` thì envelope trượt dần về phía nguồn mang.
+- **Dịch formant chất lượng phòng thu (±24 st):** khi bật **Formant**, True Envelope thích ứng F0 của tiếng lai tổng hợp được uốn bằng nội suy bậc ba Catmull–Rom (`scale = 2^(−s/12)`), hoà mượt vào một knee high-shelf trên 84 % Nyquist để không bị tối sập kiểu brickwall khi dịch xuống sâu, gain mỗi bin bị kẹp trong `[0.05, 16.0]` và có bù RMS.
+- **Tất định theo đồng hồ sample:** mọi thay thế nhiễu ngẫu nhiên và hoán vị mảnh đều lấy giá trị giả ngẫu nhiên hoàn toàn từ đồng hồ sample, nên bounce offline luôn giống hệt nhau dù cỡ bộ đệm thế nào.
+
+---
+
+## 15 thuật toán morph
+
+### 0 · Spectral
+**Hợp với:** morph tự nhiên, giàu nhạc tính — giọng ↔ cello, pad, hợp âm, nhạc cụ có cao độ.
+
+Dùng mô hình sin + nhiễu (SMS) với phân tích lòng chảo đỉnh, tinh chỉnh dưới mức bin bằng parabol / tần số tức thời, và bám pha partial liên tục. Khi cả hai đầu vào có âm cơ bản `f₀` đáng tin, các bậc hài tương ứng trượt tuyến tính theo nửa cung (`f_G^(1−m) · f_C^m`). Với âm thanh đa âm hoặc không hài hoà, Fusion chạy **vận chuyển tối ưu 1D có tách khối lượng**, để một partial có thể tách mượt thành hai đích (hoặc nhập lại). Mỗi partial được vận chuyển được tổng hợp lại bằng **nhân mainlobe `sqrt-Hann` tuần hoàn 5 bin** (`cos(πd) / (1 − 4d²)`), loại bỏ tiếng rung do điều biến biên độ. Phần dư ngẫu nhiên morph qua **Envelope Glide** kèm đặt lại pha theo transient. Ở `Detail ≈ 0 %`, envelope phẳng ra thành điều biến biên độ dải rộng.
+- **Núm:** **Detail** (độ phân giải envelope / bám partial), **Gamma** (độ tương phản formant).
+
+### 1 · Weave
+**Hợp với:** synth "biết nói" sạch, phát âm cực rõ — giọng trên lead FM/wavetable, lời nói trên pad hoặc dàn dây.
+
+Theo đường tổng hợp chéo hai chặng. Cả hai nguồn được làm trắng cục bộ bằng True Envelope thích ứng F0 của chúng, nên cao độ/cấu trúc chi tiết của **nguồn mang** vẫn thuần ở **Morph = 50 %**, không rò chút cao độ nào từ nguồn dẫn. **Envelope Glide** quét đường formant mượt qua tần số, trong khi Identity Phase Locking (IPL) Laroche–Dolson giữ các hài âm liền mạch. Một **điểm vô thanh cấp khung** được làm mượt theo thời gian (độ phẳng phổ + tỉ lệ HF/LF trên 2.2 kHz) chuyển các phụ âm (`s`, `sh`, `f`, `t`) mà không chập chờn từng bin.
+- **Núm:** **Detail** (độ sắc của trượt formant), **Gamma** (độ tương phản formant).
+
+### 2 · Braid
+**Hợp với:** intermodulation gai góc, kim loại, kiểu cyborg và thiết kế âm thanh khoa học viễn tưởng.
+
+Chạy một **bộ điều biến chéo chia dải, oversample 2×, liên tục trong miền thời gian** bên ngoài vòng bước nhảy STFT (tránh tiếng ù theo tốc độ bước nhảy). Mỗi đầu vào được chia thành dải thấp và dải cao, rồi điều biến chéo bằng cả **ring modulation DSB** (dải bên tổng/hiệu `f_A ± f_B`) và **điều biến đơn biên SSB** chạy bằng **mạng lệch pha Hilbert allpass bậc 4 của Olli Niemitalo** (90° ± 0.5° trên 20 Hz – 20 kHz), bão hoà mềm ở tốc độ 2× rồi giảm mẫu. Kết quả được kết hợp với đan xen phức theo cụm tần số log (`6–64` cụm ERB).
+- **Núm:** **Detail** (mật độ cụm & tỉ lệ DSB/SSB), **Gamma** (drive hài âm / độ gai).
+
+### 3 · Pulse
+**Hợp với:** trống, pluck, và chuyển loop nhịp điệu với timing chặt.
+
+Tính `8–64` envelope dải ERB cảm thụ, gate theo nền nhiễu tuyệt đối **−58 dBFS** với độ trễ chuyển attack/hold (decay `0.45`) trên dòng phổ dương. Envelope các dải morph theo đường trắc địa, có tăng dòng phổ ở giữa pad, và tiếng đánh mạnh của một dải kéo mượt pha tổng hợp về phía nguồn đang đánh.
+- **Núm:** **Detail** (8–64 dải ERB), **Gamma** (độ tương phản envelope).
+
+### 4 · Shape smooth
+**Hợp với:** bám trực tiếp không độ trễ, in dấu phổ mượt, kết dính bus ấm.
+
+Độ trễ **0 sample** tuyệt đối ở mọi độ phân giải. Cả hai đầu vào đi qua một **dàn filter giải tích gammatone phức 1 cực 2 chặng** chia theo thang log (`42 Hz – min(18 kHz, 0.44·sr)`) (`16 / 32 / 48` dải). Đầu ra phức của mỗi dải cho một envelope tức thời không gợn (`√(Re² + Im²)`). Hiệu chuẩn biên độ và pha phức được giải trước bằng lặp trên vòng tròn đơn vị rời rạc (36 lượt) để tổng tái tạo phẳng. Gain miền log cập nhật mỗi 8 sample, có dốc tuyến tính theo từng sample. **Smooth** dùng envelope giải tích chậm hơn và khuếch tán liên dải 3 nhánh (`0.15 / 0.70 / 0.15`).
+- **Núm:** **Gamma** (độ tương phản formant), **Crest** (nhấn đỉnh transient).
+
+### 5 · Shape crisp
+**Hợp với:** trống không độ trễ, tiếng va đập, hiệu ứng "biết nói" sắc gọn.
+
+Dùng cùng dàn giải tích gammatone phức 16/32/48 dải **độ trễ 0 sample** như **Shape smooth**, nhưng bỏ khuếch tán liên dải và chạy envelope nhanh hơn nhiều, giãn đỉnh **Crest** mạnh hơn (hệ số `1.65×` so với `0.65×` ở Smooth) để in dấu phổ chắc, gọn như dao cạo.
+- **Núm:** **Gamma** (độ tương phản formant), **Crest** (giãn đỉnh transient).
+
+### 6 · Harmonic
+**Hợp với:** mash-up sạch, giàu nhạc tính, khớp hài âm, ducking theo phổ.
+
+Dò lòng chảo đỉnh trên **phổ biên độ tổng hợp** (`M_G + M_C`) để mỗi thuỳ partial được gán trọn một lần, không bị lệch do ghi đè tuần tự. Một đường cạnh tranh độ sắc 6 (`r⁶ / (r⁶ + 1)`) chọn nguồn thắng cho từng thuỳ, làm mượt theo thời gian (attack `10 ms` / release `45 ms`) để loại nhiễu nhạc tính. Năng lượng từ nguồn thua vượt quá mặt nạ thắng được ghi nhận là **phần phổ dư thật** và rò trở lại với decay chỉnh được.
+- **Núm:** **Bleed** (lượng phần dư rò lại), **Release** (decay bộ bám rò `10–1000 ms`). Độ phân giải cố định.
+
+### 7 · Resonate
+**Hợp với:** dây đã chỉnh tông, chuông, hài âm thuỷ tinh, khoang ambient cộng hưởng giao cảm.
+
+Lấy tối đa **48 đỉnh dưới mức bin mạnh nhất** mỗi khung và khớp chúng với các ô cộng hưởng liên tục bằng **khớp láng giềng gần nhất kiểu tham lam theo cent** (cửa sổ bắt `±150 ct`). Các mode khớp được trượt mượt về tần số; mode cũ không khớp tắt dần sạch về im lặng (**death**); đỉnh mới sinh ở gain 0 rồi fade in (**birth**) — tránh tiếng chiêm chiếp nhảy cao độ. Các mode xen kẽ được lệch cao độ siêu nhỏ (`±1.5 ct`) và trải pan stereo bù nhau (`±14 %`). Khi bật **Formant**, True Envelope đã dịch quyết định gain của các mode trong khi vẫn giữ cao độ của từng mode.
+- **Núm:** **Ring** (decay của mode / RT60), **Gamma** (số mũ trọng số biên độ `0.30–1.15`). Độ phân giải cố định.
+
+### 8 · Clear
+**Hợp với:** hợp nhất kiểu phòng thu trong suốt, băng thông rộng tới tận Nyquist, dải cao thoáng.
+
+Kết hợp **Envelope Glide** với trộn biên độ cấu trúc chi tiết theo trung bình nhân và **tích luỹ pha đỉnh kiểu phase vocoder** dùng Identity Phase Locking Laroche–Dolson đã trộn trên các bin có cao độ (giữ quan hệ pha stereo giữa các kênh). Các bin ngẫu nhiên (`1 − tonality`) được lấp bằng **thay thế nhiễu** tất định theo đồng hồ sample, định hình theo envelope đã trượt, sau đó là **bù độ lớn 32 dải ERB**.
+- **Núm:** **Detail** (độ phân giải envelope), **Gamma** (độ tương phản formant).
+
+### 9 · Lattice
+**Hợp với:** tổng hợp chéo đường thanh âm mềm như nước, bass neuro "biết nói", giọng sinh vật.
+
+Mô hình hoá đường thanh âm bằng **Linear Predictive Coding (LPC) uốn tần số**: phổ được uốn song tuyến dọc một trục all-pass kiểu Bark/mel (`λ = 0.50`) trước tự tương quan bằng FFT ngược và đệ quy Levinson–Durbin (bậc chẵn `8–32`, parcor kẹp ở `0.980`). Các đa thức được đổi thành **Line Spectral Frequencies (LSF)** đan xen chặt bằng dò nghiệm Chebyshev (lưới 320 điểm + 12 bước chia đôi) và nội suy tuyến tính trong không gian LSF — bảo đảm ổn định pha cực tiểu và formant trượt mượt.
+- **Núm:** **Detail** (bậc LPC đã uốn), **Gamma** (độ tương phản Q formant LSF hai chiều).
+
+### 10 · Fracture
+**Hợp với:** glitch kiểu cyborg phản ứng nhanh, stutter trong như pha lê, mảnh phổ IDM.
+
+Chia phổ thành `8–96` nguyên tử ERB. Mỗi khi dòng phổ của nguồn dẫn vượt ngưỡng **hoặc** transport chạm một **nhịp nốt móc kép**, các nguyên tử được chọn sẽ chốt và đóng băng phổ nguồn mang của chúng bằng **blur-freeze liền pha IPL** (trộn 30 % biên độ cũ / 70 % mới và xoay cứng pha đã đóng băng theo tần số tức thời của chúng). Một hạt giống băm tất định theo đồng hồ sample quyết định những nguyên tử nào đóng băng ở mỗi lần kích.
+- **Núm:** **Detail** (`8–96` nguyên tử ERB), **Gamma** (thời gian giữ decay & ngưỡng kích).
+
+### 11 · Voice
+**Hợp với:** giọng ↔ giọng, giọng ↔ nhạc cụ, và morph giọng sinh vật với cao độ và hơi thở độc lập.
+
+Ước lượng cả hai âm cơ bản (`f₀,G`, `f₀,C`), True Envelope thích ứng F0 và độ phi tuần hoàn theo từng dải. Khi cả hai đầu vào đều hữu thanh, âm cơ bản đầu ra trượt theo `f₀ = f₀,G · (f₀,C / f₀,G)^t`, với `t = lerp(smoothstep(m / 0.25), m, Pitch)` — cho phép khoá vào cao độ của nguồn mang từ sớm hoặc trượt tuyến tính qua cả pad. Hài âm được tổng hợp bằng đúng nhân `sqrt-Hann` 5 bin trong khi giữ độ rộng stereo, trộn với nhiễu hơi thở phi tuần hoàn đã định hình, tất định, theo trọng số **Breath**. Đoạn vô thanh hoặc đoạn hợp âm lui về mượt mà dùng Envelope Glide + cấu trúc chi tiết theo trọng số hơi thở.
+- **Núm:** **Pitch** (`Detail` — mức bám trượt cao độ), **Breath** (`Gamma` — cân bằng nhiễu phi tuần hoàn & hơi thở).
+
+### 12 · Convolve
+**Hợp với:** lai va đập × texture, cộng hưởng kim loại từ giọng hát, thiết kế âm thanh trailer điện ảnh.
+
+Đệm 0 cho cả hai khung đã nhân cửa sổ `N` sample thành **`2N`** rồi chạy FFT thuận/ngược `2N` để có **tích chập chéo tuyến tính thật**, không bị alias quấn vòng. Biên độ được kết hợp theo `|G|^α · |C|^β` (lệch theo **Tilt** và có thể làm mượt bằng **Smear**), pha chéo cộng lại được căn giữa gọn ở `N / 2`. Ở giữa pad và Tilt trung tính, một envelope onset của nguồn dẫn đã làm mượt (`160 ms`) chuyển cách phát âm có hướng, nên đổi chỗ A và B sẽ đổi cách tiếng đánh "nói".
+- **Núm:** **Smear** (làm mượt biên độ 0–8 bin để dịu gai), **Tilt** (cân bằng số mũ phổ A/B).
+
+### 13 · Mosaic
+**Hợp với:** ghép khảm âm thanh thời gian thực — trống "biết nói", foley kích lại theo nhịp của track, sắp xếp lại glitch trực tiếp.
+
+Liên tục ghi **A** và **B** stereo vào một **bộ đệm vòng cuốn 2,5 giây** cấp phát sẵn, đánh chỉ mục bằng **48 bộ mô tả cách đều theo thời gian** (`log-RMS`, trọng tâm phổ đã chuẩn hoá, độ sáng HF và dòng onset). Ở mỗi biên hạt hoặc onset gắt (`transientStrength > 0.65`), Mosaic tìm trong các bộ mô tả hợp lệ chưa hết hạn cái khớp đặc trưng gần nhất (`1.4·ΔRMS² + 2.2·Δcentroid² + 1.1·Δbrightness² + 0.8·Δflux²`), cộng thêm hình phạt chuyển theo **Inertia** (`0.35 × Inertia`) để bám vào một bản thu. Hạt khớp được phát qua bộ crossfade Hann cùng công suất hai đầu đọc; **Formant** dịch envelope của hạt mà không đổi tốc độ phát.
+- **Núm:** **Grain** (độ dài hạt `20–180 ms`), **Inertia** (độ trễ chuyển giữa các bộ mô tả). Độ phân giải cố định.
+
+### 14 · Transplant
+**Hợp với:** thiết kế âm thanh tỉ mỉ như phẫu thuật — khoác màu phổ của tiếng này lên đúng nhịp, cao độ và pha của tiếng kia.
+
+Dùng quỹ đạo hai chặng: ở **Morph = 50 %**, **100 %** biên độ của nguồn dẫn (trộn log giữa biên độ chính xác từng bin và True Envelope định hình theo gamma, qua **Smooth**) được in lên **100 %** cấu trúc pha vòng tròn đơn vị nguyên vẹn của nguồn mang. Các lòng chảo đỉnh có cao độ được khoá pha bằng Identity Phase Locking đã trộn và đặt lại pha theo transient, nên cả bốn góc đều chính xác và không click.
+- **Núm:** **Smooth** (biên độ chính xác từng bin → màu True Envelope), **Gamma** (độ tương phản formant).
+
+---
+
+## Bảng độ trễ và độ phân giải
+
+Gọi `s` là hệ số co giãn theo tần số lấy mẫu (`1` ≤ 75 kHz, `2` 75–150 kHz, `4` ≥ 150 kHz; tối đa `16 384` sample):
+
+| # | Thuật toán | Fast | Balanced (mặc định) | Fine | Độ phân giải ảnh hưởng tới | Núm trái | Núm phải |
+|---:|---|---:|---:|---:|---|---|---|
+| 0 | **Spectral** | `512·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 1 | **Weave** | `512·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 2 | **Braid** | `512·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 3 | **Pulse** | `256·s` | `512·s` | `1024·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 4 | **Shape smooth** | `0` | `0` | `0` | 16 / 32 / 48 dải | **Gamma** | **Crest** |
+| 5 | **Shape crisp** | `0` | `0` | `0` | 16 / 32 / 48 dải | **Gamma** | **Crest** |
+| 6 | **Harmonic** | `2048·s` | `2048·s` | `2048·s` | Cố định | **Bleed** | **Release** |
+| 7 | **Resonate** | `1024·s` | `1024·s` | `1024·s` | Cố định | **Ring** | **Gamma** |
+| 8 | **Clear** | `1024·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 9 | **Lattice** | `512·s` | `1024·s` | `2048·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 10 | **Fracture** | `512·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Detail** | **Gamma** |
+| 11 | **Voice** | `1024·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Pitch** | **Breath** |
+| 12 | **Convolve** | `512·s` | `1024·s` | `2048·s` | Cửa sổ / độ trễ | **Smear** | **Tilt** |
+| 13 | **Mosaic** | `512·s` | `512·s` | `512·s` | Cố định | **Grain** | **Inertia** |
+| 14 | **Transplant** | `512·s` | `2048·s` | `4096·s` | Cửa sổ / độ trễ | **Smooth** | **Gamma** |
+
+---
+
+## Thẻ Transient
+
+<Shot id="devices/audio-effects/fusion/transients" alt="Fusion, thẻ Transient: đồ thị đường formant trực tiếp với phần trăm mức hoạt động transient, các công tắc Keep/Punch/Fine/Shift và các núm Amount, Length, Sensitivity" />
+
+Thẻ **Transient** tách các tiếng đánh gắt ra khỏi cả **A** lẫn **B** **trước khi** engine morph chạy, giữ chúng trong một vòng delay đã khớp độ trễ, rồi ghép lại ở đầu ra — nhờ vậy kick, snare, pluck và phụ âm vẫn chắc kể cả khi dùng thuật toán phổ nặng. Một **bộ dò phụ high-pass 180 Hz** ngăn âm cơ bản sub-bass kích nhầm.
+
+Đồ thị hiện xem trước đường **Formant** trực tiếp và phần trăm **Mức hoạt động transient**.
+
+| Điều khiển | Khoảng / Lựa chọn | Tác dụng |
+|---|---|---|
+| **Keep** | Tắt / Bật (Tắt) | Bật tách và ghép transient song song |
+| **Punch / Fine** | Punch (mặc định), Fine | **Punch**: nhanh `0.5 / 9 ms`, chậm `28 ms`, ngưỡng tỉ lệ `1.35–2.75`. **Fine**: nhanh `0.25 / 3.5 ms`, chậm `9 ms`, ngưỡng `1.12–2.52` cho tiếng click gọn và bộ gõ siêu nhỏ |
+| **Shift** | Tắt / Bật (Tắt) | Cho transient đã ghép đi qua bộ dịch formant SVF 24 dải (`45 Hz – 18 kHz`, `Q = 2.2`) để tiếng đánh theo kịp việc dịch **Formant** |
+| **Amount** | 0–200 % (100 %) | Co giãn mức của transient đã ghép ở các vị trí morph bên trong |
+| **Length** | 2–80 ms | Thời gian release của gate tách transient |
+| **Sensitivity** | 0–100 % (55 %) | Hạ ngưỡng tỉ lệ nhanh/chậm để cả tiếng đánh nhẹ cũng kích được việc tách |
+
+## Thẻ Filter
+
+<Shot id="devices/audio-effects/fusion/filters" alt="Fusion, thẻ Filter: các dải Low cut và High cut độc lập cho Morph, Đầu vào A và B (AUX)" />
+
+Thẻ **Filter** cho mỗi kênh trong ba kênh mixer đã khớp độ trễ (**Morph**, **Đầu vào A** và **B**) filter state-variable Q Butterworth riêng: **Low cut** (`Off` / `20 Hz – 2 kHz`) và **High cut** (`200 Hz – 20 kHz` / `Off`). Filter luôn được giữ nóng và crossfade mượt ở mốc tạm tắt (`Off`), nên automation một filter cắt không bao giờ bị click.
+
+## Mức, mixer và limiter (bảng bên phải)
+
+| Điều khiển | Khoảng (mặc định) | Tác dụng |
+|---|---|---|
+| **Limiter** | Tắt / Bật (Bật) | Limiter trần knee mềm ở **−0.1 dBFS** (knee bắt đầu ở `−2.5 dBFS`, release `60 ms`). Đèn LED bên cạnh sáng màu hổ phách khi đang limit và đỏ khi giảm gain quá **3 dB** |
+| **Morph / Đầu vào A / Đầu vào B** | `−∞` tới `+12 dB` | Mức mixer song song đã khớp độ trễ cho tiếng lai đã morph, **Đầu vào A** trực tiếp và **AUX (B)** trực tiếp. Mỗi hàng có chip **M** (mute) và **S** (solo) |
+| **Đồng hồ A / B / Out** | Peak | Đồng hồ peak stereo trực tiếp cho **A** đã chỉnh mức, **B** đã chỉnh mức và **Out** sau limiter |
+| **Dry/wet** | 0–100 % (100 %) | Tỉ lệ cuối cùng so với **Đầu vào A** thô đã khớp độ trễ (trước gain, trước mixer) |
+| **Output** | −24 tới +24 dB (0 dB) | Gain đầu ra trước limiter |
+
+## Bảng bên trái (AUX và Xử lý)
+
+| Điều khiển | Khoảng (mặc định) | Tác dụng |
+|---|---|---|
+| **Pre / Post** | Pre / Post | Điểm lấy tín hiệu track **AUX**: trước hoặc sau hiệu ứng và cần gạt của nó. Với **Pre**, có thể mute track AUX để chỉ nghe phần đã hợp nhất |
+| **Chọn AUX…** | Track / phần phù hợp bất kỳ | Chọn nguồn sidechain **B** |
+| **A / B** | −24 tới +24 dB (0 dB) | Chỉnh mức đầu vào trước khi tách transient và phân tích morph |
+| **Algorithm** | 15 thuật toán | Chọn engine morph (rê chuột lên mục nào cũng có mô tả ngắn) |
+| **Fast / Balanced / Fine** | 3 nấc | Độ phân giải cửa sổ/độ trễ (hoặc 16/32/48 dải ở các chế độ **Shape**); mờ đi ở các chế độ độ phân giải cố định (**Harmonic**, **Resonate**, **Mosaic**) |
+| Công tắc + núm **Formant** | Tắt / Bật, ±24 st (0 st) | Bật dịch formant theo envelope chất lượng phòng thu |
+| **Núm ngữ cảnh** | Tuỳ thuật toán | Núm trái và phải đổi theo thuật toán đang chọn (xem bảng ở trên) |
+
+## Preset
+
+**18 preset có sẵn** trong nhóm **Fusion**:
+
+- **Spectral / Clear:** **Init**, **Glass spectrum**, **Clear shimmer**
+- **Weave / Voice / Lattice:** **Whisper weave**, **Low voice**, **Talking bass**, **Vocal creature**
+- **Braid / Fracture / Convolve / Transplant:** **Metal braid**, **Glass and drums**, **Cyber fracture**, **Glass impact**, **Phase transplant**
+- **Pulse / Shape / Mosaic:** **Attack sparks**, **Bowed bloom**, **Crisp imprint**, **Rhythm mosaic**
+- **Harmonic / Resonate:** **Harmonic ghost**, **Resonant bell**
+
+Chọn track **AUX** sau khi nạp preset — preset không bao giờ lưu ID của track.
+
+## Mẹo
+
+- **Biểu diễn trực tiếp không độ trễ:** chọn **Shape crisp** hoặc **Shape smooth**; cả hai chạy ở độ trễ **0 sample**, nên có thể nghe trực tiếp giọng hát, guitar hay trống qua một synth làm nguồn mang mà không bị trễ.
+- **Synth "biết nói" kinh điển không rò cao độ:** nạp **Weave**, đặt **Morph** gần `50 %` và **X-fade** về `0 %` (giọng là A, synth là AUX), rồi nâng **Gamma** quá `60 %` để khoét formant nguyên âm sâu hơn.
+- **Làm gọn tiếng lai nặng trên trống:** bật **Keep** ở thẻ **Transient**, chuyển sang **Fine** cho hi-hat gọn hoặc **Punch** cho kick, và dùng **Filter ▸ Morph Low cut** để sub-bass của **Đầu vào A** dry bên dưới vẫn sạch.
+- **Đảo vai sáng tạo:** quét **X-fade** từ `0 %` tới `100 %` để chuyển mượt từ **A khoác âm sắc của B** sang **B khoác âm sắc của A** mà không phải nối lại track.
+
+## Dành cho agent
+
+Qua MCP, Fusion là hiệu ứng âm thanh **kind 29**. Nối track **AUX** bằng `set_device_sidechain`. Đổi **Algorithm** hoặc **Resolution** sẽ kích cập nhật bù độ trễ tự động (`isLatencyConfigParam`).

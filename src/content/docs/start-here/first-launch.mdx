@@ -1,0 +1,85 @@
+---
+title: First launch
+description: The start window, recent projects, updates, What's new and recovering unsaved work.
+sidebar:
+  order: 2
+since: "0.20.0"
+updated: "0.56.1"
+status: done
+sources:
+  - src/managed/Nota.App/WelcomeWindow.cs
+  - src/managed/Nota.App/MainWindow.Welcome.cs
+  - src/managed/Nota.App/WhatsNewWindow.cs
+  - src/managed/Nota.App/AboutWindow.cs
+  - src/managed/Nota.App/MainWindow.Recovery.cs
+  - src/managed/Nota.App/MainWindow.Updates.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+## The start window
+
+When XONE Studio opens, the start window comes first. It is the quickest way back into what you
+were working on.
+
+<Shot id="start-here/start-window" alt="The XONE Studio start window with New project, Open project and a list of recent projects" />
+
+- <At id="cmd:file.new" /> **New project** — a [new project](../../basics/projects/#a-new-project) in the main window,
+  with an instrument track, an audio track and **Reverb** / **Delay** returns ready.
+- <At id="cmd:file.open" /> **Open project…** — pick a `.nota` project anywhere on disk.
+- **Recent projects** — the projects you opened or saved lately, newest first, with when you
+  last touched them. Click one to select it, double-click it (or select it and press
+  <Kbd>Return</Kbd>) to open it. The arrow keys move through the list. The same list is in
+  **File ▸ Open recent** in the main window.
+- **Show on startup** — turn the start window off if you'd rather go straight to a new
+  project. **File ▸ New** (<Kbd>⌘ N</Kbd>) and **File ▸ Open…** (<Kbd>⌘ O</Kbd>) work the
+  same from the main window.
+- **Documentation**, **Settings** and **What's New** at the bottom open this manual (at
+  [Your first track](../first-track/)) and those windows. Later, click the version number at the
+  bottom right of the main window (or choose **Help ▸ What's New**) to read the release notes
+  again.
+
+To close the start window and keep the current project, press <Kbd>Esc</Kbd> or click the main
+window behind it.
+
+## When a new version is out
+
+The start window also shows a banner when a new XONE Studio is available: **Update** downloads it
+with a progress bar and checks it against the release's checksum, **Release notes** opens the
+release page, **Dismiss** hides the banner. Once it's downloaded, choose **Restart now** — or
+**Later**, and it installs the next time you quit. The same update shows in the main window's
+status bar too, so you don't miss it when the start window is off (see
+[Updates](../install/#updates)).
+
+## What's new
+
+After an update, a **What's new** window shows the release notes of every version since the
+one you had, once. They are the same notes as on the release page. You can bring them back any
+time from **Help ▸ What's new** — or read the [changelog](../../reference/changelog/).
+
+<Shot id="start-here/whats-new" alt="The What's new window with release notes" width={460} />
+
+**Help ▸ About XONE Studio** shows the app and engine versions and the licence.
+
+## If XONE Studio didn't close properly
+
+While you work, XONE Studio keeps a recovery copy of the open project in the background (about every
+30 seconds, and only when something changed). If XONE Studio or your computer stops unexpectedly,
+the next launch asks:
+
+> XONE Studio didn't shut down cleanly. Recover unsaved work from …?
+
+**Recover** brings the project back as it was; **Discard** throws the recovery copy away. Closing the
+question or the start window keeps the copy: it stays in **Recent** as a project until you choose
+**Dismiss** or **Discard**. A recording that was running is offered too. More in
+[Crash safety and recovery](../../basics/crash-safety/).
+The recovery copy is a safety net, not a save — save your project as usual
+(<Kbd>⌘ S</Kbd>), see [Projects and saving](../../basics/projects/).
+
+<Aside title="⌘ or Ctrl?">
+This manual writes shortcuts the macOS way. On Windows and Linux, read <Kbd>⌘</Kbd> as
+<Kbd>Ctrl</Kbd> and <Kbd>⌥</Kbd> as <Kbd>Alt</Kbd>.
+</Aside>

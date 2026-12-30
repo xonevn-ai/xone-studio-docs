@@ -1,0 +1,191 @@
+---
+title: Automation
+description: Vẽ và thu làn automation cho âm lượng, pan, tempo và mọi tham số thiết bị; ghi đè bằng tay và bật lại; sửa điểm và đoạn.
+sidebar:
+  order: 4
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/ArrangementView.Automation.cs
+  - src/managed/Nota.App/ArrangementView.AutoEditor.cs
+  - src/managed/Nota.App/ArrangementView.AutoRangeMove.cs
+  - src/native/nota.engine/modules/engine/include/nota/engine/Automation.h
+  - src/managed/Nota.App/ArrangementView.Controls.cs
+  - src/native/nota.engine/modules/engine/src/core/TempoMap.h
+  - src/managed/Nota.App/ArrangementView.TempoMapping.cs
+  - src/native/nota.engine/modules/engine/src/automation/EngineAutomation.cpp
+  - src/managed/Nota.App/Automation/AutomationContextMenu.cs
+  - src/managed/Nota.App/Automation/AutomationHeaderKey.cs
+  - src/managed/Nota.App/Automation/AutomationMarkers.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Automation làm một giá trị thay đổi theo thời gian — filter mở dần, một đoạn fade, delay dâng lên trước
+đoạn drop. Âm lượng và pan của track automation được, mọi tham số của thiết bị có sẵn cũng vậy,
+cùng tham số plug-in, hiệu ứng MIDI và, trên track nhạc cụ, các bộ điều khiển MIDI. Trên master có thể automation âm lượng, pan, các thiết bị
+trong chuỗi master — và **tempo** của bài. Send thì không automation được: send không có làn.
+
+<Shot id="editing/automation-lanes" alt="Chế độ automation trong Arrangement: làn âm lượng của track Lead với một đường cong trải dài cả bài" />
+
+## Hiện các làn
+
+<At id="ui:transport.automation" /> Bấm nút **Automation** trên thanh transport (<Kbd>⌘ ⇧ A</Kbd>) để hiện làn của mọi track
+đè lên clip. Mỗi làn hiện một tham số, chọn bằng nút viên thuốc ở đầu
+làn — bấm vào rồi chọn trong danh sách. Tham số đã có automation được đánh dấu
+chấm và xếp lên đầu.
+
+Muốn làm trên một track thôi, dùng **nút automation** ở đầu track (đường cong nhỏ trước
+**M** và **S**). Nút này có trên mọi track, group và return đã có automation; bấm vào để
+hiện hoặc ẩn làn của track đó, các hàng khác vẫn sửa clip bình thường. Nút trên transport
+vẫn áp cho mọi track: bật hoặc tắt nó sẽ đặt lại các track lẻ. Track nào đang hiện làn
+được lưu cùng dự án.
+
+Khi một track đang hiện làn, chạm vào bất kỳ núm hay cần gạt nào của nó — trên thiết bị, plug-in hay
+mixer — làn sẽ chuyển sang tham số đó.
+
+### Từ một nút điều khiển
+
+Bấm chuột phải vào bất kỳ núm, cần gạt, thanh trượt hay công tắc nào automation được — trên thẻ thiết bị hoặc trong
+mixer — menu bắt đầu bằng:
+
+- **Hiện automation** — mở Arrangement ở làn của tham số đó, chỉ trên track của nó.
+- **Bật lại automation** — chỉ có khi bạn đang [giành làn bằng tay](#giành-quyền-bằng-tay).
+- **Đặt lại mặc định** — khi nút điều khiển có giá trị mặc định.
+- **Xoá automation** — bỏ làn của tham số; <Kbd>⌘ Z</Kbd> lấy lại.
+
+Tiếp theo là menu con **Bộ điều khiển** để gán MIDI. Nút điều khiển nào có automation
+mang một chấm cam nhỏ ở góc trên bên phải.
+
+Track return cũng có làn, trong các hàng ghim bên dưới các track: âm lượng, pan và
+tham số của các thiết bị trên return. Cách sửa y như làn của track. Hàng **Master**
+bên dưới có cùng nút viên thuốc: **Âm lượng**, **Tempo**, **Pan**, rồi một menu con cho mỗi thiết bị
+trong chuỗi master. Chạm vào núm của một thiết bị master khi ở chế độ automation sẽ hiện làn của nó ở đó.
+
+## Vẽ
+
+| Làm thế này | Để |
+|---|---|
+| <At id="ui:arrangement" /> Bấm đúp vào làn | Thêm một điểm (cả giữa hai điểm) |
+| Kéo một điểm | Di chuyển nó |
+| Bấm đúp vào một điểm | Xoá nó |
+| <Kbd>⌥</Kbd>-kéo một đoạn nối | Uốn nó thành đường cong |
+| <Kbd>⇧</Kbd>-kéo | Chọn một đoạn của làn |
+| Kéo bên trong đoạn đã chọn | Dời mọi giá trị trong đó lên hoặc xuống (<Kbd>⇧</Kbd> để chỉnh mịn) |
+| <Kbd>⌘ C</Kbd> <Kbd>⌘ X</Kbd> <Kbd>⌘ V</Kbd> · <Kbd>⌘ D</Kbd> | Sao chép, cắt, dán · nhân đôi đoạn đã chọn |
+
+Dời một đoạn giữ nguyên hình dạng của nó và để phần đường bên ngoài ở chỗ cũ: đường sẽ có bậc ở
+hai mép đoạn. Bạn nghe thay đổi ngay khi kéo, <Kbd>Esc</Kbd> trả làn về như cũ, và tham số
+có bậc cố định, như kiểu filter, mỗi lần dời trọn một bậc.
+
+Bấm một lần sẽ dời con trỏ phát, như mọi chỗ khác trong Arrangement. Bấm chuột phải vào làn
+để có **Sao chép**, **Cắt**, **Dán** và **Xoá automation**.
+
+## Thu automation
+
+<At id="ui:transport.record" /> Không có chế độ nào phải đặt. Bấm **Thu** rồi vặn một nút điều khiển: làn của nó ghi lại thao tác của bạn.
+Nút điều khiển vặn bằng chuột ngừng ghi khi bạn thả tay; núm, cần gạt, cần analog
+hay cò bấm phần cứng tiếp tục ghi giá trị cuối cùng cho tới khi transport dừng. Send thu cùng cách —
+vặn núm send ở đầu track, trong Mixer hoặc thẻ **Send**. Bộ điều khiển MIDI cũng vậy — xem
+[bên dưới](#bộ-điều-khiển-midi).
+
+## Giành quyền bằng tay
+
+Automation luôn phát lại. Nếu bạn vặn một nút điều khiển có automation **khi không thu**, tay bạn
+thắng: làn đó bị ghi đè và thôi kéo núm về. Bạn thấy được điều này:
+
+- chấm của nút điều khiển thành một vòng xám rỗng;
+- làn hiện mờ đi trong Arrangement, và nút automation của track chuyển màu cam;
+- <At id="ui:transport.automation" /> **Bật lại automation** sáng lên trên thanh transport (nó luôn ở đó dù cửa sổ
+  hẹp tới đâu); chú thích của nó cho biết bao nhiêu làn đang bị ghi đè.
+
+Bấm **Bật lại automation** để trả mọi làn về phát lại. Muốn trả riêng một làn, chọn
+**Bật lại automation** trong menu chuột phải của nút điều khiển đó, hoặc trong menu nút viên thuốc của làn.
+
+## Bộ điều khiển MIDI
+
+<At id="ui:arrangement" /> Trên track nhạc cụ, danh sách của nút viên thuốc kết thúc bằng **Bộ điều khiển MIDI**: **Sustain**,
+**Mod wheel**, **Pitch wheel**, **Channel pressure**, **Expression** và **Breath**, rồi
+**CC khác** chứa mọi số bộ điều khiển còn lại theo nhóm 16. Làn gửi bộ điều khiển đó
+tới nhạc cụ của track — có sẵn hay plug-in — khi bài đang phát, xuyên qua mọi
+clip. Dùng nó cho một lượt quét filter cả đoạn (thường là CC 74), dâng mod wheel hay
+nhấn pedal mà không nên nằm trong từng clip.
+
+- **Pedal** (Sustain và các bộ điều khiển bật/tắt khác, CC 64–69) vẽ thành hai mức,
+  **Tắt** và **Bật**. Pitch wheel chạy từ kéo hết xuống tới kéo hết lên; mọi bộ điều khiển khác
+  từ 0 tới 127.
+- **Làn thắng clip.** Chỗ nào làn có điểm, dữ liệu bộ điều khiển bên trong các
+  clip — vẽ trong [piano roll](../piano-roll/#bộ-điều-khiển) hoặc thu vào — không được phát cho
+  bộ điều khiển đó; làn trong piano roll báo **Automation của track đang ghi đè làn này**. Xoá
+  các điểm của làn, dữ liệu trong clip lại phát. Các bộ điều khiển khác không bị ảnh hưởng.
+- **Thu.** Bật sẵn thu track, thêm làn cho bộ điều khiển, bấm **Thu** rồi vặn nó trên
+  bàn phím: làn ghi lại và tiếp tục ghi giá trị cuối cho tới khi bạn dừng. Lượt thu
+  bỏ bộ điều khiển đó ra khỏi clip mới; các bộ điều khiển khác — pedal chẳng hạn — vẫn được thu vào
+  clip như thường.
+
+Làn chỉ phát khi bài đang chạy: lúc dừng, nhạc cụ được đặt lại như thường lệ.
+Track audio, master và các bộ điều khiển mà MIDI giữ riêng (data entry, NRPN/RPN,
+channel mode messages) không có làn này.
+
+## Tempo
+
+<At id="ui:arrangement" /> Thay đổi tempo là automation trên master: chọn **Tempo** ở nút viên thuốc của hàng Master và vẽ
+tempo như mọi làn khác. Làn đọc theo BPM:
+
+<Shot id="editing/automation-tempo" alt="Làn Tempo của hàng Master: tempo đều rồi chậm dần thành ritardando, sau đó nhảy tức thì lên tempo nhanh hơn; các ô nhịp phía trên giãn rộng ra trong đoạn chậm lại" />
+
+- một **đường cong** giữa hai điểm là accelerando hay ritardando mượt — uốn nó bằng
+  <Kbd>⌥</Kbd>-kéo;
+- **hai điểm trên cùng một phách** là đổi tempo tức thì;
+- các số ở mép phải của làn là tempo cao nhất và thấp nhất mà làn hiện — bấm vào một số
+  để đổi. Bản thân tempo nằm trong 20–300 BPM.
+
+Phát lại, lưới, máy đếm nhịp, MIDI, audio đã warp, freeze, bounce và xuất đều theo
+tempo đã vẽ, và bạn nghe được chỉnh sửa khi bài đang phát. Audio chưa warp giữ
+nguyên vị trí theo thời gian. Khi làn Tempo có điểm, ô **BPM** trên transport hiện tempo tại
+con trỏ phát và không gõ vào được — xoá các điểm để đặt lại một tempo cố định.
+
+### Khớp lưới theo bản thu
+
+Khi một bản thu được chơi không có máy đếm nhịp, hãy cho lưới theo bản thu thay vì ngược
+lại. Giữ <Kbd>Ctrl</Kbd> (trên Mac cũng vậy) và kéo một vạch ô nhịp — hoặc, khi phóng to, một vạch phách — trong
+làn **Tempo** của master tới đúng tiếng đánh của nó. Một đường dẫn hiện vị trí mới của vạch, và
+ô số hiện ô nhịp cùng tempo trước và sau. Thả tay, XONE Studio ghi các điểm tempo để
+đặt vạch vào đó.
+
+- Thao tác kéo bám lưới; giữ <Kbd>⌥</Kbd> để đặt tự do. <Kbd>Esc</Kbd> huỷ.
+- **Audio giữ nguyên thời điểm**: bản thu nằm đúng chỗ cũ tính theo giây, nên giờ lưới
+  khớp với chúng. **MIDI theo bản đồ tempo**, vẫn nằm trên phách của nó.
+- Khớp lần lượt từng ô nhịp, từ đầu bài trở đi, cho tới khi lưới khớp với cả
+  phần trình diễn.
+
+Dời hay xoá một đoạn bài, hoặc chèn thời gian, không làm đổi tempo.
+Dự án làm với track tempo kiểu cũ mở ra vẫn đúng thời điểm, tempo của chúng được chuyển sang
+làn này.
+
+## Automation đi theo clip
+
+Khi bạn dời clip, automation bên dưới đi theo. Dời sang **track khác**, clip
+chỉ mang theo automation Âm lượng và Pan — automation của thiết bị ở lại track mà nó được ghi
+cho. **Sửa ▸ Khoá envelope** ghim mọi automation vào trục thời gian, để sắp xếp lại
+clip mà không kéo automation theo.
+
+## Các loại envelope khác
+
+- **Âm lượng master** là mục **Âm lượng** của hàng Master; pan và tempo của master cũng là
+  mục ở đó (xem trên).
+- Một **clip MIDI** có envelope Velocity và Âm lượng bên trong clip — xem
+  [Piano roll](../piano-roll/#envelope).
+- Một **clip audio** có envelope Âm lượng và Pan cùng một ADSR — xem
+  [Clip audio](../audio-clips/#envelope).
+- Muốn vặn một núm theo độ lớn của một track thay vì vẽ điểm (một bộ điều khiển theo peak, hay ducking
+  một track dưới track khác), nối một **Envelope Follower** trong Modular — xem
+  [Vặn núm theo độ lớn của track khác](../../views/modular/#xoay-núm-theo-độ-lớn-của-track-khác).
+
+<Aside type="tip">
+Làn đi theo thiết bị của nó: đổi thứ tự hay bỏ thiết bị, automation vẫn ở với
+tham số mà nó thuộc về.
+</Aside>

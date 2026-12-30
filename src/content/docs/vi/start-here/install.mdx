@@ -1,0 +1,149 @@
+---
+title: Cài XONE Studio
+description: Tải XONE Studio cho macOS, Windows hoặc Linux và mở lần đầu.
+sidebar:
+  order: 1
+since: "0.1.0"
+updated: "0.57.1"
+status: done
+sources:
+  - README.md
+  - .github/workflows/xone-packages.yml
+  - src/managed/Nota.App/MainWindow.Updates.cs
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+XONE Studio là phần mềm làm nhạc miễn phí cho macOS, Windows và Linux, do XONE phát triển từ DAW mã nguồn mở
+Nota. Mã nguồn nằm trên [GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop), và mọi bản phát hành đều
+có trên [trang phát hành](https://github.com/xonevn-ai/Xone-Studio-Desktop/releases).
+
+## Chọn bản tải về
+
+| Hệ điều hành | Tệp |
+|---|---|
+| **macOS 12 trở lên**, Apple Silicon (M1 trở lên) | `XONE-Studio-<version>-arm64.dmg` |
+| **macOS 12 trở lên**, Intel | `XONE-Studio-<version>-x86_64.dmg` |
+| **Windows 10 / 11**, đa số máy PC | `XONE-Studio-Setup-<version>-x64.exe` |
+| **Windows 11** trên ARM | `XONE-Studio-Setup-<version>-arm64.exe` |
+| **Linux**, đa số máy PC | `XONE-Studio-<version>-x86_64.AppImage` |
+| **Linux** trên ARM | `XONE-Studio-<version>-aarch64.AppImage` |
+
+<At id="none" /> Không chắc máy Mac của mình là loại nào? Mở menu Apple ▸ **Giới thiệu về máy Mac này** (About This Mac): "Apple M…" là
+Apple Silicon, "Intel" là Intel.
+
+XONE Studio có tên, thư mục dữ liệu và cổng mạng riêng, nên cài song song với Nota được. Hai chương trình
+không dùng chung cài đặt.
+
+## Cài và mở
+
+<At id="none" /> Bản xem trước có thể chưa có chữ ký trả phí của Apple hoặc Microsoft. Khi đó hệ điều hành sẽ
+hỏi xác nhận ở lần mở đầu tiên. Việc này chỉ xảy ra một lần.
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+<Steps>
+
+1. Mở tệp `.dmg` vừa tải và kéo **XONE Studio** vào **Applications**.
+
+2. Mở XONE Studio từ Applications. Nếu macOS chặn lại với thông báo *"XONE Studio" Not Opened*, bấm
+   **Done** — đừng bấm *Move to Trash*.
+
+3. Mở **System Settings ▸ Privacy & Security** và cuộn xuống phần **Security**. Cạnh dòng
+   *"XONE Studio" was blocked to protect your Mac*, bấm **Open Anyway**, xác nhận bằng mật khẩu
+   hoặc Touch ID, rồi bấm **Open Anyway** thêm một lần nữa.
+
+</Steps>
+
+Từ giờ XONE Studio mở như mọi ứng dụng khác.
+
+<Aside type="caution" title="Vẫn không mở được, hoặc macOS báo XONE Studio “is damaged”?">
+Đó vẫn là bước kiểm tra cũ, chỉ có lời lẽ đáng sợ hơn — tệp tải về không hề hỏng. Mở **Terminal**
+(Applications ▸ Utilities) và chạy:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/XONE Studio.app"
+```
+
+Lệnh này chỉ gỡ dấu "tải từ internet" khỏi XONE Studio.
+</Aside>
+
+XONE Studio giữ cài đặt ở `~/Library/Application Support/XONE Studio`.
+
+</TabItem>
+<TabItem label="Windows">
+
+<Steps>
+
+1. Chạy `XONE-Studio-Setup-<version>-x64.exe` (hoặc `-arm64.exe`).
+
+2. Nếu SmartScreen hiện *Windows protected your PC*, bấm **More info ▸ Run anyway**.
+
+3. Làm theo trình cài đặt. XONE Studio xuất hiện trong menu Start và được cài vào
+   `C:\Program Files\XONE Studio`.
+
+</Steps>
+
+XONE Studio giữ cài đặt ở `%APPDATA%\XONE Studio`.
+
+Trên Windows, XONE Studio dùng được driver **ASIO** của sound card hoặc **chế độ độc quyền WASAPI** để có độ trễ
+thấp nhất — xem [Cài đặt ▸ Audio](../../preferences/audio/) và [Xử lý sự cố âm thanh](../../reference/audio-troubleshooting/).
+
+</TabItem>
+<TabItem label="Linux">
+
+<Steps>
+
+1. Cho AppImage quyền chạy — trong terminal:
+
+   ```bash
+   chmod +x XONE-Studio-*.AppImage
+   ```
+
+   hoặc đánh dấu **Allow executing file as program** trong Properties ▸ Permissions của tệp.
+
+2. Bấm đúp vào tệp, hoặc chạy `./XONE-Studio-<version>-x86_64.AppImage`.
+
+</Steps>
+
+AppImage chạy trên mọi bản phân phối có glibc 2.28 trở lên — RHEL, Alma và Rocky 8 và 9,
+Debian 10+, Ubuntu 18.10+ và mọi bản mới hơn.
+
+XONE Studio giữ cài đặt ở `~/.config/xone-studio` (hoặc `$XDG_CONFIG_HOME/xone-studio`).
+
+XONE Studio phát tiếng qua PulseAudio / ALSA và đọc MIDI qua ALSA.
+
+</TabItem>
+</Tabs>
+
+## Cập nhật
+
+<At id="ui:status.version" /> XONE Studio tự kiểm tra phiên bản mới, mỗi lần mở và mỗi ngày một lần khi đang chạy. Khi có bản mới,
+[cửa sổ khởi đầu](../first-launch/) hiện một dải thông báo và thanh trạng thái hiện
+**Đã có XONE Studio X** cạnh số phiên bản. Bấm **Cập nhật** (ở thanh trạng thái thì bấm vào thông báo
+trước), XONE Studio sẽ tải về và cài khi bấm **Khởi động lại ngay** / **Khởi động lại để cập nhật**
+(hoặc ở lần thoát tới). Sau khi cập nhật, **Có gì mới** cho biết những gì đã thay đổi.
+
+Bản cập nhật chỉ được cài khi bản phát hành có chữ ký XONE hợp lệ. Tệp tải về không khớp danh sách tệp đã ký
+sẽ bị từ chối, nên không ai lén chèn được trình cài đặt bị sửa vào giữa chừng.
+
+<Shot id="start-here/update-notice" alt="Thanh trạng thái: đã có phiên bản XONE Studio mới, cạnh số phiên bản" />
+
+**Trợ giúp ▸ Kiểm tra cập nhật…** (trên macOS còn có trong menu **XONE Studio**) kiểm tra ngay và báo
+khi đang dùng bản mới nhất. Muốn tắt việc tự kiểm tra, bỏ chọn **Tự động kiểm tra bản cập nhật**
+trong [Cài đặt ▸ Cập nhật](../../preferences/updates/).
+
+<Aside>
+Bản không tự thay thế được — ví dụ bản chạy thẳng từ tệp đĩa ảnh — sẽ dẫn tới trang phát hành
+thay vì tự cập nhật tại chỗ.
+</Aside>
+
+## Tiếp theo
+
+- [Bắt đầu nhanh trong 10 phút](../quick-start/) — đường ngắn nhất từ lúc cài đến loop đầu tiên.
+- [Lần mở đầu tiên](../first-launch/) — cửa sổ khởi đầu, Có gì mới và khôi phục phần việc.
+- [Cửa sổ chính](../main-window/) — dạo một vòng mọi thứ trên màn hình.
+- [Track đầu tiên](../first-track/) — từ dự án trống đến tệp WAV đã xuất.

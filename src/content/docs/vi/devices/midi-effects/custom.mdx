@@ -1,0 +1,80 @@
+---
+title: "Hiệu ứng MIDI tuỳ chỉnh"
+description: "Hiệu ứng MIDI do bạn tự viết: một đoạn script ngắn đổi, thêm và làm trễ nốt, đặt chính xác tới từng sample bên trong engine."
+sidebar:
+  order: 7
+since: "0.62.3"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomMidiBody.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.Events.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomMidiEffectDsp.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Hiệu ứng MIDI tuỳ chỉnh** là hiệu ứng MIDI do bạn viết. Nó đứng trước nhạc cụ như mọi hiệu ứng
+MIDI khác và quyết định chuyện gì xảy ra với mỗi nốt: cho đi tiếp, đổi cao độ, velocity hay thời
+điểm, thêm nốt, hoặc bỏ nốt. Nó được viết bằng cùng một phần nhỏ của JavaScript như
+[Hiệu ứng âm thanh tuỳ chỉnh](../../audio-effects/custom/) và chạy bên trong engine, nên chơi trực
+tiếp, clip và bản xuất đều nghe như nhau, mỗi nốt đúng sample của nó.
+
+Tìm nó trong Browser ở **Hiệu ứng MIDI › Custom**, hoặc gõ "custom" trong bảng lệnh. Hiệu ứng mới
+bắt đầu là một tiếng vọng quãng năm: mỗi nốt vẫn kêu, và một nốt cao hơn quãng năm theo sau trễ một
+nốt móc đơn với nửa velocity, có hai núm **Interval** và **Delay**.
+
+## Thẻ thiết bị
+
+Mỗi tham số script khai báo là một núm trên thẻ, giá trị hiện bên dưới. Các núm chạy được
+automation, nhận MIDI Learn và được lưu cùng dự án. Khi script không chạy, thẻ ghi lý do trên một
+dòng — chưa có script, script từ một bản XONE Studio khác mà bạn chưa cho phép (**Cho phép**), hoặc
+script bị tắt vì chạy quá lâu (**Bật**) — và các nốt đi qua không đổi. **Sửa** ở đầu thẻ mở script.
+
+## Sửa script
+
+Trình sửa là cùng cửa sổ với Hiệu ứng âm thanh tuỳ chỉnh: script được kiểm ngay khi gõ, tên tự hoàn
+thành sau hai chữ cái, và **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> trên
+Mac) thay bản mới vào trong lúc đang phát. Mỗi lần áp dụng là một bước hoàn tác, và núm nào giữ
+nguyên tên thì giữ nguyên giá trị. Các nốt đang kêu lúc áp dụng sẽ kết thúc trước, nên không có nốt
+nào bị treo.
+
+```js
+export default device({
+  kind: "midi",
+  name: "Fifth echo",
+  params: { delay: noteValue("1/16"), level: percent(50) },
+  onNote(n) {
+    send(n);
+    send({ ...n, pitch: n.pitch + 7, velocity: n.velocity * level, at: n.at + beats(delay) });
+  },
+});
+```
+
+- **`onNote(n)`** chạy cho mỗi nốt bắt đầu, **`onNoteOff(n)`** cho mỗi nốt kết thúc, và
+  **`onTick(t)`** một lần mỗi khối âm thanh, với `t.from` và `t.to` tính bằng phách.
+- Một nốt có `pitch` (0–127), `velocity` (0–1), `channel`, `at` (số sample tính từ đầu khối) và
+  `id`. Nốt không sửa được; hãy gửi một bản sao có thay đổi: `{ ...n, pitch: 64 }`. Bản sao đổi được
+  `pitch`, `velocity` và `at`; nó giữ kênh của nốt gốc.
+- **`send(note)`** phát một nốt. `noteOn(pitch, velocity, at)` và `noteOff(pitch, at)` tạo nốt từ
+  đầu — ví dụ trong `onTick`.
+- **`beats(b)`** là số phách đổi ra sample ở tempo hiện tại; tham số `noteValue` đọc theo phách, nên
+  `at: n.at + beats(delay)` làm trễ đúng bằng giá trị nốt đó. `ms(x)` đổi mili giây ra sample.
+- Hàm hỗ trợ: `random()` (0–1), `quantize(pitch, root, scale)`, `chordNote(pitch, chord,
+  index)` và `counter(length)`.
+
+Không có `onNoteOff`, các nốt mà `onNote` gửi cho một nốt sẽ kết thúc khi nốt đó kết thúc, mỗi nốt
+trễ đúng bằng lúc nó bắt đầu. Không có `onNote`, các nốt đi qua nguyên vẹn. Nốt gửi muộn hơn khối
+hiện tại chờ trong hàng đợi 512 nốt; vượt quá thì bị bỏ.
+
+<Aside>
+Tín hiệu điều khiển (CC, pitch bend, aftertouch) chưa tới được Hiệu ứng MIDI tuỳ chỉnh, nên script
+chưa phản ứng với chúng được; `onCC` bị từ chối khi kiểm script.
+</Aside>
+
+## Patch và thẻ
+
+Mở **Patch** để dựng thiết bị bằng hộp và dây nối, hoặc **Thẻ** để sắp xếp các điều khiển. Xem [Patch và thẻ thiết bị](../../custom-devices/) để biết cách dùng trình sửa và thư viện.

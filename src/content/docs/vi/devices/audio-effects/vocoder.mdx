@@ -1,0 +1,99 @@
+---
+title: "Vocoder"
+description: "Vocoder kênh: track chứa nó là giọng, nắn một sóng saw hoặc noise bên trong — hoặc một track khác — qua 8 đến 32 dải."
+sidebar:
+  order: 26
+since: "0.56.1"
+updated: "0.57.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/vocoder/Vocoder.h
+  - src/managed/Nota.App/DeviceCards/Bodies/VocoderDeviceBody.cs
+  - src/managed/Nota.App/Controls/VocoderGraph.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.audio-effects.vocoder" /> Vocoder làm một âm thanh nói bằng âm thanh khác. Track đặt nó là **giọng**
+(modulator): mức của giọng ở mỗi dải tần mở đúng dải đó của **carrier**. Thả nó lên một vocal là nghe
+ngay giọng robot; chọn một pad làm carrier thì pad sẽ nói thành lời. Giọng robot, dàn hợp xướng
+vocoder, lead talk-box, tiếng thì thầm.
+
+<Shot id="devices/audio-effects/vocoder/card" alt="Vocoder: modulator và carrier, đồ thị envelope trên các núm dải, và đầu ra" />
+
+**Bố cục:** đồ thị envelope chiếm khung **Bands** (kéo mép Low và High của nó), **Q**, **Attack** và
+**Release** nằm cạnh, **Bands**, **Formant** và **Hold** nằm dưới. Bảng bên phải là **Carrier** (Saw /
+Noise / Track trên thanh tiêu đề, track carrier và điểm lấy Pre / Post, **Tilt**, **Pitch**), nằm trên
+**Mod gain** của modulator và đồng hồ mức **Key** và **Out**. Dưới đó là **Unvoiced**, **Dry/Wet**
+(Mix) và **Gain**. Công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**: đồ thị trên lựa chọn carrier,
+cùng **Bands**, **Formant**, **Dry/Wet** và **Gain**.
+
+## Modulator
+
+Modulator luôn là **track này** — thường là một vocal.
+
+| Núm | Tác dụng |
+|---|---|
+| **Gain** | Chỉnh mức giọng trước khi vào các dải, ±24 dB |
+| **Key** | Mức của giọng sau Gain |
+
+## Carrier
+
+| Lựa chọn | Âm thanh |
+|---|---|
+| **Saw** | Sóng saw bên trong ở **Pitch** (C0–C7, mặc định C3) — lựa chọn mặc định, giọng robot |
+| **Noise** | Tiếng ồn trắng, cho giọng thì thầm |
+| **Track** | Một track khác, chọn bên dưới — một pad hay synth nói thành lời |
+
+Với **Saw** và **Noise**, kết quả bám theo mức của giọng. Với **Track**, kết quả nằm ở mức của track
+đó bất kể giọng to nhỏ; chỗ giọng ngừng vẫn đóng các dải lại.
+
+Trong chuỗi Instrument Rack hoặc Audio Effect Rack, Vocoder không có sidechain: ở đó hãy dùng **Saw**
+hoặc **Noise** (với **Track**, nó cho âm thanh của chuỗi đi qua nguyên vẹn).
+
+| Núm | Tác dụng |
+|---|---|
+| **Chọn track** | Track carrier, kèm màu của nó. Mọi track và return khác đều có trong danh sách; track này và các group chứa nó thì không (âm thanh của chúng chứa chính đầu ra của vocoder). Chọn một track sẽ chuyển carrier sang **Track**; **Không** để track này phát nguyên vẹn cho tới khi bạn chọn |
+| **Pre** / **Post** | Lấy tín hiệu track carrier ở đâu: trước hiệu ứng và fader của nó, hay sau cả hai. Với **Pre**, mute track carrier để chỉ nghe vocoder — nó vẫn tiếp tục cấp tín hiệu cho các dải |
+| **Tilt** | Làm Saw hoặc Track sáng hay tối quanh 1 kHz trước khi vào các dải, ±12 dB; pad đục sẽ nói rõ hơn khi thêm chút dải cao. Không dùng được với Noise |
+| **Pitch** | Nốt của sóng saw. Chỉ dùng được với Saw |
+
+## Các dải
+
+Đồ thị hiện mỗi dải một cột — mức của modulator ở dải đó — và một đường xanh mòng két cho mức của
+carrier ở cùng các dải. Hai đường đứng là mép của khoảng dải: kéo một đường để dời **Low** hoặc
+**High**, bấm đúp để đặt lại.
+
+| Núm | Khoảng | Tác dụng |
+|---|---|---|
+| **Bands** | 8–32 | Ít dải thì robot hơn, nhiều dải thì rõ hơn |
+| **Low** | 20 Hz – 1 kHz | Mép của dải thấp nhất |
+| **High** | 2–20 kHz | Mép của dải cao nhất |
+| **Q** | 1–10 | Độ hẹp của mỗi dải |
+| **Formant** | ±12 st | Dời các dải của carrier so với của modulator: lên thì nghe nhỏ người, xuống thì to người. Cao độ giữ nguyên |
+| **Attack** | 0.5–100 ms | Dải mở nhanh cỡ nào |
+| **Release** | 5–1000 ms | Dải đóng nhanh cỡ nào; dài thì mượt, ngắn thì rõ chữ hơn |
+
+## Đầu ra
+
+| Núm | Tác dụng |
+|---|---|
+| **Unvoiced** | Thêm noise dải cao ở chỗ modulator có tiếng xì (s, t, sh), để phụ âm vẫn rõ |
+| **Mix** | Track này nguyên như lúc vào so với tiếng đã vocoder |
+| **Gain** | Mức đầu ra, ±12 dB |
+| **Hold** | Đóng băng mọi dải tại chỗ; carrier vẫn tiếp tục kêu qua đó |
+
+Đồng hồ **Out** trong bảng Carrier là mức đầu ra.
+
+## Preset
+
+Bảy preset có sẵn: giọng (**Init**, **Robot choir**, **Talk box**, **Whisper**, **Lo-fi robot**)
+và pad (**Strings choir**, **Deep giant**). **Talk box** và **Strings choir** dùng track carrier: chọn
+một track sau khi nạp chúng. Preset không bao giờ ghi tên track. Trong Browser, hai preset đó nghe thử
+bằng cách vocoder câu demo với chính nó.
+
+## Agent
+
+Qua MCP, vocoder là một hiệu ứng audio bình thường (kind 26). Muốn dùng track carrier, đặt tham số
+**Carrier** thành Track và định tuyến track bằng `set_device_sidechain`.

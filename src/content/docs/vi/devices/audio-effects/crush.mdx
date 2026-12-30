@@ -1,0 +1,62 @@
+---
+title: "Crush"
+description: "Bit crusher — giảm độ sâu bit và tần số lấy mẫu theo ba chất âm, có drive, grit (dither, jitter, nền nhiễu), filter chống alias và filter sau, auto gain và dry / wet."
+sidebar:
+  order: 14
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/crush/Crush.h
+  - src/managed/Nota.App/DeviceCards/Bodies/CrushDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Crush hạ độ sâu bit và tần số lấy mẫu: sampler đời cũ, máy chơi game, radio hỏng,
+phá nát kiểu số.
+
+<Shot id="devices/audio-effects/crush/card" alt="Crush, thẻ Quantiser với các bậc đã giữ mẫu và lượng tử hoá" />
+
+**Bố cục:** ba đồ thị ở giữa — **Quantiser** (bên cạnh là **Bits** và **Rate**,
+bên dưới là **Anti-alias**), **Spectrum** (kéo vạch Nyquist và filter) và **Transfer** (bên cạnh là **Drive**,
+bên dưới là chế độ) — cùng một bảng bên phải đổi theo thẻ: **Grit** ở Quantiser
+(Dither, Jitter, Noise và kết quả đầu ra), đầu ra ở các thẻ còn lại (Auto gain, các số đo,
+DC filter, ảnh phổ và THD+N). Dưới bảng, ở mọi thẻ, là **Filter**, **Dry/Wet** và **Gain**.
+Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: quantiser nằm trên chế độ, cùng
+**Bits**, **Rate**, **Drive** và **Dry/Wet**.
+
+**Đường tín hiệu:** drive → filter chống alias → sample & hold (có jitter) → dither → định hình → lượng tử hoá
+→ nền nhiễu → filter sau → DC filter → mix → auto gain.
+
+## Các đồ thị
+
+| Thẻ | Hiện gì (và kéo được gì) |
+|---|---|
+| **Quantiser** | Các bậc đã giữ mẫu, lượng tử hoá trên một sóng sin — kéo lên / xuống để đổi **Bits**, trái / phải để đổi **Rate** |
+| **Spectrum** | Phổ đầu ra, phần crush thêm vào, và các ảnh phổ nằm trên tần số Nyquist đã hạ — kéo vạch Nyquist và vạch filter |
+| **Transfer** | Đường truyền đạt — kéo để đổi **Drive** |
+
+<Shot id="devices/audio-effects/crush/spectrum" alt="Crush, thẻ Spectrum" />
+
+## Bộ điều khiển
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Mode** | **Digital** (cắt cứng), **Analog** (clip mềm) hoặc **Fold** (gập sóng) |
+| **Bits** · **Rate** | Độ sâu bit và tần số lấy mẫu đã hạ |
+| **Drive** | Mức đẩy đầu vào |
+| **Anti-alias** | Lọc phần mà tần số lấy mẫu đã hạ sẽ gập ngược lại — bật cho mượt, tắt cho alias gắt |
+| **Dither** · **Jitter** · **Noise** | Grit: nhiễu dither, rung đồng hồ, một nền nhiễu |
+| **Filter** | Một low-pass phía sau để làm dịu dải trên |
+| **DC filter** | Loại bỏ độ lệch DC |
+| **Wet** · **Gain** · auto gain | Dry / wet, mức đầu ra, và tự kéo đầu ra về đúng độ lớn của đầu vào |
+
+## Preset
+
+33 preset có sẵn: lo-fi (**Broken Radio**, **Lo-Fi Warmth**, **Lo-Fi Tape**, **Dusty Sampler**,
+**SP-1200 Grit**, **MPC Crunch**, **Vinyl Dust**, **Warm 12-Bit**), radio (**Telephone Line**, **AM
+Transmitter**, **Walkie-Talkie**), game (**8-Bit Arcade**, **4-Bit Handheld**, **NES Pulse**, **16-Bit
+Console**, **Game Boy Wave**, **Speak & Spell**), mix (**Subtle Air**, **Parallel Grit**, **Hi-Hat
+Sizzle**, **Drum Bus Dirt**), phá nát (**Digital Grit**, **1-Bit Buzz**, **Aliasing Storm**,
+**Broken Clock**, **Bitrot**, **Sub Destroyer**, **Broken Toy**) và gập sóng (**Folded Crunch**,
+**Gentle Fold**, **West Coast Fold**, **Metal Fold**).

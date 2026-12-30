@@ -1,0 +1,66 @@
+---
+title: "Grain"
+description: "Sampler granular — một đám mây grain ngắn đọc qua sample: quét, đóng băng hoặc chơi bằng phím, có spray, jitter, filter và dry/wet so với sample gốc."
+sidebar:
+  order: 9
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/grain/GrainSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/GrainInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<At id="ui:device.instruments.grain" /> Grain băm sample thành những **grain** cực nhỏ chồng lên nhau và phát cả một đám mây grain từ một
+**vị trí đọc** mà bạn dời, đóng băng hoặc quét. Một giọng hát thành pad, một tiếng nói thành drone, một
+nốt guitar thành lớp lung linh. Nó có sẵn một âm thanh mặc định, nên phát được ngay trước khi bạn nạp
+sample của mình.
+
+<Shot id="devices/instruments/grain/card" alt="Grain với một sample, vị trí đọc và đám mây grain" />
+
+**Đưa sample vào:** thả một tệp từ Browser lên thẻ, hoặc kéo một clip audio từ Arrangement lên track.
+
+**Đường tín hiệu:** sample → vị trí đọc → đám mây grain (size, density, spray, pitch, spread) và một
+đầu đọc dry → **Dry/Wet** → filter → envelope âm lượng.
+
+Đồ thị hiện sample, dải **Spray** quanh vị trí đọc nét đứt, đầu đọc của từng giọng và mọi grain đang
+phát (chấm xanh mòng két — cao là trái, thấp là phải). **Kéo ngang trên sample để dời Position.**
+
+## Đọc (thanh bên)
+
+| Núm | Tác dụng |
+|---|---|
+| **Scan** / **Freeze** / **Key** | Vị trí đọc chạy theo tốc độ **Scan**, đứng yên, hoặc bám theo phím bạn chơi |
+| **Position** | Grain được đọc ở chỗ nào trong sample |
+| Tốc độ **Scan** | Vị trí đọc di chuyển nhanh cỡ nào |
+| **Spray** | Rải ngẫu nhiên từng grain quanh vị trí đọc |
+| **Volume** · **Dry/Wet** | Mức đầu ra · sample gốc so với đám mây grain |
+
+## Các tab
+
+| Tab | Núm |
+|---|---|
+| **Grain** | Dạng cửa sổ (Hann, Gauss, Tukey, Tri), **Size**, **Density**, **Spread** stereo |
+| **Pitch** | **Root** (phím phát sample đúng như lúc thu — tệp được thả vào có thể tự đặt Root theo tên nốt trong tên tệp), **Coarse**, **Fine** |
+| **Variation** | **Pos Rand**, **Pitch Rand** và **Pan Rand** cho từng grain |
+| **Filter** | **LP**, **HP** hoặc **BP**, **Freq**, **Reso** |
+| **Amp** | Envelope của cả đám mây — A · D · S · R |
+
+<Shot id="devices/instruments/grain/variation" alt="Grain, tab Variation" />
+
+## Preset
+
+50 preset có sẵn, nhiều preset có âm thanh nguồn riêng: texture đóng băng (**Half Frozen**,
+**Frozen Choir**, **Frozen Bell**), pad (**Slow Bloom**, **Glass Pad**, **Shimmer**, **String
+Cloud**, **Warm Ensemble**), giọng (**Vowel Drift**, **Vowel Slicer**, **Whisper Cloud**, **Angel
+Octave**), bass (**Sub Grain**, **Grain Bass**, **Growl Cloud**), keys và pluck (**Grain
+Keys**, **Soft Pluck**, **Nylon Halo**, **Harp Scan**, **Kalimba Cloud**, **Marimba Grains**) và các
+điểm khởi đầu tiện dụng (**Sample Plus**, **Plain Sampler**, **Slow Scan**).
+
+## Mẹo
+
+- **Pad tức thì:** Freeze ở một đoạn ngân của sample, Size lớn, Density cao, thêm chút Spray và Pitch
+  Rand.
+- **Sampler thường:** Dry/Wet kéo hết về dry sẽ phát nguyên sample — rồi thêm đám mây grain tuỳ ý.

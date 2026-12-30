@@ -1,0 +1,75 @@
+---
+title: Audio troubleshooting
+description: No sound, crackles, latency and a lost sound card — what to check on Windows (WASAPI, ASIO) and on macOS (Core Audio).
+sidebar:
+  order: 3
+since: "0.1.0"
+status: done
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="none" /> Most sound problems come from three settings: which device XONE Studio plays through, the audio system
+it uses, and the buffer size. This page goes through them by system. The general list is in
+[Troubleshooting](../troubleshooting/).
+
+## First checks on every system
+
+1. <At id="cmd:prefs.outputs" /> Open **Settings ▸ Outputs** and click **Play test tone**. If you don't hear the 440 Hz tone, the
+   **Output** is wrong or the system volume is down.
+2. If you hear the tone but not the music, look for a muted track, a soloed track or a low **Master**.
+3. <At id="cmd:prefs.audio" /> Open **Settings ▸ Audio** and read **Latency**. It shows what the buffer means in milliseconds.
+4. Check the status bar: it shows the sample rate and buffer that are actually running, for example
+   **48 kHz · 256**. Click it to choose another buffer size while the song plays.
+
+## Windows: WASAPI or ASIO
+
+**Audio system** in Settings ▸ Audio chooses between them.
+
+| | WASAPI | ASIO |
+|---|---|---|
+| What it is | Windows' own audio system, works with every sound card | The driver that comes with your audio interface |
+| Latency | Normal; lowest with **Exclusive mode** on | Lowest and steadiest |
+| Other programs | Keep playing, except in Exclusive mode | Depends on the driver |
+| Buffer size | Set in XONE Studio | Set in the driver's own panel (**Driver settings…**) |
+
+- With no ASIO driver installed, the ASIO option is greyed out. Install your interface's driver, or a
+  generic one such as FlexASIO.
+- If the ASIO driver is missing, busy in another program or stops responding, XONE Studio switches to WASAPI
+  on the system default device and the status bar says why. **Try again** goes back to the driver once it is
+  free.
+- In **Exclusive mode** other programs go silent while XONE Studio plays — close the browser tab or video
+  player that holds the device, or turn Exclusive mode off.
+- Recorded audio is moved earlier by the latency the ASIO driver reports, so takes line up with what you
+  played along to. With WASAPI this correction isn't made yet.
+
+## macOS: Core Audio
+
+- The **Output** on Settings ▸ Outputs should be your interface or headphones, and **Inputs** your
+  microphone. **System default** follows the choice in the macOS sound settings.
+- Bluetooth headphones (AirPods and others) work, but their latency is high: use wired headphones or an
+  interface while you record.
+- If the system's default sound card changes, a card's sample rate changes, or the card you chose is plugged
+  in again, XONE Studio follows and keeps playing from the same place. During a recording it waits until the
+  recording ends.
+- Takes are moved back by the audio device's own latency, so overdubs land in time.
+
+## Crackles and dropouts
+
+- Raise the **Buffer size** in Settings ▸ Audio — 256 or 512 while mixing, 128 while recording.
+- Run **CPU check** under **Test** while the project plays; it reports the average, the peak and any dropouts.
+- [Freeze](../../basics/tracks/#freezing-a-track) heavy tracks, turn off oversampling and use fewer unison voices.
+- On a laptop, plug in the charger and choose a high-performance power mode.
+- If the status bar warns that the disk is too slow during a recording, record to a faster or emptier disk.
+
+## The sound card was unplugged
+
+If the microphone is unplugged during a recording, the recording ends, keeps everything up to that moment
+and says why. If the output you play through disappears, a message says which device XONE Studio plays
+through now.
+
+<Aside>
+Noticing a lost or changed sound card is finished on macOS. On Windows (except with ASIO) and on Linux it is
+not detected yet: choose the device again in Settings after you plug it back in.
+</Aside>

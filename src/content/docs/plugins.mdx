@@ -1,0 +1,89 @@
+---
+title: "Plug-ins"
+description: "Using VST3, VST2 and AU plug-ins in XONE Studio — adding them to tracks and racks, their card and editor window, state, latency and automation."
+sidebar:
+  order: 1
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/PluginCard.cs
+  - src/managed/Nota.App/DeviceChainView.Plugin.cs
+  - src/managed/Nota.App/Controls/PluginPreviewBackdrop.cs
+  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio hosts **VST3** and **VST2** plug-ins on macOS, Windows and Linux, and **AU** (Audio Units) on macOS —
+instruments and effects alike. They sit in a track's chain or inside a rack like XONE Studio's own
+devices.
+
+## Adding a plug-in
+
+<At id="ui:browser.tab.instruments" /> Scanned plug-ins appear in the browser's **Instruments** and **Audio effects** tabs, under
+**Plug-ins**, after XONE Studio's built-in devices. The tag at the right edge names the format and vendor,
+which tells the VST3, VST2 and AU builds of one plug-in apart — or hide the ones you don't use in
+[Settings ▸ Plug-ins](../preferences/plugins/#duplicate-formats). Double-click or drag one in, exactly as with
+a built-in device. The plug-in's window opens as soon as it lands; turn that off in
+**Settings ▸ Plug-ins ▸ Open plug-in window on insert**. Loading a project, undo and paste never
+open it.
+
+Not there? Check [Scanning plug-ins](scanning/), or install free open-source plug-ins from
+[Settings ▸ Downloads](get-plugins/).
+
+## The plug-in card
+
+<At id="ui:detail.devices" /> The card comes in two sizes:
+
+- **Small** — vendor, format, parameter count and latency, with **Open editor** and **Save preset**.
+- **Full** — every parameter as a knob, with a filter and pages, showing the plug-in's own value text
+  (double-click a knob for its default), and a **sidechain** source when the plug-in has one.
+
+**Open editor** opens the plug-in's own window — on top and focused. While the window is open the
+button reads **Close editor** and closes it; the window also closes when the device is removed. If
+the window can't be opened, the status line says so. While it has focus, the computer keyboard still plays notes and the transport keys still
+work.
+
+Once you've opened a plug-in's window, its card shows what the plug-in looks like: the picture of the
+window becomes the card's background — the whole small card, the left column of the full one —
+toned down in the theme's card colour so the text and buttons stay readable. It fills the card
+without stretching, keeping the top of the window, where plug-ins put their name. The picture is
+retaken every time the window closes (by **Close editor** or the window's own close button), so it
+shows the settings you left. It stays with the device when you move, duplicate or copy it and is
+saved with the project, so the cards look the same when you reopen it. A plug-in whose window was
+never opened has a plain card.
+
+<Aside>
+The picture is taken on macOS and Windows. On Linux the card stays plain.
+</Aside>
+
+## What XONE Studio takes care of
+
+- **State** — every plug-in's settings are saved inside the project.
+- **Latency** — plug-in delay compensation keeps tracks aligned.
+- **Tempo and position** — plug-ins get tempo, position, play state and loop points, so synced
+  delays, LFOs, arpeggiators and loopers follow the song.
+- **Automation and MIDI Learn** — plug-in parameters can be [automated](../editing/automation/) and
+  [mapped to a controller](../control/midi-learn/).
+- **Bypass** — the switch in the card header, as on any device.
+
+## Opening a project with missing plug-ins
+
+If a project uses plug-ins that aren't on this computer, XONE Studio opens it anyway and says which ones
+are missing. They keep their place, settings and automation, and saving keeps them; the card says the
+plug-in isn't installed and **Try again** loads it once it is. If the [Nota plug-in registry](get-plugins/) has them, XONE Studio offers to install them and
+reopen the project, so they come back with their saved settings. Plug-ins are found even when they're
+installed in a different folder than on the computer that saved the project.
+
+## If a plug-in crashes XONE Studio
+
+If XONE Studio closes unexpectedly while a plug-in is loading or running, the next start opens your project
+without that plug-in and says which one it was. Its settings stay in the project. It stays off until you
+choose **Try again** on its card. This works on macOS and Linux; not on Windows yet. See
+[Crash safety and recovery](../basics/crash-safety/).
+
+<Aside>
+Plug-ins are scanned in a separate process, so a plug-in that crashes during a scan can't take XONE Studio
+down with it.
+</Aside>

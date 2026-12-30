@@ -1,0 +1,77 @@
+---
+title: "Chamber"
+description: "Reverb lai: engine convolution không độ trễ với mười sáu không gian có sẵn hoặc impulse response của riêng bạn, bên cạnh engine thuật toán với Dark Hall, Plate, Quartz và Shimmer, trộn song song hoặc nối tiếp."
+sidebar:
+  order: 20
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/chamber/Chamber.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ChamberDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Chamber là hai reverb trong một: engine **convolution** phát lại những không gian nghe như thật, và engine
+**thuật toán** cho đuôi vang dày, có modulation, lấp lánh. Trộn hai cái, hoặc cho cái này chạy vào cái kia.
+
+<Shot id="devices/audio-effects/chamber/card" alt="Chamber, tab Convolution với impulse response" />
+
+**Bố cục:** bốn khung ở giữa: **Convolution** (IR hiện như một clip, **Predelay**, **Size** và **Attack**
+bên cạnh, ô chọn IR bên dưới), **Algorithm** (thời gian decay theo tần số, **Decay**, **Size** và
+**Damping** bên cạnh, chế độ bên dưới), **EQ · Mod** (EQ của đuôi vang, các mức cắt bên cạnh, vị trí của nó
+bên dưới) và **Mix** (đường tín hiệu, **Blend**, **Width** và **Mono f** bên cạnh, song song / nối tiếp bên
+dưới), cùng bảng bên phải đi theo tab: engine convolution (bật, true stereo, đảo ngược, sync, chất lượng),
+thuật toán (bật, Freeze, Diffuse, Predelay, Hold in, Vintage, Sync), **Mod** (rate, depth, shimmer) và
+**Mix** (ducking, chỉ wet, zero latency). Bên dưới, ở mọi tab, là **Dry**, **Dry/Wet** và **Output**. Công
+tắc **S / L** ở thanh đầu thu thẻ về **S**: IR phía trên ô chọn của nó cùng **Predelay**, **Size**,
+**Attack** và **Dry/Wet**.
+
+## Convolution
+
+<At id="ui:device.audio-effects.chamber" /> Mười sáu impulse response có sẵn: hall (**Concert Hall · Wide**, **Stone Vault**, **Cathedral**,
+**Scoring Stage**), phòng (**Wood Chamber**, **Live Room**, **Drum Room**, **Tiled Bathroom**), plate
+(**Vocal Plate**, **Bright Plate**), **Spring Tank**, không gian (**Car Park**, **Stairwell**, **Forest
+Clearing**) và FX (**Gated Room**, **Metal Tank**), hoặc **của riêng bạn**: thả một tệp WAV, FLAC hay MP3
+lên khung IR, hoặc dùng **Nạp…** (mono, stereo hoặc true stereo 4 kênh).
+
+Khung hiện bản thu như một clip audio. Kéo hai ngoặc **Bắt đầu** và **Kết thúc** để giữ một phần; bên trong
+chúng, dạng sóng được vẽ đúng như bạn nghe: fade vào theo **Attack**, fade ra ở chỗ cắt cuối, chạy ngược
+với **Reverse**, và một đường nét đứt đánh dấu nơi các fade tác động. **Size** kéo giãn nó theo thời gian,
+**True Stereo** dùng cả bốn kênh của IR 4 kênh, còn pre-delay chạy tự do hoặc sync. Engine này không có độ
+trễ; tắt **Zero Latency** để tiết kiệm CPU.
+
+## Algorithm
+
+<Shot id="devices/audio-effects/chamber/algorithm" alt="Chamber, tab Algorithm" />
+
+**Dark Hall**, **Plate**, **Quartz** hoặc **Shimmer**. Đồ thị cho biết mỗi phần của phổ ngân bao lâu: các
+bậc **Lows**, **Mids** và **Highs**, mỗi bậc có một tay nắm (kéo lên để decay dài hơn; mid là **Decay**,
+low và high đi theo nó theo tỉ lệ), và đường **Damping** nét đứt ở chỗ dải cao bắt đầu, kéo ngang được.
+Tiếp theo là **Size**, **Diffuse**, **Damping**, modulation, màu **Vintage**, và với Shimmer có thêm bộ
+dịch cao độ (đưa ngược vào đuôi vang, hoặc đặt chồng lên). **Freeze** giữ đuôi vang (đầu vào bị tắt trừ khi
+bật **Freeze In**). Pre-delay riêng, tự do hoặc sync.
+
+## EQ · Mod
+
+<Shot id="devices/audio-effects/chamber/eq-mod" alt="Chamber, tab EQ · Mod" />
+
+EQ 4 band đặt được **ở đầu vào**, **trên đuôi vang** hoặc **ở đầu ra** (kéo các tay nắm của nó), cùng các
+thiết lập modulation.
+
+## Mix
+
+<At id="ui:device.audio-effects.chamber" /> Tab **Mix** vẽ đường tín hiệu: đầu vào tách thành đường tiếng gốc và hai engine, đặt cạnh nhau
+(**Parallel**) hoặc convolution chạy vào thuật toán (**Serial**); phần **Blend** của chúng đi qua EQ (dù
+EQ nằm ở đâu), tầng stereo (**Width**, bass mono dưới **Mono f**) và **Ducking** (đầu vào ép reverb xuống
+khi đang phát), gặp tiếng gốc ở chỗ trộn rồi ra đầu ra. Bấm một engine để bật hay tắt nó, hoặc bấm EQ để
+dời nó. **Chỉ wet** dùng cho track return.
+
+## Preset
+
+22 preset gốc: hall (**Stone Vault**, **Concert Hall**, **Cathedral Wash**, **Scoring Stage**,
+**Vintage Hall**, **Ducked Vocal Hall**), phòng (**Wood Chamber**, **Drum Room**, **Live Room**, **Car
+Park**, **Gated Snare**), plate và spring (**Vocal Plate**, **Snare Plate**, **Spring Box**, **Metal
+Tank**), hiệu ứng (**Wide Shimmer**, **Octave Down Bloom**, **Endless Pad**, **Reverse Swell**, **Forest
+Echoes**) và cho return (**Send · Big Hall**, **Send · Plate**).

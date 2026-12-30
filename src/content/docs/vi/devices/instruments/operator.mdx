@@ -1,0 +1,64 @@
+---
+title: "Operator"
+description: "Synth FM 4 operator — bốn operator, mỗi cái có ratio, mức, dạng sóng và envelope riêng, 11 algorithm, feedback, và một filter đặt sau FM."
+sidebar:
+  order: 8
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/operator/OperatorSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/OperatorInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Operator là synth FM: bốn oscillator — các **operator** A, B, C, D — bẻ pha của nhau để tạo ra những
+hài âm mà filter không làm được. Đàn piano điện, chuông, pad trong như thuỷ tinh, bass slap và bass FM.
+
+<Shot id="devices/instruments/operator/card" alt="Operator, thẻ Operators" />
+
+**Đường tín hiệu:** operator A–D, nối với nhau theo **algorithm** (modulator bẻ đích của nó; A có
+thể feedback vào chính nó) → carrier → filter → âm lượng.
+
+Trên thẻ thiết bị, carrier — thứ đi ra đầu ra — vẽ bằng màu trung tính, modulator vẽ màu **xanh
+mòng két**. Các **wheel** (pitch bend, mod wheel điều khiển độ sâu FM) luôn hiện ở mọi thẻ.
+
+## Operators
+
+Mỗi operator là một hàng: vai trò của nó viết bằng lời, **Wave** (Sin, Tri, Saw, Sqr), **Crs** (tỉ lệ
+tần số: 0.5, 1, 2 … 14 hoặc 16), **Fine** (lệch cao độ), **Level** kèm số dB.
+
+## Algorithm
+
+<Shot id="devices/instruments/operator/algorithm" alt="Operator, thẻ Algorithm với các cấu trúc nối và sơ đồ định tuyến" />
+
+Mười một cấu trúc nối vẽ dạng phác hoạ — chuỗi, chồng, song song (cộng) — và một sơ đồ định tuyến:
+kéo một operator thả lên operator khác để nối lại. **Feedback** đưa operator A quay vào chính nó cho
+tiếng sần và tiếng nhiễu.
+
+## Filter · Amp
+
+<Shot id="devices/instruments/operator/filter-amp" alt="Operator, thẻ Filter · Amp với đáp tuyến và phổ đang chạy" />
+
+Một filter trừ đặt sau FM: **LP**, **HP** hoặc **BP**, **Freq**, **Reso**, **Key Trk**, và âm lượng
+đầu ra — bên cạnh **phổ** hài âm đang chạy.
+
+## Cột bên phải
+
+**Global:** độ sâu **FM**, **Feedback**, **Tone**, **Glide**, tầm bend, chế độ giọng (**Poly 12** /
+**Mono**), **Volume**, và **Vel → FM** (đánh mạnh hơn thì nốt sáng hơn). **Env:** ADSR của operator
+đang chọn, có hình vẽ kéo được, cùng **Key → Lvl** và **Vel → Lvl**.
+
+## Preset
+
+25 preset có sẵn: pad (**Glass Pad**, **Air Pad**, **Choir Pad**, **Warm Strings**), bass
+(**FM Bass**, **Slap Bass**, **Sub Sine**, **Growl Bass**), lead (**Bright Lead**, **Reed Lead**,
+**Metal Lead**, **Whistle**), phím (**E-Piano**, **Tine Keys**, **Wurly**, **Clav**,
+**Harpsichord**, **Drawbar Organ**), chuông và gõ phím (**FM Bell**, **Tubular Bell**, **Music
+Box**, **Marimba**, **Kalimba**, **Log Drum**) và **Brass Section**.
+
+## Mẹo
+
+- **E-piano kinh điển:** một carrier tỉ lệ 1:1 với một modulator ở tỉ lệ 14 và decay ngắn trên
+  modulator — đó chính là tiếng "tine".
+- **Sáng hơn theo velocity:** tăng **Vel → FM** để nốt đánh nhẹ vẫn êm.

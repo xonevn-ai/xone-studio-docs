@@ -1,0 +1,73 @@
+---
+title: "Auto Filter"
+description: "Filter biết chuyển động: LP, BP, HP hoặc Notch có morph và drive, được quét bởi envelope follower (từ chính track hoặc sidechain) và một LFO có thể sync, morph và toả stereo."
+sidebar:
+  order: 9
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/Controls/AutoFilterCurve.cs
+  - src/native/nota.engine/modules/devices/src/effects/auto_filter/AutoFilter.h
+  - src/managed/Nota.App/DeviceCards/Bodies/AutoFilterDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+
+Auto Filter là filter có sẵn chuyển động: **envelope** mở filter khi tiếng to lên (auto-wah, envelope
+filter), **LFO** quét nó theo nhịp (wobble, gate, chuyển động chậm).
+
+<Shot id="devices/audio-effects/auto-filter/card" alt="Auto Filter, tab Filter với đường đáp tuyến" />
+
+**Bố cục:** bảng giữa có ba tab **Filter**, **Envelope**, **LFO**, mỗi tab là một khung nơi bạn thấy
+cutoff chuyển động, và bảng bên phải đi theo tab: phần modulation ở **Filter**, các điều khiển envelope hay
+LFO ở tab của chúng. Dưới bảng bên phải, tab nào đang mở cũng vậy, là các núm đầu ra **Drive**,
+**Dry/Wet** và **Gain**. Công tắc **S / L / XL** ở thanh đầu thu thẻ về **S** hoặc mở nó trong một bảng
+lớn phía trên chuỗi (**XL**); nút **tách ra** bên cạnh mở trình chỉnh trong cửa sổ riêng, xem
+[Thiết bị](../../../devices/).
+
+## Filter
+
+| Điều khiển | Tác dụng |
+|---|---|
+| Loại | **LP**, **BP**, **HP** hoặc **Notch** |
+| **Morph** | Chuyển mượt giữa các loại |
+| Slope | 12 hoặc 24 dB |
+| **Freq** · **Reso** | Cutoff và resonance, hoặc kéo đường đáp tuyến: ngang để chỉnh cutoff, lên / xuống để chỉnh resonance, tính từ chỗ bạn nắm |
+| Mạch | **Clean** hoặc **Analog** (có bão hoà) |
+
+## Envelope
+
+<Shot id="devices/audio-effects/auto-filter/envelope" alt="Auto Filter, tab Envelope với cutoff theo thời gian" />
+
+Một envelope follower: **Amount** (lên hoặc xuống), **Attack**, **Release** và **Hold** (một khoảng thời
+gian, hoặc vô hạn). Nó nghe chính track, hoặc một **key**: track khác được chọn làm nguồn sidechain của
+thiết bị. Khung vẽ cutoff theo thời gian. Công tắc của envelope và **Up** / **Down** nằm trên thanh tiêu
+đề của bảng bên phải.
+
+## LFO
+
+<Shot id="devices/audio-effects/auto-filter/lfo" alt="Auto Filter, tab LFO" />
+
+**Amount**, **Rate** (**Free** theo Hz hoặc sync theo tempo), dạng sóng (**Sine**, **Tri**, **Saw**,
+**Sqr**, **S&H**) kèm **Morph**, độ lệch điểm bắt đầu, độ lệch pha stereo giữa hai kênh, và retrigger.
+Khung vẽ hai ô nhịp của LFO.
+
+## Modulation
+
+Ở tab **Filter**, bảng bên phải gom những gì làm filter chuyển động: **Target** (**Freq**, **Reso** hoặc
+**Both**), mức envelope và mức LFO, **Smooth** (làm trượt cả hai cùng lúc) và sidechain key. Khung
+Envelope và LFO ghi đích trong tiêu đề (**LFO → Freq**); bấm vào đó để đổi.
+
+## Đầu ra
+
+**Drive** nhuộm màu tín hiệu trước filter, **Dry/Wet** trộn, **Gain** chỉnh mức.
+
+## Preset
+
+30 preset gốc: filter tĩnh (**Clean Sweep**, **24 dB Low Cut**, **Telephone**, **Warm Analog
+LP**, **Resonant Peak**, **Notch Carve**), envelope (**Envelope Wah**, **Clav Wah**, **Funk Quack**,
+**Bass Auto-Wah**, **Reverse Wah**, **Drum Snap**, **Swell Opener**, **Resonance Bloom**, **Hold &
+Release**, **Talking Filter**), LFO (**Slow LFO Sweep**, **Pad Motion**, **Wobble 1/8**, **Dubstep Wub
+1/16**, **Trance Gate**, **S&H Random**, **Glide Random**, **Saw Ramp Bar**, **Stereo Swirl**, **Notch
+Motion**, **Phaser-ish Notch**, **Reso Pulse**) và sidechain (**Sidechain Duck**, **Kick Pump HP**).

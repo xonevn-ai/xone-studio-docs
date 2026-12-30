@@ -1,0 +1,29 @@
+---
+title: "Remote"
+description: "Cài đặt ▸ Remote — cho phép điện thoại điều khiển XONE Studio, cổng, những gì điện thoại được làm, và thiết bị tin cậy."
+sidebar:
+  order: 6
+since: "0.50.1"
+updated: "0.50.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Remote.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/remote" alt="Cài đặt ▸ Remote" />
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Cho phép điều khiển từ điện thoại** | Bật XONE Studio Remote (mặc định tắt) |
+| **Cổng** | Cổng mạng điện thoại kết nối tới (mặc định 7798) — cho phép cổng này trong tường lửa nếu đang bật |
+| **Trạng thái** | XONE Studio đang lắng nghe ở đâu, kể cả địa chỉ USB khi điện thoại cắm qua cáp |
+| **Điện thoại được phép** | **Chỉ chơi nốt** (pad và phím) hoặc **Phát và điều khiển dự án** (thêm mixer, transport, macro, XY và Session) |
+
+**Thiết bị tin cậy** liệt kê các điện thoại đã ghép đôi. Điện thoại tin cậy kết nối lại từ biểu tượng trên Màn hình chính
+mà không cần mã; **Quên** ngắt kết nối nó, và nó phải quét mã mới để vào lại. Tắt
+Remote sẽ ngắt kết nối tất cả.
+
+Khi bật, macOS hỏi XONE Studio có được tìm thiết bị trong mạng cục bộ không (Windows: có được
+dùng mạng không) — hãy cho phép, nếu không điện thoại không kết nối được tới XONE Studio. Xem [XONE Studio Remote](../../control/nota-remote/).

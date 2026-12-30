@@ -1,0 +1,93 @@
+---
+title: "Rhythm"
+description: "Máy trống tám giọng có step sequencer 16 bước — giọng synth hoặc sample, hiệu ứng riêng từng giọng, swing và humanize, bốn bank mẫu và tám macro cho cả kit."
+sidebar:
+  order: 11
+updated: "0.61.0"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/rhythm/RhythmMachine.h
+  - src/managed/Nota.App/DeviceCards/Instruments/RhythmInstrumentCard.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Rhythm là một groovebox khép kín: tám giọng trống và một step sequencer 16 bước chạy khớp nhịp với
+transport. Nó mở sẵn một kit có sẵn; nốt MIDI cũng kích các giọng trực tiếp, nên bạn có thể gõ
+trống bằng ngón tay đè lên mẫu.
+
+<Shot id="devices/instruments/rhythm/card" alt="Rhythm: kit, giọng đang chọn, Perform và dải step" />
+
+## Thẻ thiết bị, từ trái sang phải
+
+<At id="ui:device.instruments.rhythm" /> **Kit** — tám giọng: màu, tên, dấu **fx** khi có hiệu ứng, và **syn** hoặc **smp**
+(synth hay sample). Bấm vào một giọng để chọn và nghe nó; thả tệp âm thanh lên để nạp sample; bấm
+chuột phải để xem thêm. Ô chọn preset ở đầu thẻ chọn **kit** — đúng 25 kit có sẵn như của
+[Drum Rack](../../racks/drum-rack/).
+
+**Voice** — giọng đang chọn, trên hai thẻ:
+
+- **Sound** — giọng synth hiện đường **hit** (kéo ngang để chỉnh Decay, lên / xuống để chỉnh Tune)
+  và **Tune**, **Decay**, **Punch**, **Tone**, **Drive**, **Level**. Giọng sample hiện tệp với vạch
+  **Start** / cuối, **Reverse**, và Start · Length · Tune · Decay · Drive · Level.
+- **FX** — chuỗi hiệu ứng riêng của giọng: bấm vào một ô để mở thẻ của hiệu ứng, thêm hiệu ứng từ
+  menu hoặc thả vào. Snare có thể có reverb riêng, kick có độ bão hoà riêng.
+
+**Perform** — **Swing**, **Human** (xê dịch velocity) và **Accent**, rồi **Master** và **Glue** (một
+bus compressor nhẹ trên cả kit), và đồng hồ mức.
+
+**Step** — 16 step của giọng đang chọn trong bank **A**–**D**, có làn velocity bên dưới. Bank tô đầy
+là bank đang phát; bấm bank khác để phát và sửa nó. Bấm chuột phải vào một bank để sao chép hoặc xoá,
+hoặc để chọn lúc nào bank mới bắt đầu thay.
+
+## Soạn step
+
+| Làm thế này | Để |
+|---|---|
+| Bấm vào step | Bật hoặc tắt step |
+| <Kbd>⇧</Kbd>-bấm | Nhấn mạnh step |
+| <Kbd>⌥</Kbd>-bấm | Biến thành step nhẹ |
+| Kéo ngang qua các step | Tô chúng |
+| Kéo step lên / xuống (hoặc cuộn) | Đặt velocity |
+
+Menu step điền mỗi phách, mỗi nốt 1/8 hoặc mỗi nốt 1/16, thêm phách nghịch, và dịch mẫu sang trái
+hoặc phải. Mỗi step là một nốt 1/16: 16 step = một ô nhịp.
+
+Các giọng synth gồm kick (sine có tụt cao độ và tiếng click), snare (tone cộng noise), clap, rim,
+hi-hat đóng và mở (hat đóng ngắt hat mở, kiểu 808), tom và perc.
+
+## Đổi bank trong bài
+
+Bank là một tham số, **Perform › Bank** trong menu automation của track, nên một làn trong
+Arrangement có thể phát groove ở bank A, một đoạn fill từ bank B cứ mỗi ô nhịp thứ tám, và đoạn
+breakdown từ C. Làn hiện bốn bank thành các mức tên A–D, và các điểm của nó bám vào đó. MIDI learn
+và macro của rack cũng điều khiển được theo cùng cách. Khi một làn đang phát, các nút bank chạy
+theo nó; bấm một nút là một lần sửa như vặn núm — nó được ghi khi đã bật ghi automation.
+
+**Bank Switch** (trong menu bank, hoặc **Perform › Bank Switch**) đặt lúc nào bank mới bắt đầu thay:
+
+| Bank Switch | Bank mới phát |
+|---|---|
+| Đổi bank ở step kế tiếp (mặc định) | từ step kế tiếp — làn có thể đổi bank giữa ô nhịp |
+| Đổi bank ở đầu mẫu | từ step đầu của ô nhịp kế tiếp; trong lúc chờ, bank hiện màu nhạt |
+
+Làn được đọc ở mỗi step, nên một lần đổi vẽ trên vạch ô nhịp sẽ phát đúng phách đầu của ô nhịp đó,
+lúc phát cũng như lúc xuất.
+
+## Macro
+
+<Shot id="devices/instruments/rhythm/macro" alt="Rhythm, tám macro của kit" />
+
+<At id="ui:device.instruments.rhythm" /> **Macro** ở đầu thẻ đổi bảng sang **tám macro** của kit. Mỗi macro điều khiển một hay nhiều
+đích — Decay của một giọng, Glue, hoặc một tham số của hiệu ứng trên một giọng — trong một khoảng,
+nên một núm có thể mở reverb của mọi snare và clap cùng lúc. Chọn một macro rồi **Gán** một điều
+khiển vào nó; bấm chuột phải vào macro để xem đích và khoảng, đổi tên hoặc xoá. Kit có sẵn nạp kèm
+macro riêng.
+
+## Mẹo
+
+- **Một beat trong một phút:** chọn kit ở đầu thẻ, chọn kick, bấm step 1, 5, 9 và 13, rồi snare ở 5
+  và 13, và tăng **Swing** một chút.
+- **Đưa âm thanh của bạn vào:** thả one-shot từ Browser lên các giọng.

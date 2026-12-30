@@ -1,0 +1,234 @@
+---
+title: "Giao diện"
+description: "Cài đặt ▸ Giao diện — kiểu dáng (Mới hoặc Classic) và cách vẽ clip, giao diện màu (Tối, Sáng hoặc Theo hệ thống, với các giao diện Studio, Ember và của riêng bạn), màu nhấn, cách vẽ dạng sóng, tỉ lệ giao diện và cỡ chữ."
+sidebar:
+  order: 10
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+  - src/managed/Nota.Application/Appearance.cs
+  - src/managed/Nota.Application/Accent.cs
+  - src/managed/Nota.App/PreferencesWindow.Accent.cs
+  - src/managed/Nota.App/PreferencesWindow.Skins.cs
+  - src/managed/Nota.Application/Looks.cs
+  - src/managed/Nota.App/Theme/NotaColourTheme.cs
+  - src/managed/Nota.App/Controls/ColourPicker.cs
+  - src/managed/Nota.Application/InterfaceScale.cs
+  - src/managed/Nota.App/Theme/NotaUiScale.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import { Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<Shot id="preferences/appearance" alt="Cài đặt ▸ Giao diện" />
+
+Ngôn ngữ giao diện có trang riêng, [Ngôn ngữ](../language/); các công tắc chỉnh sửa trước đây nằm ở
+đây đã chuyển sang [Chỉnh sửa](../editing/), vị trí tiêu đề track nằm ở
+[Bố cục](../layout/), còn AI điều khiển nằm ở [AI điều khiển (MCP)](../mcp/).
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Kiểu dáng** | **Mới** (mặc định) hoặc **Classic**: màu sắc, góc bo gọn hơn và giá trị chữ đơn cách của Nota 0.59, dùng được với mọi giao diện màu. Xem [Kiểu Classic](#kiểu-classic) |
+| **Clip** | **Đặc** hoặc **Phủ màu nhạt** — cách vẽ clip trong Arrangement. Khi chưa chọn, nó theo kiểu dáng: **Đặc** với Classic, **Phủ màu nhạt** với Mới. Xem [Kiểu Classic](#kiểu-classic) |
+| **Giao diện màu** | **Tối**, **Sáng** hoặc **Theo hệ thống**, rồi chọn một giao diện trong các thẻ bên dưới — loại có sẵn hoặc [của riêng bạn](#giao-diện-màu-của-riêng-bạn). Xem [Giao diện màu](#giao-diện-màu) |
+| **Màu nhấn** | Màu của thứ đang chạy hoặc đang chọn: một ô màu có sẵn, hoặc **Tuỳ chọn** để dùng màu riêng — xem [Màu nhấn](#màu-nhấn) |
+| **Dạng sóng** | Cách vẽ clip audio trong Arrangement: **Mượt** (mặc định), **Đặc** hoặc **Bars**. Xem [Dạng sóng](#dạng-sóng) |
+| **Tab của bảng chi tiết** | Chọn **Biểu tượng** (mặc định) hoặc **Chữ** cho **Thiết bị**, **Mẫu** và **Clip**. Thay đổi áp dụng ngay cho cả ba tab. |
+| **Cỡ chữ** | **Nhỏ hơn**, **Mặc định**, **Lớn hơn** hoặc **Lớn nhất** — mọi chữ nhỏ đi hoặc to lên một bậc mà bố cục không đổi. Nhãn dài có thể bị rút gọn bằng dấu ba chấm ở cỡ lớn |
+| **Thanh menu** | Windows và Linux. **Ẩn** (mặc định) — toàn bộ menu nằm dưới nút **☰** ở đầu thanh transport, và <Kbd>Alt</Kbd> hoặc <Kbd>F10</Kbd> mở nó ra. **Hiện** — hàng menu cổ điển Tệp, Sửa, Xem… dưới thanh tiêu đề, và nút ☰ nhường chỗ. Công tắc này cũng có ở **Xem ▸ Hiện thanh menu**. Không có trên macOS, vì menu nằm trên thanh menu của hệ thống |
+| **Tỉ lệ giao diện** | **75 %**, **100 %**, **125 %**, **150 %** hoặc **200 %** — kích thước của toàn bộ giao diện. Xem [Tỉ lệ giao diện](#tỉ-lệ-giao-diện) |
+
+## Kiểu Classic
+
+**Kiểu dáng** chuyển giữa thiết kế hiện tại của XONE Studio (**Mới**) và kiểu dáng của Nota 0.59
+(**Classic**). Classic đổi ba thứ và giữ nguyên bố cục. Các bảng, thẻ thiết bị,
+thanh công cụ và mọi nút điều khiển vẫn ở chỗ cũ.
+
+- **Màu sắc.** Các giao diện màu có sẵn dùng lại màu của bản 0.59.
+- **Góc bo.** Nút điều khiển, thẻ và clip bo góc 3 px thay vì 6–9 px.
+- **Kiểu chữ.** Giá trị và số đọc — tempo, vị trí, dB, Hz, mili giây, bộ đếm — dùng
+  Geist Mono, để các chữ số thẳng cột. Tên và nhãn vẫn dùng Geist. Những giá trị XONE Studio
+  thêm sau bản 0.59 vẫn dùng Geist.
+
+Công tắc này chạy được với mọi giao diện màu và mọi chế độ. Nó áp dụng ngay cho mọi cửa sổ đang mở,
+không cần khởi động lại, và được lưu lại. [Giao diện màu của riêng bạn](#giao-diện-màu-của-riêng-bạn) giữ màu của nó
+dưới Classic, cùng kiểu chữ và góc bo nếu nó có quy định. Classic chỉ điền vào
+những gì giao diện bỏ trống. [XONE Studio Remote](../../control/nota-remote/) vẫn giữ kiểu dáng mới.
+
+**Clip** chọn cách vẽ clip trên các làn Arrangement:
+
+| Kiểu | Trông như thế nào |
+|---|---|
+| **Đặc** | Như Nota 0.59: một khối màu track với dải sẫm hơn dọc mép trên ghi tên. Nốt và dạng sóng vẽ bằng sắc đậm hơn của cùng màu |
+| **Phủ màu nhạt** | Một lớp màu track nhạt với viền mảnh cùng màu. Tên nằm trên dải tô màu track; nốt và dạng sóng vẽ bên dưới bằng màu track đầy đủ |
+
+Khi chưa chọn kiểu, nó theo kiểu dáng: **Đặc** với Classic, **Phủ màu nhạt** với Mới.
+Đã chọn rồi thì lựa chọn được giữ dù kiểu dáng là gì. Các ô Session trông giống nhau ở cả hai
+kiểu.
+
+## Dạng sóng
+
+Cách vẽ clip audio trên các làn Arrangement:
+
+| Kiểu | Trông như thế nào |
+|---|---|
+| **Mượt** | Mặc định. Một đường viền mảnh của các đỉnh, màu nhạt hơn, bao quanh phần thân đặc hơn theo độ lớn (RMS) của audio. Khi thu nhỏ, không đỉnh nào lọt giữa các điểm ảnh; khi phóng to, sóng nối dốc từ điểm này sang điểm kia, xuống tới một đường mảnh ở mức sample |
+| **Đặc** | Vẽ mọi điểm ảnh |
+| **Bars** | Các đỉnh được giãn cách, để dễ nhìn ra nhịp điệu |
+
+Lựa chọn áp dụng ngay cho mọi clip và được lưu lại. Nếu bạn đã chọn **Bars** ở phiên bản trước,
+XONE Studio sẽ hiện **Mượt** một lần sau khi cập nhật; chọn lại **Bars** để dùng lại.
+
+[Trình sửa clip audio](../../editing/audio-clips/) luôn vẽ kiểu **Mượt**, dù bạn chọn gì
+ở đây. [Trình nghe thử](../../library/preview-player/) trong Browser chỉ theo kiểu **Đặc**:
+với **Đặc** nó vẽ mọi điểm ảnh, còn với **Mượt** hoặc **Bars** nó vẽ các vạch giãn cách.
+
+## Giao diện màu
+
+<At id="cmd:prefs.appearance" /> Chọn chế độ trước, rồi chọn giao diện. Mỗi thẻ là một cửa sổ XONE Studio thu nhỏ vẽ bằng màu của
+giao diện đó; thẻ đang chọn có khung màu nhấn.
+
+| Chế độ | XONE Studio dùng gì |
+|---|---|
+| **Tối** | Thẻ bạn chọn ở hàng **Tối**: **Studio Dark** (mặc định), **Ember Graphite** hoặc một giao diện tối của bạn |
+| **Sáng** | Thẻ bạn chọn ở hàng **Sáng**: **Studio Light**, **Ember Paper** hoặc một giao diện sáng của bạn |
+| **Theo hệ thống** | Giao diện **Ở chế độ tối** khi máy tính đang ở chế độ tối và giao diện **Ở chế độ sáng** khi máy đang sáng, đổi ngay khi máy đổi |
+
+Với **Theo hệ thống**, hai hàng có nhãn **Ở chế độ tối** và **Ở chế độ sáng**, và
+mỗi hàng giữ lựa chọn riêng. XONE Studio nhớ lựa chọn của từng hàng, nên chuyển từ **Tối** sang **Sáng** rồi
+quay lại sẽ về đúng giao diện cũ. Bấm một thẻ ở hàng kia khi đang ở **Tối** hoặc **Sáng**
+sẽ đổi luôn chế độ.
+
+Mọi lựa chọn áp dụng ngay cho mọi cửa sổ đang mở — và cho
+[XONE Studio Remote](../../control/nota-remote/) khi nó đang theo XONE Studio — và được lưu lại. Giao diện màu có
+sẵn chỉ đổi màu. Giao diện của riêng bạn còn đổi được kiểu chữ và độ bo
+góc; bố cục và kích thước giữ nguyên ở mọi giao diện.
+
+## Giao diện màu của riêng bạn
+
+<At id="cmd:prefs.appearance" /> Một giao diện màu là một tệp JSON nhỏ: tên, tối hay sáng, và một màu cho từng phần của XONE Studio, cộng
+— nếu muốn — kiểu chữ và độ bo góc. Đặt tệp vào **thư mục giao diện màu** và nó hiện thành
+một thẻ trong hàng của nó, cạnh các giao diện có sẵn, với dòng **Của người dùng** dưới tên. Tên của nó
+được vẽ bằng chính kiểu chữ của nó.
+
+<Shot id="preferences/appearance-themes" alt="Cài đặt ▸ Giao diện với hai giao diện màu của người dùng, các nút thư mục giao diện và một tệp không nạp được" />
+
+Cách bắt đầu nhanh nhất là sao chép một giao diện bạn thích:
+
+<Steps>
+
+1. Bấm chuột phải vào thẻ bất kỳ — kể cả thẻ có sẵn — và chọn **Nhân đôi**. XONE Studio ghi một bản sao vào
+   thư mục giao diện màu, đặt tên theo giao diện gốc thêm chữ "copy", và dùng luôn bản đó.
+
+2. Bấm chuột phải vào bản sao ▸ **Hiện trong Finder** (**Hiện trong Explorer** trên Windows) rồi mở
+   tệp bằng trình soạn thảo văn bản. Đổi màu, đổi `name`, và thêm `font` hoặc `radius` nếu
+   muốn. Ở kiểu [Classic](#kiểu-classic), **Nhân đôi** sao chép màu 0.59 của giao diện có sẵn,
+   nên bản sao classic cũng là cách bắt đầu nhanh. Xem [Tệp giao diện màu](../../reference/theme-files/).
+
+3. Quay lại Giao diện, bấm **Nạp lại** dưới các thẻ. XONE Studio đọc lại thư mục và dùng ngay
+   giao diện đã sửa.
+
+</Steps>
+
+**Mở thư mục giao diện màu** mở chính thư mục đó (XONE Studio tạo nó nếu chưa có):
+
+| Hệ điều hành | Thư mục giao diện màu |
+|---|---|
+| macOS | `~/Library/Application Support/XONE Studio/Themes` |
+| Windows | `%APPDATA%\XONE Studio\Themes` |
+| Linux | `~/.config/xone-studio/Themes` |
+
+XONE Studio đọc thư mục khi khởi động, khi bạn mở Giao diện và khi bạn bấm **Nạp lại**.
+Tệp bạn xoá hoặc làm hỏng được xử lý lặng lẽ:
+
+- **Tệp XONE Studio không nạp được** được liệt kê dưới các thẻ, dưới dòng **Một số tệp giao diện màu không nạp
+  được**, kèm mọi lý do — thiếu màu, mã hex sai, id trùng với giao diện có sẵn.
+  Không bao giờ bật hộp thoại, và các giao diện khác vẫn nạp bình thường.
+- **Giao diện khó đọc** vẫn được nạp. Thẻ của nó ghi **2 cảnh báo** (hoặc bao nhiêu đó);
+  rê chuột vào để xem chữ nào quá mờ trên nền nào, hoặc màu track nào quá giống nhau.
+- **Kiểu chữ máy bạn không có** được thay bằng Geist của XONE Studio, kèm cảnh báo trên thẻ.
+- **Giao diện đang dùng biến mất** (bị xoá, đổi tên, hỏng): XONE Studio dùng Studio Dark — hoặc Studio
+  Light khi **Theo hệ thống** đang ở chế độ sáng — và báo phía trên các thẻ. Lựa chọn của bạn vẫn
+  được giữ: đặt tệp trở lại, bấm **Nạp lại**, và XONE Studio dùng lại giao diện của bạn.
+
+[Màu nhấn](#màu-nhấn) của bạn cũng được dùng trong giao diện của bạn. Khi màu nhấn là **Cam**
+(mặc định), giao diện giữ màu nhấn riêng của nó; chọn màu khác sẽ thay thế chúng, như với các
+giao diện có sẵn.
+
+Để thiết kế giao diện màu cùng một trợ lý AI — nó có thể dựng ảnh xem trước mọi phần của XONE Studio
+bằng màu của bạn trước khi lưu — xem [AI điều khiển qua MCP](../../ai/mcp/#thiết-kế-giao-diện-màu).
+
+Giao diện màu do người khác làm có ở [Tải về ▸ Giao diện màu](../downloads/#giao-diện-màu).
+
+### Gửi giao diện màu lên kho
+
+Chia sẻ giao diện của bạn qua
+[kho giao diện màu của Nota](https://github.com/nota-daw/nota-themes-registry) công khai. Cần một tài khoản
+GitHub; không cần quyền ghi vào kho.
+
+<Steps>
+
+1. Kết nối GitHub trong [Kết nối](../connections/).
+
+2. Bấm chuột phải vào thẻ giao diện của bạn ▸ **Gửi lên kho giao diện màu…**. Mục này chỉ có trên giao diện
+   của riêng bạn. Khi chưa kết nối tài khoản, mục này mở trang Kết nối.
+
+3. Bấm **Tạo pull request**. XONE Studio thêm giao diện vào một nhánh trong bản fork kho của bạn
+   (tự tạo fork nếu bạn chưa có) và mở một pull request để duyệt.
+
+4. Bấm **Xem pull request** để theo dõi việc duyệt trên GitHub.
+
+</Steps>
+
+Nếu kho đã có giao diện cùng id, XONE Studio báo và không mở gì.
+Gửi lại cùng một giao diện sẽ hiện pull request đang mở.
+
+## Màu nhấn
+
+<At id="cmd:prefs.appearance" /> Màu nhấn đánh dấu thứ đang chạy hoặc đang chọn: nút Phát khi đang phát, con trỏ phát, vòng loop,
+clip và nốt đang chọn, công tắc đang bật, phân đoạn đang chọn, mục menu khi rê chuột, công tắc nguồn
+của thiết bị và núm khi đang kéo. Mặc định là màu cam; **Màu nhấn** dưới
+giao diện màu dùng để đổi nó.
+
+- Bấm một ô màu — **Cam**, **Xanh chanh**, **Xanh ngọc**, **Xanh da trời**, **Tím**, **Đỏ cánh sen** hoặc
+  **Hồng** (rê chuột để xem tên). Ô đang chọn có vòng tròn, và tên của nó hiện ở
+  cuối hàng.
+- Hoặc bấm **Tuỳ chọn** để dùng màu riêng. Bảng chọn màu mở ra bên dưới: kéo trong vùng
+  độ bão hoà/độ sáng và dọc dải sắc màu, hoặc gõ mã hex (`#4C6FFF`, hoặc
+  dạng ngắn `#46F`). **Trên các giao diện màu** cho thấy từng giao diện trong bốn giao diện sẽ dùng màu đó ra sao; một chấm đánh dấu
+  giao diện mà XONE Studio đã chỉnh độ sáng. Bấm ra ngoài bảng chọn hoặc nhấn <Kbd>Return</Kbd>
+  để giữ màu, <Kbd>Esc</Kbd> để quay về màu nhấn cũ.
+
+Một màu nhấn được dùng ở mọi giao diện, chỉnh riêng cho từng giao diện để vẫn dễ đọc: sắc màu là của bạn,
+còn độ sáng có thể xê dịch chút ít ở giao diện mà màu nhấn sẽ quá mờ, hoặc chữ
+trên nó quá nhạt. Màu dễ bị nhầm với màu đỏ thu, màu hổ phách mute, màu xanh solo
+hay màu xanh lá đồng hồ mức — hoặc màu xám — sẽ không được áp dụng; bảng chọn nói lý do và màu nhấn giữ
+như cũ. Mute, solo, thu, đồng hồ mức, màu track và màu thiết bị không bao giờ đổi
+theo màu nhấn.
+
+Lựa chọn áp dụng ngay cho mọi cửa sổ đang mở và cho [XONE Studio Remote](../../control/nota-remote/),
+và được lưu lại. Các thẻ giao diện phía trên hiện từng giao diện với màu nhấn của bạn.
+
+## Tỉ lệ giao diện
+
+<At id="cmd:prefs.appearance" /> Làm mọi thứ trong XONE Studio to lên hoặc nhỏ đi: chữ, nút, núm, tiêu đề track, thẻ
+thiết bị, menu, chú thích và hộp thoại. Chọn **125 %** trở lên khi chữ khó đọc —
+chẳng hạn trên màn hình laptop — hoặc **75 %** để chứa thêm track và thiết bị trên màn hình nhỏ.
+**100 %** là mặc định.
+
+Tỉ lệ áp dụng ngay cho mọi cửa sổ đang mở và được lưu cho lần mở sau. Cửa sổ đang mở
+giữ nguyên kích thước trên màn hình, nên nội dung bên trong có nhiều hoặc ít chỗ hơn (hộp thoại không
+đổi cỡ được thì to nhỏ theo tỉ lệ); cửa sổ mở
+sau đó có kích thước tương ứng. Ở tỉ lệ lớn trên màn hình nhỏ, một số bảng
+chật hơn bình thường.
+
+Tỉ lệ cũng có sẵn chỉ một cú bấm trong menu **⋯** ở cuối thanh transport
+(**Tỉ lệ giao diện**), tiện khi bạn hay chuyển qua lại giữa hai cỡ.
+
+Tỉ lệ này cộng thêm vào tỉ lệ hiển thị của hệ điều hành, và trục thời gian, piano
+roll và trình sửa audio vẫn thu phóng nội dung như trước. Cửa sổ plug-in do
+plug-in tự vẽ và giữ kích thước riêng.

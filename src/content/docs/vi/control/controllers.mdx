@@ -1,0 +1,337 @@
+---
+title: "Bộ điều khiển"
+description: "Cắm bàn phím MIDI hoặc bàn điều khiển vào là dùng được: transport, cần gạt, núm đi theo thiết bị đang chọn, Mackie Control và HUI, profile của riêng bạn."
+sidebar:
+  order: 2
+since: "0.61.0"
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/Controllers/ControllerService.cs
+  - src/managed/Nota.App/Controllers/ControlApplier.cs
+  - src/managed/Nota.App/Controllers/ProtocolSurface.cs
+  - src/managed/Nota.App/Controllers/ControllerFocusOverlay.cs
+  - src/managed/Nota.App/Controllers/ControllerContextMenu.cs
+  - src/managed/Nota.App/Controllers/DevicePageEditor.cs
+  - src/managed/Nota.App/Controllers/ControllerSetupWindow.cs
+  - src/managed/Nota.App/Controllers/ControllerMappingWindow.cs
+  - src/managed/Nota.App/Controllers/Profiles/arturia.keylab-essential-61-mk3.json
+  - src/managed/Nota.App/Controllers/Profiles/arturia.keylab-essential-61-mk3-daw.json
+  - src/managed/Nota.App/PreferencesWindow.Controllers.cs
+  - src/managed/Nota.App/MainWindow.Controllers.cs
+  - src/managed/Nota.Application/Controllers/DevicePages.json
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio nhận ra nhiều bộ điều khiển ngay khi cắm vào. Nút transport, cần gạt và núm của chúng
+dùng được luôn, không cần gán gì bằng [MIDI Learn](../midi-learn/). Phím đàn và pad vẫn chơi như cũ.
+
+## Các bộ điều khiển XONE Studio biết
+
+XONE Studio nhận ra một bộ điều khiển nhờ **profile**: tên cổng và, nếu thiết bị trả lời, danh tính MIDI
+của nó. Có sẵn profile cho:
+
+- **Arturia KeyLab Essential 61 mk3**: ở chương trình **DAW**, các núm, cần gạt, transport, mũi tên
+  track, encoder chính và các nút Undo, Redo, Metro, Save, Quantize, Tap đều chạy; phím đàn và pad vẫn
+  chơi. Nếu đặt chế độ transport là MCU trong MIDI Control Center, cổng **MCU/HUI** của nó sẽ chạy như
+  một bàn Mackie Control.
+- **Novation Launchkey MK3** (25, 37, 49, 61, 88): cổng **DAW** của nó. XONE Studio chuyển bàn phím sang
+  chế độ DAW khi kết nối và trả về khi thôi dùng.
+- **Behringer X-Touch Mini**: chế độ Standard, layer A.
+- **Mackie Control**: mọi bàn điều khiển có cổng tên MCU, Mackie Control, X-Touch, iCON hoặc
+  Platform M.
+
+Khi nhận ra bộ điều khiển, thanh trạng thái báo: "Đã kết nối ‹cổng› — đang dùng profile ‹profile›".
+
+## Bộ điều khiển làm được gì
+
+- **Transport**: Play, Stop, Record, Loop, Rewind và Forward (lùi hoặc tới một ô nhịp). Đèn transport
+  sáng theo XONE Studio.
+- **Cần gạt** chỉnh âm lượng của một **bank tám track**. Track lấy theo thứ tự trong Mixer: track cùng
+  group của nó, rồi tới các return. Nút bank dời bank đi tám track. Track đang nằm dưới cần gạt có dấu
+  cam trên đầu track và viền cam trong Mixer.
+- **Nút track** chọn track trước hoặc kế tiếp, ở mọi khung, như khi bấm vào đầu track: núm, bảng
+  Thiết bị và Mixer đi theo. Thành viên của group đang thu gọn và track return được bỏ qua. Bank dời
+  theo để track đang chọn luôn nằm dưới cần gạt.
+- **Cần gạt master** chỉnh âm lượng master.
+- **Núm** đi theo thiết bị đang chọn (xem bên dưới).
+
+Mỗi lần gạt hay vặn là một bước hoàn tác và ghi automation như điều khiển trên màn hình. Nếu gán một
+điều khiển bằng MIDI Learn, bảng gán của bạn được ưu tiên hơn profile.
+
+## Núm đi theo thiết bị đang chọn
+
+<At id="ui:detail.devices" /> Tám núm điều khiển **thiết bị đang chọn**. Khi chưa chọn gì, chúng điều
+khiển nhạc cụ của track đang chọn, hoặc thiết bị đầu tiên nếu track không có nhạc cụ. Bảng Thiết bị
+đóng vẫn được: chỉ cần chọn track trong Arrangement hoặc Mixer. Thiết bị nằm trong rack cũng được.
+
+Mỗi thiết bị có các **trang**, mỗi trang tối đa tám tham số, là những tham số hay chỉnh nhất (filter,
+âm sắc, envelope), và nút trang đi qua từng trang. Mọi nhạc cụ, hiệu ứng và hiệu ứng MIDI có sẵn đều có
+trang. Trang của rack là tám macro của nó. Plug-in thì lấy tham số theo thứ tự, tám tham số mỗi trang.
+
+Trên thẻ thiết bị, tám điều khiển của trang hiện tại có số núm và gạch chân màu cam. Núm 1 hiện thêm
+trang, ví dụ **2 / 3 · Filter**. Bản thân thẻ có một vạch cam dọc mép trên và nhãn **Bộ điều khiển**.
+
+### Xem núm đang ở đâu
+
+Ô bộ điều khiển cạnh **MIDI** trên thanh transport luôn cho biết núm đang điều khiển gì: track, thiết
+bị và trang, ví dụ **KeyLab · Bass · Volt · 2 / 4**. Ô này đổi ngay khi chọn track hay thiết bị khác
+hoặc lật trang, ở mọi khung. Trong Session, nơi bảng dưới hiện clip đang chọn, đây là cách biết mình
+đang chơi thiết bị nào. Bấm vào ô rồi chọn **Hiện thiết bị** để mở thiết bị đó trên bảng Thiết bị.
+
+### Đi qua các thiết bị của track
+
+**Thiết bị kế tiếp** và **Thiết bị trước đó** dời núm dọc theo chuỗi của track: các hiệu ứng MIDI,
+rồi nhạc cụ, rồi các hiệu ứng audio. Một rack tính là một thiết bị. Thiết bị được chọn, cuộn vào tầm
+nhìn, và trang đầu tiên hiện lên. Ở hai đầu chuỗi thì bước này không làm gì. Gán hai lệnh này cho nút
+trên bộ điều khiển trong **Thiết lập…** (bước **Thiết bị**) hoặc từ menu bấm chuột phải của một nút,
+hoặc gán phím trong **Cài đặt ▸ Phím tắt**. Chúng cũng có trong bảng lệnh.
+
+<Shot id="control/controllers-knob-markers" alt="Bass trên bảng Thiết bị: Cutoff, Reso, Drive và Env mang số núm của bộ điều khiển, phía trên hiện trang 1 / 2 · Main" />
+
+### Chế độ núm
+
+Núm có bốn chế độ:
+
+- **Thiết bị**: trang của thiết bị đang chọn (mặc định).
+- **Âm lượng** và **Pan**: âm lượng hoặc pan của tám track trong bank.
+- **Send A, B, …**: mức một send của các track trong bank. Track return được bỏ qua.
+
+Đổi chế độ bằng nút chế độ trên bộ điều khiển, nếu profile có. Cũng có thể bấm ô bộ điều khiển cạnh
+**MIDI** trên thanh transport rồi chọn chế độ trong menu. Ở **Âm lượng**, **Pan** và **Send**, ô hiện
+chế độ và bank, ví dụ **KeyLab · Volume · tracks 9–16**. Mỗi bộ điều khiển giữ bank, trang và chế độ
+riêng. Mở một dự án thì quay về bank đầu, trang đầu và chế độ Thiết bị.
+
+## Không nhảy giá trị: pickup
+
+Núm hay cần gạt có thể không nằm đúng chỗ của giá trị: bạn vừa đổi thiết bị, trang hoặc bank, hoặc đã
+chỉnh giá trị bằng chuột, automation hay hoàn tác. Khi đó XONE Studio đợi tới khi phần cứng chạm tới giá
+trị (hoặc đi qua nó) rồi mới nhận điều khiển, nên không có gì nhảy. Trong lúc chưa bắt được, một chấm
+rỗng cho biết phần cứng đang ở đâu: trên núm, chấm nằm trên cung của núm (kim của núm là giá trị); trên
+cần gạt hay thanh trượt, chấm nằm trên một ray mảnh bên cạnh, có vạch cam ở chỗ giá trị.
+
+Cần gạt có motor và encoder vô tận thì không cần cơ chế này. Muốn tắt pickup cho một bộ điều khiển,
+dùng Cài đặt (bên dưới); giá trị khi đó nhảy theo điều khiển, như với MIDI Learn.
+
+## Bàn Mackie Control và HUI
+
+<At id="none" /> Bàn Mackie Control (hoặc cổng MCU của bàn phím) có đủ bố cục:
+
+- **Dải kênh** cho tám track của bank: cần gạt = âm lượng, V-pot = việc mà núm đang làm (chế độ núm ở
+  trên; ở chế độ Pan, ấn V-pot để đưa pan về giữa), **Rec**, **Solo**, **Mute** và **Chọn**, tên track
+  trên dải chữ, và đồng hồ mức của track.
+- **Cần gạt master**, các nút **transport**, **bank** và **kênh**, cùng **jog wheel** (khi đang dừng,
+  mỗi nấc dời con trỏ phát một nốt móc kép).
+- **Màn hình thời gian** hiện ô nhịp, phách, móc kép và tick. Dòng chữ dưới cùng hiện tên tham số của
+  từng V-pot.
+
+Mọi thứ bạn đổi trong XONE Studio (một lần mute, cần gạt do automation vẽ, track được đổi tên) đều hiện
+trên bàn. XONE Studio chỉ gửi phần thay đổi, và gửi toàn bộ khi bàn kết nối, khi bank dời hoặc khi mở dự
+án. **Chạm vào cần gạt có motor** được tính là một thao tác riêng: automation được ghi, bước hoàn tác kéo
+dài đúng bằng lúc bạn giữ tay, và XONE Studio không điều khiển cần gạt đó khi tay bạn đang đặt trên nó.
+
+Bàn **HUI** chạy giống vậy, với tên dải bốn chữ cái và không có màn hình thời gian. Mỗi giây XONE Studio
+kiểm tra bàn HUI còn đó không và làm mới nó khi nó quay lại.
+
+Khi thoát, XONE Studio xoá trắng dải chữ, hạ cần gạt và tắt đèn.
+
+## Cài đặt ▸ MIDI ▸ Bộ điều khiển
+
+<Shot id="control/controllers-settings" alt="Cài đặt, trang MIDI: danh sách Bộ điều khiển với một KeyLab và một X-Touch Mini đã được nhận ra, hai cổng thường có nút Thiết lập…, các menu profile và công tắc Pickup" width={700} />
+
+Mỗi cổng đang kết nối có:
+
+- một menu chọn profile: **Tự động** (hiện profile XONE Studio tìm thấy), một profile bất kỳ, **Mackie
+  Control (mọi bàn điều khiển)** hoặc **HUI (mọi bàn điều khiển)** để dùng một cổng bất kỳ như bàn điều
+  khiển, hoặc **Không — MIDI thường**;
+- **Pickup**, mặc định bật;
+- một công tắc tắt bộ điều khiển. Khi đó nó lại là MIDI thường để chơi và dùng MIDI Learn.
+
+Cổng không có đầu ra MIDI tương ứng thì không nhận được phản hồi. Cài đặt báo điều này dưới danh sách.
+
+**Nạp lại profile** đọc lại các tệp profile, còn **Mở thư mục profile** mở thư mục chứa profile của
+riêng bạn. Lỗi trong tệp profile (một điều khiển sai, định dạng mới hơn) được liệt kê dưới các nút.
+
+## Đổi một điều khiển
+
+<At id="cmd:prefs.midi" /> Bộ điều khiển nào có profile, dù là profile đi kèm XONE Studio hay profile bạn
+tự làm, đều có nút **Sửa bảng gán…** bên cạnh trong **Cài đặt ▸ MIDI ▸ Bộ điều khiển**. Cửa sổ liệt kê
+mọi chức năng theo nhóm (núm, cần gạt, transport, track và bank, Session, phần thêm), mỗi chức năng kèm
+điều khiển đang gán, hoặc — nếu chưa có.
+
+<Shot id="control/controllers-edit" alt="Cửa sổ gán bộ điều khiển cho Launchkey MK3: dòng profile gốc dưới tên, các nhóm kèm số lượng, các hàng Session và Phần thêm, và Máy đếm nhịp được đánh dấu đã đổi sang CC 104" width={640} />
+
+<Steps>
+
+1. Bấm một chức năng (hoặc chọn bằng <Kbd>↑</Kbd> <Kbd>↓</Kbd> rồi nhấn <Kbd>Enter</Kbd>). Hàng đó
+   chuyển màu cam và bắt đầu nghe.
+
+2. Bấm hoặc vặn điều khiển bạn muốn dùng. XONE Studio đọc nó giống trình thiết lập (note, CC, CC 14-bit,
+   NRPN, kiểu mã hoá của encoder) và hiện trên hàng kèm chấm cam: đã đổi. Với một cặp (track trước /
+   kế tiếp, hoàn tác / làm lại…), vặn một encoder để đặt cả hai nửa, hoặc bấm một nút rồi tới nút kia.
+   Bấm ô của một nửa để chỉ đổi nửa đó (encoder đang lo cả hai nửa thì khi ấy bỏ cả hai: nó không thể
+   chỉ vặn một chiều). Rời đi trước khi bấm nút thứ hai thì không có gì thay đổi.
+
+3. Bấm **Xong** (<Kbd>Cmd/Ctrl</Kbd>+<Kbd>Enter</Kbd>). Chỉ những chức năng bạn đã đổi mới thay đổi;
+   mọi thứ khác trong profile giữ nguyên.
+
+</Steps>
+
+Nếu điều khiển đó đang làm việc khác, hàng sẽ báo, ví dụ *CC 115 đang làm Play*, và không có gì thay
+đổi cho tới khi bạn bấm **Chuyển sang đây** (chức năng kia mất điều khiển này) hoặc **Huỷ**.
+
+<Shot id="control/controllers-edit-conflict" alt="Hàng Stop đang nghe, với dòng: CC 115 đang làm Play. Chuyển sang đây? cùng hai nút Chuyển sang đây và Huỷ" width={640} />
+
+- **×** trên một hàng xoá nó: không điều khiển nào làm chức năng đó nữa. **↺** trả lại điều khiển nó có
+  lúc mở cửa sổ. <Kbd>Delete</Kbd> xoá hàng đang chọn, <Kbd>Esc</Kbd> dừng nghe.
+- **Lệnh…** ở cuối **Phần thêm** gán bất kỳ lệnh nào trong bảng lệnh vào một nút còn trống: gõ để tìm,
+  nhấn <Kbd>Enter</Kbd>, rồi bấm nút đó.
+- Không chắc một điều khiển làm gì? Vặn hoặc bấm nó khi không có hàng nào đang nghe: hàng của nó sáng
+  lên và cuộn vào tầm nhìn, hoặc dòng dưới cùng báo nó chưa được gán.
+- **Chỉ mục chưa gán** chỉ hiện các chức năng chưa có điều khiển; gán xong một mục thì mục kế tiếp tự
+  bắt đầu nghe.
+- Những điều khiển trong profile mà cửa sổ này không chỉnh (pad, thêm núm) được liệt kê ở **Điều khiển
+  khác** và giữ nguyên.
+
+Đổi một profile đi kèm XONE Studio sẽ lưu **bản sao riêng của bạn** vào thư mục profile, và bản này thay
+profile có sẵn cho bộ điều khiển đó; các message khởi tạo và phản hồi đèn LED được giữ lại. Khi đó cửa sổ
+có thêm **Về lại profile gốc**, nút này xoá bản sao của bạn.
+
+**Học lại từ đầu** đi qua từng chức năng một, như khi thiết lập bộ điều khiển mới, nhưng mỗi bước bắt
+đầu với điều khiển đang gán: bấm **Giữ** (hoặc <Kbd>Enter</Kbd>) để giữ nguyên, hoặc vặn/bấm điều khiển
+khác để thay.
+
+## Thiết lập bộ điều khiển XONE Studio chưa biết
+
+<Shot id="control/controllers-setup" alt="Cửa sổ Thiết lập ở bước 2: dải nhóm phía trên với Núm đang chọn, hình một núm, lời nhắc vặn núm 2, message nhận được gần nhất, và núm 1 đã học là CC 16" width={600} />
+
+<Steps>
+
+1. <At id="cmd:prefs.midi" /> Trong **Cài đặt ▸ MIDI ▸ Bộ điều khiển**, bấm **Thiết lập…** cạnh bộ điều
+   khiển. Sau đó nút đổi thành **Sửa bảng gán…** ([đổi một điều khiển](#đổi-một-điều-khiển)), và
+   **Học lại từ đầu** ở đó đi qua các điều khiển thêm lần nữa.
+
+2. Làm theo yêu cầu của từng bước. Một hình vẽ cho biết loại điều khiển: núm, cần gạt, nút kèm biểu
+   tượng, jog wheel. Vặn núm 1 sang phải rồi sang trái là bước kế tiếp tự tới; bấm Play là bước kế tiếp
+   tới. **Đang nghe** hiện những gì bộ điều khiển gửi ngay khi nhận được. XONE Studio tự tìm ra điều
+   khiển gửi gì: note, CC, CC 14-bit, NRPN hay pitch bend, và kiểu mã hoá nếu là encoder vô tận. Nếu
+   không đoán được kiểu mã hoá, nó hỏi bạn chọn rồi bấm **Kế tiếp**.
+
+3. **Bỏ qua** điều khiển mà bộ điều khiển của bạn không có, hoặc **Hết núm rồi** (cần gạt, nút…) để bỏ
+   qua phần còn lại của một nhóm. **Quay lại** làm lại bước trước, **Thử lại** làm lại bước này. Điều
+   khiển đã thiết lập rồi sẽ bị bỏ qua, và cửa sổ cho biết nó thuộc bước nào.
+
+   Sau núm, cần gạt và transport là các điều khiển track, bank, trang và thiết bị, nhóm **Session** và
+   phần thêm: Hoàn tác / Làm lại, Tempo − / +, Máy đếm nhịp, Lưu, Tap tempo và jog wheel.
+
+   Mỗi cặp hành động ngược nhau (track, bank, trang và thiết bị trước / kế tiếp, tua lùi / tua tới, lên
+   / xuống và trái / phải trong Session, hoàn tác / làm lại, tempo − / +) là một bước, và có thể là một
+   encoder hoặc hai nút: vặn encoder là đặt cả hai nửa (sang phải là kế tiếp, xuống, tới, làm lại, nhanh
+   hơn); bấm một nút thì đó là nửa đầu, rồi cửa sổ hỏi nút còn lại. Nhóm Session còn có phát / dừng clip,
+   dừng track, phát scene và dừng tất cả.
+
+   Các nhóm dọc phía trên cho biết bạn đang ở đâu; bấm một nhóm để tới đó. Mỗi điều khiển đã học hiện
+   thành một ô dưới bước; bấm vào để học lại.
+
+   <Shot id="control/controllers-setup-pair" alt="Một bước cặp trong nhóm Session: hình một encoder và hai nút, kèm lời nhắc vặn encoder để lên xuống các clip hoặc bấm nút Lên" width={600} />
+
+4. Bấm **Xong**. XONE Studio lưu profile vào thư mục profile của bạn và dùng ngay.
+
+</Steps>
+
+Khi cửa sổ đang mở, XONE Studio chỉ nghe bộ điều khiển đó và không phát tiếng gì.
+
+## Chơi Session từ bộ điều khiển
+
+<At id="ui:session" /> Khi đang hiện khung **Session**, jog wheel (trên KeyLab là encoder lớn) đi qua các
+clip của track đang chọn, còn nút track dời vùng chọn sang cùng scene của track kế tiếp hoặc trước đó.
+Một nút phát (ấn encoder trên KeyLab, hoặc nút bạn tự thiết lập) phát clip đang chọn; bấm lần nữa thì
+dừng nó (hoặc rút lại lệnh phát còn đang chờ). Thiết lập… còn học các nút để đi lên, xuống, trái, phải,
+dừng track, phát scene và dừng mọi clip. Trong Arrangement các nút này không làm gì và jog wheel dời con
+trỏ phát.
+
+## Đổi thứ mà một điều khiển điều khiển
+
+<At id="ui:detail.devices" /> Bấm chuột phải vào một điều khiển trên thẻ thiết bị, trong Mixer hoặc một nút
+transport, rồi mở **Bộ điều khiển** (hoặc, nếu điều khiển không có menu riêng, menu mở ra với các mục
+này):
+
+- Dòng đầu nêu điều khiển phần cứng đang điều khiển nó, ví dụ **Knob 4 · Arturia KeyLab Essential 61
+  mk3 (DAW)**, hoặc báo chưa có nút điều khiển nào.
+- **Gỡ** khiến điều khiển phần cứng đó thôi điều khiển riêng tham số này. Trên thiết bị, ô của núm trên
+  trang thành trống; trong Mixer, cần gạt của bank bỏ qua track này; nút transport thì nhả nút phần
+  cứng, để nó tới MIDI Learn như mọi điều khiển khác.
+- **Gắn vào ▸** liệt kê các điều khiển của bộ điều khiển theo tên. Với tham số thiết bị, chọn một núm:
+  tham số chiếm ô của núm đó trên trang hiện tại, còn tham số đang ở đó thì rời đi. Với thứ khác, chọn
+  cần gạt, núm hoặc nút: nó điều khiển thứ này từ nay về sau, bất kể bank nào. Encoder vô tận và dải kênh
+  Mackie Control không có ở đây.
+- **Về mặc định** bỏ thay đổi của bạn (với thiết bị: **Về các trang mặc định của thiết bị này**).
+
+Thay đổi trên thiết bị được lưu thành các trang của thiết bị (bên dưới). Thay đổi điều khiển của một
+track được lưu cùng dự án; thay đổi điều khiển transport hoặc master áp dụng cho mọi dự án, và mỗi dự án
+giữ một bản sao.
+
+## Sửa các trang của thiết bị
+
+<At id="ui:detail.devices" /> Bấm chuột phải vào đầu thiết bị và chọn **Sửa các trang bộ điều khiển…**.
+Cửa sổ liệt kê các trang của thiết bị ở bên trái; thêm, xoá, đổi tên, sắp xếp lại, và chọn tham số của
+thiết bị cho từng núm trong tám núm. Tham số không còn tồn tại (bị đổi tên sau một bản cập nhật) bị gạch
+ngang để bạn thay. **Lưu** áp dụng các trang cho mọi thiết bị cùng loại. **Đặt lại các trang** đưa về
+trang mặc định của XONE Studio.
+
+Các trang đã sửa được lưu cho bạn và lưu cả trong mỗi dự án dùng thiết bị đó, nên dự án mở trên máy khác
+vẫn có đúng các trang ấy. Khi dự án đang mở, trang của dự án được ưu tiên.
+
+## Profile của riêng bạn
+
+Profile là một tệp JSON trong thư mục `controllers` thuộc thư mục dữ liệu của XONE Studio. Trình thiết lập
+và **Sửa bảng gán…** ghi ra tệp này; bạn cũng có thể tự viết hoặc sửa bằng tay, ví dụ để thêm message
+chuyển bàn phím sang chế độ DAW, hoặc phản hồi đèn LED.
+
+```jsonc
+{
+  "format": 1,
+  "id": "me.my-keys",                      // a-z, 0-9, dots and dashes
+  "name": "My Keys",
+  "match": { "portNames": ["^My Keys DAW"] },   // regex on the port name, and/or "identity"
+  "init":    ["9F 0C 7F"],                 // sent on connect (hex)
+  "release": ["9F 0C 00"],                 // sent when XONE Studio lets go
+  "pickup": true,
+  "controls": [
+    { "role": "knob",  "index": 1, "message": "cc", "channel": 16, "number": 21 },
+    { "role": "fader", "index": 1, "message": "cc", "channel": 16, "number": 53 },
+    { "role": "play",  "message": "cc", "channel": 16, "number": 115,
+      "feedback": { "on": "BF 73 7F", "off": "BF 73 00" } }
+  ]
+}
+```
+
+- **role**: `knob`, `fader` (kèm `index` 1–8), `master-fader`, `play`, `stop`, `record`, `loop`,
+  `rewind`, `forward`, `page-next` / `page-prev`, `bank-next` / `bank-prev`, `track-next` /
+  `track-prev`, `mode-device`, `mode-volume`, `mode-pan`, `mode-send`, `jog`, `command`. `pad` và
+  `button` được ghi nhận nhưng vẫn để trống cho việc chơi và MIDI Learn.
+- **command** (với `role: "command"`): lệnh XONE Studio mà nút chạy, theo id, ví dụ `edit.undo`,
+  `edit.redo`, `file.save`, `transport.metronome`, `transport.tapTempo`, `roll.quantize`,
+  `session.toggleSlot`. Lệnh không chạy được lúc đó (không có gì để hoàn tác) thì không làm gì.
+  **roleLeft** cho một encoder lo cả hai nửa của cặp nút (`track-next` với `roleLeft: "track-prev"`;
+  cũng dùng cho bank, trang và `forward` / `rewind`). Thêm **commandLeft** để encoder hay núm chạy lệnh
+  theo hai chiều: `command` chạy một lần mỗi nấc sang phải, `commandLeft` một lần mỗi nấc sang trái
+  (`session.selectDown` / `session.selectUp`).
+- **message**: `cc`, `cc14`, `nrpn`, `note`, `pitchbend`; **channel** 1–16.
+- **encoder** cho núm vô tận: `relative-twos`, `relative-signbit`, `relative-offset` (mặc định
+  `absolute`).
+- **protocol** `"mcu"` hoặc `"hui"` biến cổng thành nguyên một bàn Mackie Control / HUI (không cần
+  `controls`).
+
+Profile của bạn trùng `id` với một profile của XONE Studio sẽ thay profile đó. Sửa xong, bấm **Nạp lại
+profile**.
+
+<Aside>
+Trợ lý AI kết nối qua [MCP](../../preferences/mcp/) có thể liệt kê bộ điều khiển và profile
+(`list_controllers`, `list_controller_profiles`), chọn profile (`set_controller`), nạp lại profile và
+đọc xem núm đang đi theo gì (`get_controller_focus`).
+</Aside>

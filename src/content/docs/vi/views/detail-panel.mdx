@@ -1,0 +1,94 @@
+---
+title: Bảng chi tiết và cửa sổ thiết bị
+description: Bảng dưới khung nhìn — Thiết bị, Mẫu và Clip — cửa sổ riêng của nó cho màn hình thứ hai, và cửa sổ thiết bị cho các chain trong rack.
+sidebar:
+  order: 5
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Editing.cs
+  - src/managed/Nota.App/MainWindow.Detail.cs
+  - src/managed/Nota.App/MainWindow.DetailWindow.cs
+  - src/managed/Nota.App/DetailWindow.cs
+  - src/managed/Nota.App/DeviceWindow.cs
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/MainWindow.Browser.cs
+  - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/ClipEditorView.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="ui:detail" /> Bảng dưới Arrangement hoặc Session hiện chi tiết thứ đang làm.
+Bấm đúp vào chỗ trống ở đầu track để mở **Thiết bị**. Bấm đúp vào tên để đổi tên track. Bấm đúp một clip hoặc một slot Session có clip để mở **Clip**.
+
+Bấm một lần chỉ để chọn, nên bảng không chiếm chỗ của khung nhìn cho tới khi bạn cần.
+Khi đã mở, bảng đi theo lựa chọn: bấm track khác thì nó hiện các thiết bị của track đó; bấm clip khác
+trong lúc đang ở tab **Clip** thì nó hiện clip đó. Muốn mỗi lần bấm đều mở bảng, bật
+**Mở bảng chi tiết khi chọn track hoặc clip** trong
+[Cài đặt ▸ Chỉnh sửa](../../preferences/editing/).
+
+<Shot id="views/detail-panel" alt="Bảng chi tiết hiện track Keys: Pentad và EQ-8" />
+
+## Thiết bị, Mẫu, Clip
+
+<At id="ui:detail.devices" /> Các tab ở góc trên bên trái đổi nội dung bảng hiện — <Kbd>Tab</Kbd> chuyển vòng giữa chúng:
+
+- **Thiết bị** — [chuỗi thiết bị](../../devices/) của track: hiệu ứng MIDI, nhạc cụ và
+  các hiệu ứng, từ trái sang phải. Cuộn ngang khi không vừa.
+- **Mẫu** — lưới step của clip MIDI trên track Drum Rack. Tab này chỉ có trên
+  track Drum Rack.
+- **Clip** — clip đang chọn trong trình sửa clip [MIDI](../../editing/piano-roll/) hoặc
+  [audio](../../editing/audio-clips/).
+
+Mặc định các tab hiện biểu tượng. Muốn hiện chữ, chọn **Cài đặt ▸ Giao diện ▸ Tab của bảng chi tiết ▸ Chữ**.
+
+Kéo mép trên để đổi cỡ bảng. **Mẫu** và **Clip** dùng chung chiều cao đã chọn và nhớ nó qua các lần mở. Bấm đúp vào mép để đưa tab về chiều cao mặc định — mép
+của Browser và mép trên của Mixer gắn cạnh cũng đặt lại theo cách này. **Thiết bị** có chiều cao cố định vừa
+khít các thẻ, nên không đổi cỡ được.
+
+## Bảng gắn ở đâu
+
+Mặc định bảng trải hết chiều ngang cửa sổ, nằm cả dưới Browser. Muốn Browser giữ nguyên chiều cao, chọn
+**Cài đặt ▸ Bố cục ▸ Bảng chi tiết ▸ Ở giữa**: khi đó bảng chỉ nằm dưới Arrangement hoặc Session, và Mixer gắn
+cạnh cũng dời theo. Xem [Bố cục](../../preferences/layout/).
+
+## Trình sửa clip chiếm cả cửa sổ
+
+Ở **Clip** và **Mẫu**, nút phóng to bên phải phần đầu bảng — hoặc <Kbd>⌘ ⇧ F</Kbd>, hoặc
+**Xem ▸ Trình sửa clip chiếm cả cửa sổ** — cho trình sửa toàn bộ cửa sổ: Browser, Arrangement (hoặc Session,
+Modular) và Mixer gắn cạnh thu lại. Cũng nút đó, giờ chỉ vào trong, hoặc cũng phím đó đưa chúng trở lại với
+chiều cao như trước. Chọn một khung nhìn, hiện Mixer hoặc Browser, hay chuyển sang **Thiết bị** cũng trở về
+dạng chia đôi.
+
+Phần đầu ghi tên track và loại track; với track nhạc cụ, nó còn hiện độ trễ mà chuỗi thiết bị thêm vào
+(**PDC**), độ trễ này được XONE Studio tự bù.
+
+Bên phải: **Freeze** và **Live freeze** ([freeze một track](../../basics/tracks/#freeze-track)),
+nút ⧉ và × để đóng bảng. **Xem ▸ Ẩn/hiện bảng chi tiết** ẩn hoặc hiện bảng, theo lựa chọn hiện tại.
+
+## Bảng ở cửa sổ riêng
+
+⧉ đưa bảng ra một cửa sổ riêng — tiện khi có màn hình thứ hai. Cửa sổ đó hiện **trình sửa clip ở trên và chuỗi
+thiết bị ở dưới**, cả hai cùng lúc, có thanh chia ở giữa. Đóng nó thì bảng gắn trở lại dưới khung nhìn.
+
+Công tắc **Thiết bị** trong trình sửa clip của cửa sổ đó ẩn chuỗi thiết bị, để nốt và làn velocity có trọn cửa
+sổ, rồi hiện lại khi bấm lần nữa. Cửa sổ nhớ cài đặt riêng của nó — cũng có trong
+[Cài đặt ▸ Chỉnh sửa](../../preferences/editing/) — tách biệt với bảng gắn cạnh.
+
+## Cửa sổ thiết bị
+
+Thiết bị nằm trong rack — sampler của một pad Drum Rack, synth của một chain trong Instrument Rack, hiệu ứng
+trong chain của Audio Effect Rack hoặc trên một giọng Rhythm — mở ở cửa sổ riêng.
+Thanh tiêu đề của cửa sổ ghi tên thiết bị và tên track, có ô chọn preset, cùng công tắc cỡ **S / L** và công
+tắc tạm tắt nếu thiết bị có; toàn bộ thiết bị nằm bên dưới, với một dòng trạng thái ở đáy.
+
+<Shot id="views/device-window/nota-bass-l" alt="Một cửa sổ thiết bị: Bass mở từ một chain của Instrument Rack" width={560} />
+
+<Aside>
+Các phím transport — <Kbd>Space</Kbd>, <Kbd>Return</Kbd>, <Kbd>⌘ R</Kbd> — và hoàn tác vẫn dùng được khi
+cửa sổ tách rời đang được chọn.
+</Aside>

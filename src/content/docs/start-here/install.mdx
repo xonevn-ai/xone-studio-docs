@@ -1,0 +1,149 @@
+---
+title: Install XONE Studio
+description: Download XONE Studio for macOS, Windows or Linux and open it for the first time.
+sidebar:
+  order: 1
+since: "0.1.0"
+updated: "0.57.1"
+status: done
+sources:
+  - README.md
+  - .github/workflows/xone-packages.yml
+  - src/managed/Nota.App/MainWindow.Updates.cs
+---
+
+import { Aside, Steps, Tabs, TabItem } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+XONE Studio is a free music program for macOS, Windows and Linux, developed by XONE from the open-source
+DAW Nota. Its source code is on [GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop), and every release
+is published on the [releases page](https://github.com/xonevn-ai/Xone-Studio-Desktop/releases).
+
+## Pick your download
+
+| System | File |
+|---|---|
+| **macOS 12 or later**, Apple Silicon (M1 and later) | `XONE-Studio-<version>-arm64.dmg` |
+| **macOS 12 or later**, Intel | `XONE-Studio-<version>-x86_64.dmg` |
+| **Windows 10 / 11**, most PCs | `XONE-Studio-Setup-<version>-x64.exe` |
+| **Windows 11** on ARM | `XONE-Studio-Setup-<version>-arm64.exe` |
+| **Linux**, most PCs | `XONE-Studio-<version>-x86_64.AppImage` |
+| **Linux** on ARM | `XONE-Studio-<version>-aarch64.AppImage` |
+
+<At id="none" /> Not sure which Mac you have? Open the Apple menu ▸ **About This Mac**: "Apple M…" means Apple
+Silicon, "Intel" means Intel.
+
+XONE Studio has its own name, data folder and network ports, so it can be installed next to Nota. The two
+programs don't share settings.
+
+## Install and open
+
+<At id="none" /> A preview build may not carry a paid Apple or Microsoft signature yet. Then your system asks
+you to confirm the first time you open it. This happens once.
+
+<Tabs syncKey="os">
+<TabItem label="macOS">
+
+<Steps>
+
+1. Open the downloaded `.dmg` and drag **XONE Studio** into **Applications**.
+
+2. Open XONE Studio from Applications. If macOS stops it with *"XONE Studio" Not Opened*, click
+   **Done** — not *Move to Trash*.
+
+3. Open **System Settings ▸ Privacy & Security** and scroll down to **Security**. Next to
+   *"XONE Studio" was blocked to protect your Mac*, click **Open Anyway**, confirm with your password
+   or Touch ID, then click **Open Anyway** once more.
+
+</Steps>
+
+From now on XONE Studio opens like any other app.
+
+<Aside type="caution" title="Still won't open, or macOS says XONE Studio “is damaged”?">
+That is the same check with scarier wording — the download isn't broken. Open **Terminal**
+(Applications ▸ Utilities) and run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/XONE Studio.app"
+```
+
+This removes the "downloaded from the internet" mark from XONE Studio only.
+</Aside>
+
+XONE Studio keeps its settings in `~/Library/Application Support/XONE Studio`.
+
+</TabItem>
+<TabItem label="Windows">
+
+<Steps>
+
+1. Run `XONE-Studio-Setup-<version>-x64.exe` (or `-arm64.exe`).
+
+2. If SmartScreen shows *Windows protected your PC*, click **More info ▸ Run anyway**.
+
+3. Follow the installer. XONE Studio appears in the Start menu and installs into
+   `C:\Program Files\XONE Studio`.
+
+</Steps>
+
+XONE Studio keeps its settings in `%APPDATA%\XONE Studio`.
+
+On Windows, XONE Studio can use your interface's **ASIO** driver or **WASAPI exclusive mode** for the lowest
+latency — see [Settings ▸ Audio](../../preferences/audio/) and [Audio troubleshooting](../../reference/audio-troubleshooting/).
+
+</TabItem>
+<TabItem label="Linux">
+
+<Steps>
+
+1. Make the AppImage executable — in a terminal:
+
+   ```bash
+   chmod +x XONE-Studio-*.AppImage
+   ```
+
+   or tick **Allow executing file as program** in the file's Properties ▸ Permissions.
+
+2. Double-click it, or run `./XONE-Studio-<version>-x86_64.AppImage`.
+
+</Steps>
+
+The AppImage runs on any distro with glibc 2.28 or newer — RHEL, Alma and Rocky 8 and 9,
+Debian 10+, Ubuntu 18.10+ and everything younger.
+
+XONE Studio keeps its settings in `~/.config/xone-studio` (or `$XDG_CONFIG_HOME/xone-studio`).
+
+XONE Studio plays through PulseAudio / ALSA and reads MIDI through ALSA.
+
+</TabItem>
+</Tabs>
+
+## Updates
+
+<At id="ui:status.version" /> XONE Studio checks for new versions itself, on every launch and once a day while it runs. When one
+is out, the [start window](../first-launch/) shows a banner and the status bar shows
+**XONE Studio X is available** beside the version number. Click **Update** (in the status bar, click
+the notice first), and XONE Studio downloads it and installs it when you click **Restart now** /
+**Restart to update** (or the next time you quit). After an update, **What's new** shows what changed.
+
+An update is installed only when its release carries a valid XONE signature. A download that doesn't match
+the signed list of files is refused, so nobody can slip a changed installer in between.
+
+<Shot id="start-here/update-notice" alt="The status bar: a new version of XONE Studio is available, beside the version number" />
+
+**Help ▸ Check for updates…** (on macOS also in the **XONE Studio** menu) checks right away and tells
+you when you're up to date. To stop the automatic checks, turn off **Check for updates
+automatically** in [Settings ▸ Updates](../../preferences/updates/).
+
+<Aside>
+A copy that can't replace itself — for example one run straight from the disk image — links
+to the release page instead of updating in place.
+</Aside>
+
+## What's next
+
+- [Quick start in 10 minutes](../quick-start/) — the shortest way from install to your first loop.
+- [First launch](../first-launch/) — the start window, What's new and recovering work.
+- [The main window](../main-window/) — a tour of everything on screen.
+- [Your first track](../first-track/) — from an empty project to an exported WAV.

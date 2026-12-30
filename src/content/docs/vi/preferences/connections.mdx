@@ -1,0 +1,60 @@
+---
+title: "Kết nối"
+description: "Cài đặt ▸ Kết nối — kết nối tài khoản GitHub để gửi giao diện màu của bạn lên kho giao diện màu công khai."
+sidebar:
+  order: 14.5
+updated: "0.62.1"
+since: "0.61.1"
+status: draft
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Connections.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Connection.cs
+  - src/managed/Nota.App/Theme/GitHubThemeRegistry.Submission.cs
+  - src/managed/Nota.Infrastructure/Secrets/SecretStore.cs
+---
+
+import At from '@components/At.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<At id="cmd:prefs.connections" /> **Kết nối** liên kết tài khoản GitHub với XONE Studio để bạn
+[gửi giao diện màu](../appearance/#gửi-giao-diện-màu-lên-kho) lên kho giao diện màu công khai.
+Xem và cài giao diện màu trong [Tải về ▸ Giao diện màu](../downloads/#giao-diện-màu) không cần kết nối.
+
+## Kết nối GitHub
+
+<Steps>
+
+1. <At id="cmd:prefs.connections" /> Bấm **Kết nối GitHub**. XONE Studio hiện một mã ngắn cạnh các nút **Sao chép**, **Mở GitHub** và **Huỷ**.
+
+2. Bấm **Sao chép**, rồi **Mở GitHub**; đăng nhập nếu GitHub yêu cầu, và dán mã vào. GitHub hỏi bạn có cho phép
+   truy cập kho công khai không: XONE Studio cần quyền này để fork kho và mở pull request
+   từ tài khoản của bạn.
+
+3. Quay lại XONE Studio, trang hiện **Đã kết nối với tài khoản** cùng tên đăng nhập GitHub của bạn.
+
+</Steps>
+
+**Ngắt kết nối** quên tài khoản. Nếu bạn từ chối trên GitHub hoặc mã hết hạn, trang hiện
+**Yêu cầu cấp quyền GitHub bị từ chối hoặc đã hết hạn.**; bấm **Kết nối GitHub** để làm lại.
+
+XONE Studio nhớ kết nối cho tới khi bạn bấm **Ngắt kết nối**. Nó lưu kết nối trong kho mật khẩu của
+hệ thống, không bao giờ trong tệp cài đặt:
+
+| Hệ điều hành | Nơi lưu |
+|---|---|
+| Windows | Credential Manager ▸ Windows Credentials, với tên `XONE Studio:github` |
+| macOS | Login keychain, với tên `XONE Studio` |
+| Linux | Secret Service (GNOME Keyring, KWallet) qua `secret-tool` |
+
+Khi mở Kết nối sau khi khởi động lại, XONE Studio kiểm tra kết nối đã lưu với GitHub
+(**Đang kiểm tra kết nối GitHub…**). Nếu bạn đã thu hồi quyền trên GitHub, XONE Studio quên kết nối và hiện lại
+**Kết nối GitHub**.
+
+<Aside>
+Trên Linux không có `secret-tool`, XONE Studio không có chỗ an toàn để lưu kết nối, nên kết nối chỉ kéo dài
+trong phiên làm việc; trang sẽ báo điều này. Để thu hồi hẳn quyền truy cập của XONE Studio, dùng **Settings ▸ Applications**
+trên GitHub.
+</Aside>
+
+Nếu trang hiện **Bản dựng này không đăng nhập GitHub được.**, bản XONE Studio của bạn được dựng
+mà không có id ứng dụng GitHub (ví dụ bản dựng của nhà phát triển trên máy). Tải về vẫn chạy bình thường.

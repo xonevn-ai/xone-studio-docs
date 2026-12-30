@@ -1,0 +1,79 @@
+---
+title: "Compressor"
+description: "Compressor năm chất âm, knee mềm, dò peak / RMS / tự động, look-ahead, range, release tự động, trộn song song và sidechain có filter."
+sidebar:
+  order: 4
+updated: "0.57.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
+  - src/native/nota.engine/modules/devices/src/effects/compressor/Compressor.h
+  - src/managed/Nota.App/DeviceCards/Bodies/CompressorDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Compressor làm tín hiệu đều lại: hạ phần vượt ngưỡng, rồi đẩy kết quả to lên lại. Dùng để
+kết dính một bus trống, san đều giọng hát, hay làm pad "thở" theo tiếng kick.
+
+<Shot id="devices/audio-effects/compressor/card" alt="Compressor, thẻ Curve với đường truyền đạt và lịch sử mức giảm gain" />
+
+**Bố cục:** ba đồ thị ở giữa — **Curve** (bên cạnh là **Threshold**, **Ratio** và **Knee**,
+bên dưới là chất âm), **Motion** (bên cạnh là **Attack**, **Release** và **Hold**) và
+**Sidechain** (bên cạnh là **HP**, **LP** và **Q**) — cùng một bảng bên phải đổi theo thẻ:
+**Dynamics** (bộ dò, Range, mức đầu ra, Auto gain, Stereo link), **Timing**
+(Auto-release, look-ahead, bộ dò đang chạy chế độ nào) và **key** (External, Listen, nguồn,
+điểm lấy tín hiệu, SC Gain). Dưới bảng, ở mọi thẻ, là **Dry/Wet** và **Makeup**. Công tắc **S / L**
+trên thanh tiêu đề thu thẻ về cỡ **S**: đường cong nằm trên chất âm, cùng **Threshold**,
+**Ratio**, **Release** và **Dry/Wet**.
+
+## Curve
+
+<At id="ui:device.audio-effects.compressor" /> Đường truyền đạt và lịch sử mức giảm gain. **Kéo đường cong** để đặt threshold và ratio.
+
+## Motion
+
+<Shot id="devices/audio-effects/compressor/motion" alt="Compressor, thẻ Motion" />
+
+Envelope giảm gain được vẽ chồng lên tín hiệu vào, để **thấy** attack và release làm việc
+thay vì đoán.
+
+## Sidechain
+
+<Shot id="devices/audio-effects/compressor/sidechain" alt="Compressor, thẻ Sidechain với các filter của key" />
+
+Thứ bộ dò lắng nghe: **Internal** (chính track này) hoặc **External key** (một track khác, chọn
+làm nguồn sidechain của thiết bị, lấy **Pre** hoặc **Post** cần gạt). Menu key còn liệt kê các pad của
+Drum Rack, các chain của Instrument Rack và các giọng của Rhythm dưới track của chúng — lấy key
+từ một trong số đó thì chỉ riêng nó điều khiển compressor; khi ấy **Listen** sẽ ghi, chẳng hạn, *Drums · Kick pre*. Phổ của key vẽ bên dưới
+các filter của nó — kéo tay nắm **HP** và **LP**; **Q** định hình cả hai. **Listen** cho nghe chính key.
+
+## Dynamics và đầu ra
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Thresh** · **Ratio** · **Knee** | Bắt đầu từ đâu, nén mạnh cỡ nào, vào nén từ từ cỡ nào |
+| **Attack** · **Hold** · **Release** | Kẹp nhanh cỡ nào, giữ bao lâu, nhả ra sao — release **Auto** tự theo chất liệu |
+| **Detect** | **Peak**, **RMS** hoặc **Auto** |
+| **Lookahead** | Phản ứng trước khi đỉnh tới; độ trễ được bù tự động |
+| **Range** | Mức giảm tối đa mà nó từng áp |
+| **Char** | Năm chất âm: **Clean**, **Glue**, **Punch**, **Opto**, **FET** |
+| **Makeup** · **Auto gain** | Gain sau khi nén, đặt tay hoặc tự động |
+| **Mix** | Dry / wet — nén song song chỉ bằng một núm |
+| **Stereo link** | Một gain chung cho cả hai kênh, hoặc mỗi kênh tự nén riêng |
+
+## Preset
+
+31 preset có sẵn: trống (**Drum Glue**, **Drum Punch**, **Snare Punch**, **Kick Tighten**, **Room
+Smash**, **Overheads Tame**, **Hat Smooth**), bus và master (**Bus Glue**, **Bus Parallel**, **Mix
+Bus Gentle**, **Master Leveler**, **Brick Limit**, **Peak Catcher**), giọng hát (**Vocal Opto**, **Vocal
+Leveler**, **Vocal Presence**, **Rap Vocal**, **De-Esser**), nhạc cụ (**Bass Even**, **Bass
+Pluck**, **Acoustic Guitar**, **Guitar Sustain**, **Piano Smooth**, **Pad Breathe**) và ducking
+(**Kick Duck**, **EDM Pump**, **Gentle Duck**, **Voice-over Duck**, **Bass Under Kick**).
+
+## Mẹo
+
+- <At id="ui:device.audio-effects.compressor" /> **Sidechain pump:** External key lấy từ kick, attack nhanh, release tuỳ tai — hoặc bắt đầu từ
+  **EDM Pump**. Kick nằm trong Drum Rack? Chọn đúng pad của nó (**Drums ▸ Kick**) thay vì cả bộ trống.
+- **Trống song song:** ratio thật nặng với **Mix** khoảng 40 %.

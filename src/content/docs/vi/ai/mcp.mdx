@@ -1,0 +1,163 @@
+---
+title: "AI điều khiển qua MCP"
+description: "Cho một trợ lý AI như Claude làm việc trong dự án đang mở qua máy chủ MCP có sẵn của XONE Studio — track, nốt, thiết bị, Session, mix, xuất và hơn thế."
+sidebar:
+  order: 3
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Mcp.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.Mcp/Tools/ProjectTools.cs
+  - src/managed/Nota.Mcp/Tools/ExportTools.cs
+  - src/managed/Nota.Mcp/Tools/ThemeTools.cs
+  - src/managed/Nota.Mcp/McpToolsets.cs
+  - src/managed/Nota.Mcp/Tools/PluginTools.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Steps, Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio có sẵn một **máy chủ MCP** (Model Context Protocol). Khi bật, một trợ lý AI — Claude
+Desktop hoặc Claude Code — đọc và sửa được dự án đang mở trong XONE Studio: thêm track, viết nốt, dựng
+thiết bị, tạo scene trong Session, mix và xuất. Mọi thay đổi của nó hiện ngay trên màn hình và đi qua
+Hoàn tác, như thao tác của chính bạn.
+
+## Bật máy chủ
+
+<Steps>
+
+1. <At id="cmd:prefs.mcp" /> [**Cài đặt ▸ AI điều khiển (MCP)**](../../preferences/mcp/) ▸ **Bật máy chủ MCP (cho AI điều khiển XONE Studio)**. Mặc định
+   tuỳ chọn này tắt.
+
+2. **Sao chép cấu hình** chép sẵn một mục máy chủ; thêm mục đó (hoặc địa chỉ URL) làm máy chủ MCP trong Claude
+   Desktop hoặc Claude Code.
+
+3. Nhờ trợ lý làm việc trên dự án.
+
+</Steps>
+
+<Shot id="preferences/mcp" alt="Cài đặt ▸ AI điều khiển (MCP)" />
+
+Máy chủ chỉ nghe trên chính máy tính của bạn (`127.0.0.1`, mặc định cổng 3910) — không gì trên mạng
+chạm tới được. Nó đòi mỗi client một mã truy cập, có sẵn trong cấu hình đã chép, và từ chối mọi yêu cầu
+đến từ một trang web. Nếu đã cài client từ trước XONE Studio 0.1.0, hãy chép lại cấu hình.
+
+## Chọn công cụ client được thấy
+
+Mặc định, client MCP bên ngoài thấy mọi công cụ có sẵn. Muốn tập trung vào mix và plug-in, đóng XONE Studio rồi mở lại từ terminal với tuỳ chọn này:
+
+```text
+Nota.App.exe --mcp-toolsets=mixer,plugins
+```
+
+Trên Windows, chương trình là `Nota.App.exe` trong `C:\Program Files\XONE Studio`; trên macOS nó nằm trong `/Applications/XONE Studio.app`. Tuỳ chọn này không bật máy chủ. Việc đó vẫn do **Cài đặt ▸ AI điều khiển (MCP)** quyết định.
+
+Lựa chọn nào cũng kèm `core`: tổng quan dự án, transport, hoàn tác và làm lại. Chỉ muốn những công cụ đó thì dùng `--mcp-toolsets=core`. Các nhóm khác là `project`, `arrangement`, `session`, `devices`, `instruments`, `library`, `controllers`, `export`, `ai`, `settings` và `scripting`. Nhóm scripting còn cần bật tính năng này trong XONE Studio.
+
+Ghi một danh sách duy nhất, ngăn bằng dấu phẩy. Tên rỗng hoặc tên lạ làm máy chủ không khởi động. Mở lại không kèm tuỳ chọn để trả về danh sách đầy đủ. Việc này không ảnh hưởng Trợ lý có sẵn. Ngay cả `core` cũng thay đổi được dự án.
+
+## Xem và sửa một plug-in
+
+Khi có nhóm `plugins`, nhờ client gọi `get_plugin_params` với `details` đặt là `true`. Dùng `deviceIndex` là `-1` cho nhạc cụ. Với một insert, dùng chỉ số của nó. Kết quả có chữ hiển thị, nhóm và cho biết có sửa nút đó theo tên được không.
+
+Ví dụ, các đối số sau xin bốn nút đầu tiên trong nhóm `macros` của nhạc cụ trên track 2, khi plug-in đó có nhóm này:
+
+```json
+{"trackId":2,"deviceIndex":-1,"category":"macros","offset":0,"limit":4,"details":true}
+```
+
+Đặt `offset` là 4 để lấy trang kế. Lọc diễn ra trước khi chia trang. `limit` không bắt buộc, nhận từ 1 đến 256. Không có các tuỳ chọn này thì vẫn nhận được trọn danh sách tham số.
+
+Với nút có đánh dấu `namedEdit`, gọi `set_plugin_param` với đúng tên nút trong `control` và `value` đã chuẩn hoá từ 0 đến 1. Nếu không, dùng `paramIndex` lấy từ chỉ số trả về. Chỉ đưa một cách chọn. XONE Studio kiểm tra mã và nhãn hiện tại trước khi sửa theo tên. Nút không có đánh dấu này thì sửa theo chỉ số.
+
+## AI làm được gì
+
+- **Transport và dự án** — phát, dừng, tempo, loại nhịp, loop, máy đếm nhịp, ảnh chụp toàn bộ
+  dự án, các đoạn của Arrangement (`list_sections` và `set_sections` có cờ `automatic`
+  cho tên dạng "Section N"), và lịch sử phiên bản (liệt kê, lưu kèm ghi chú, chuyển, đặt tên
+  và gắn sao).
+- **Track và mixer** — thêm và bỏ track, âm lượng, pan, mute, solo, group, send và return,
+  đồng hồ mức.
+- **Nốt và clip** — clip MIDI, nốt và đường điều khiển của chúng (pedal ngân, bánh xe, mọi
+  CC), làn và điểm automation — kể cả làn bộ điều khiển MIDI; làn nào bạn đã giành điều khiển
+  bằng tay, và trả chúng lại cho phần phát.
+- **Thiết bị** — nhạc cụ, hiệu ứng và hiệu ứng MIDI theo loại, tham số, preset (của nhà sản xuất
+  và của bạn), rack và chain của chúng, zone và macro, pad của Drum Rack, pattern của Rhythm.
+- **Plug-in** — liệt kê, thêm, mở trình chỉnh, đọc và ghi tham số và trạng thái.
+- **Session** — toàn bộ phần phát clip: ô, clip, scene, phát, follow action, thu.
+- **Sample** — tìm trong thư viện theo loại, tempo, tông và tên, tìm âm thanh giống, nạp sample.
+- **Tính năng AI** — Tách stem và Chuyển sang MIDI trên một clip.
+- **Xuất** — master hoặc stem ra WAV, FLAC hay MP3 (`format`, `bitrateKbps` cho MP3,
+  `startBeat` để bắt đầu render muộn hơn trong bài).
+- **MIDI** — liệt kê đầu vào và làm việc với các gán MIDI Learn.
+- **Giao diện màu** — đọc, kiểm tra, xem trước, lưu và khoác giao diện màu, để trợ lý cùng bạn thiết kế
+  một bộ. Xem [Thiết kế giao diện màu](#thiết-kế-giao-diện-màu).
+
+- **Skill** — ghi chú về thiết bị, plug-in, thể loại và cách làm việc (`list_skills`, `search_skills`,
+  `get_skill`), và skill mới từ kho skill. Xem
+  [Cài đặt do agent yêu cầu](#cài-đặt-do-agent-yêu-cầu).
+
+<Aside>
+Có những việc vẫn là của bạn: AI không xoá được phiên bản hay cài model, và mọi thứ nó xin cài
+đều chờ bạn đồng ý.
+</Aside>
+
+## Cài đặt do agent yêu cầu
+
+Agent có thể nhờ XONE Studio cài hoặc gỡ skill từ
+[kho skill](../../preferences/downloads/#skill), plug-in từ
+[cửa hàng plug-in](../../plugins/get-plugins/) và [gói sample](../../library/sample-packs/).
+Chính XONE Studio hỏi bạn, bất kể client MCP tự cho phép gì: mỗi yêu cầu một cửa sổ, liệt kê
+từng mục kèm loại, dung lượng tải, giấy phép và nguồn, mỗi mục một ô đánh dấu.
+
+- **Cho phép** chỉ cài các mục đã đánh dấu, tiến độ hiện như trong Cài đặt ▸ Tải về; **Từ chối**
+  hoặc đóng cửa sổ thì không cài gì. Agent được báo từng mục: đã cài, bị từ chối, đã huỷ
+  hay không cài được.
+- Cài plug-in xong, XONE Studio quét lại thư mục plug-in của cửa hàng, nên agent thêm được
+  plug-in vào track ngay.
+- Chỉ dùng các cửa hàng của chính XONE Studio. Với plug-in mà cửa hàng không có — mọi plug-in thương mại —
+  agent lấy đường dẫn của hãng từ skill của plug-in đó, nếu bạn có skill ấy, và không tải
+  gì về.
+- Nếu yêu cầu thứ hai đến khi cửa sổ đang mở, nó chờ tới lượt.
+
+## Thiết kế giao diện màu
+
+<At id="cmd:prefs.mcp" /> Đưa trợ lý một bảng màu — vài màu, không khí của một bức ảnh, "như bàn mixer cũ" — và nó
+biến bảng màu đó thành một [giao diện màu riêng của bạn](../../preferences/appearance/#giao-diện-màu-của-riêng-bạn), kiểm tra
+xem có còn dễ đọc không và cho bạn xem trước khi màn hình thay đổi gì.
+
+<Steps>
+
+1. Nó đọc một giao diện màu có sẵn làm mẫu (`get_theme`), công dụng của từng màu
+   (`get_theme_catalogue`), và các phông chữ đã cài trên máy (`list_system_fonts`).
+
+2. Nó viết bản của mình và kiểm tra (`validate_theme`): mọi lỗi kèm khoá liên quan, và mọi
+   cảnh báo về độ dễ đọc kèm độ tương phản đo được.
+
+3. Nó render ảnh xem trước (`preview_theme`): mỗi phần của XONE Studio một ảnh — cả cửa sổ,
+   thanh trên cùng, Arrangement, mixer, một rack thiết bị, piano roll, Browser,
+   Cài đặt, một menu và một hộp thoại — từ một dự án mẫu cố định, vẽ ngoài màn hình. Cửa sổ của bạn không
+   đổi. Mặc định các ảnh dùng [màu nhấn](../../preferences/appearance/#màu-nhấn) của bạn,
+   đúng như giao diện màu thật sẽ dùng; nó có thể xin dùng màu nhấn riêng của giao diện màu thay vào đó.
+
+4. Khi bạn muốn xem thật, nó khoác thử (`try_on_theme`): XONE Studio dùng giao diện màu đó
+   mà không lưu, cho đến khi nó gỡ ra (`revert_try_on`), bạn chọn một giao diện màu trong Cài đặt, hoặc
+   XONE Studio khởi động lại.
+
+5. Nó lưu giao diện màu vào thư mục giao diện màu của bạn (`save_theme`) — thẻ hiện ngay trong
+   Giao diện — và khoác lên (`apply_theme`), y như khi bạn bấm vào thẻ.
+
+</Steps>
+
+Trợ lý không ghi đè được giao diện màu có sẵn, và chỉ thay một giao diện màu của bạn khi nó nói
+rõ. Nó còn liệt kê được các giao diện màu của bạn (`list_themes`) kèm những tệp không nạp được và lý do,
+để giúp sửa một giao diện màu bạn tự viết tay. Định dạng tệp có ở
+[Tệp giao diện màu](../../reference/theme-files/).
+
+Trợ lý cũng chuyển được [kiểu dáng](../../preferences/appearance/#kiểu-classic) (`set_look`:
+`new` hoặc `classic`), y như công tắc trong Giao diện. Nó render được ảnh xem trước ở kiểu dáng
+nào cũng được (`preview_theme` với `look`) và đọc một giao diện màu có sẵn ở màu kiểu cổ điển (`get_theme`
+với `look: classic`) làm điểm khởi đầu cho một giao diện màu cổ điển của riêng bạn. `list_themes` cho nó biết
+bạn đang dùng kiểu dáng nào.

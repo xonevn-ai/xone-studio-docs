@@ -1,0 +1,98 @@
+---
+title: Dự án và lưu
+description: Dự án .nota là gì, lưu và mở, thư mục dự án, khôi phục sau khi sập và thoát khi còn thay đổi chưa lưu.
+sidebar:
+  order: 1
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.Infrastructure/Persistence/ProjectTemplate.cs
+  - src/managed/Nota.App/MainWindow.Files.cs
+  - src/managed/Nota.App/MainWindow.Recovery.cs
+  - src/managed/Nota.App/SaveChangesWindow.cs
+  - src/managed/Nota.App/MainWindow.MidiImport.cs
+  - src/managed/Nota.App/MainWindow.MissingPlugins.cs
+  - src/managed/Nota.Infrastructure/Persistence/BundleContent.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+## Một dự án là một thư mục
+
+Dự án XONE Studio là một thư mục có tên kết thúc bằng `.nota`. Mọi thứ dự án cần đều nằm
+bên trong: Arrangement và Session, cài đặt của mọi thiết bị, trạng thái plug-in, và
+**bản sao của toàn bộ audio mà dự án dùng**. Di chuyển, nén lại gửi đi, hay sao lưu nó như một khối,
+không thiếu thứ gì. Đừng đụng vào nội dung bên trong — XONE Studio tự quản lý.
+
+Audio giống hệt nhau chỉ lưu một lần, và mỗi lần lưu chỉ ghi phần đã đổi, nên lưu vẫn nhanh
+kể cả với dự án đầy sample.
+
+## Mới, mở, lưu
+
+| Lệnh | Phím | |
+|---|---|---|
+| **Tệp ▸ Mới** | <Kbd>⌘ N</Kbd> | Một [dự án mới](#dự-án-mới), sẵn sàng để chơi. |
+| **Tệp ▸ Mở…** | <Kbd>⌘ O</Kbd> | Mở một dự án `.nota`. |
+| **Tệp ▸ Lưu** | <Kbd>⌘ S</Kbd> | Lưu; lần đầu thì chọn tên và nơi lưu. Mỗi lần lưu cũng ghi lại một [phiên bản](../version-history/). |
+| **Tệp ▸ Lưu thành…** | <Kbd>⌘ ⇧ S</Kbd> | Lưu dưới tên mới. Lịch sử phiên bản đi theo. |
+| **Tệp ▸ Lưu phiên bản kèm ghi chú…** | <Kbd>⌥ ⌘ S</Kbd> | Lưu và ghi lại điều đã đổi. |
+
+<At id="ui:browser.tab.projects" /> Bạn cũng có thể mở dự án từ danh sách gần đây của [cửa sổ khởi động](../../start-here/first-launch/)
+hoặc từ thẻ **Dự án** của Browser, nơi liệt kê thư mục dự án — **Documents ▸
+Nota Projects** trừ khi bạn chọn thư mục khác trong [Cài đặt ▸ Thư viện](../../preferences/library/).
+**Mở**, **Lưu thành** và bảng tạo dự án mới cũng bắt đầu ở thư mục đó.
+
+## Dự án mới
+
+Dự án mới — và dự án XONE Studio mở sẵn khi tắt cửa sổ khởi động — không trống rỗng. Nó
+có một track nhạc cụ với **Volt** và một clip trống dài một ô nhịp, một track audio, và hai
+track return: **Reverb** với Reverb và **Delay** với Delay, cả hai đặt **Wet
+Only**. Chơi ngay được, hoặc vặn [send](../tracks/#định-tuyến) của một track lên để thêm không gian hay
+tiếng vọng. Đây là các track bình thường: đổi tên, thay đổi hay xoá tuỳ ý. Dự án mới
+được coi là chưa thay đổi và không có gì để hoàn tác, nên bạn đóng được mà không bị hỏi lưu.
+
+## Đưa chất liệu vào
+
+- **Tệp ▸ Nhập audio…** đặt các tệp audio lên một track mới. Nó mở ở thư mục bạn nhập
+  lần trước — lần đầu là thư mục sample mặc định.
+- Kéo tệp audio hoặc `.mid` từ Finder / Explorer hay thẻ **Tệp** của Browser thả vào
+  Arrangement. Tệp MIDI rơi vào track nhạc cụ bạn thả lên, mỗi phần một clip;
+  các phần dư được thêm track mới bên dưới. Thả lên một ô của Session thì cả tệp thành một clip.
+
+Audio được chép vào dự án khi bạn lưu, nên tệp gốc có thể bị di chuyển hay
+biến mất sau đó.
+
+## Plug-in bị thiếu
+
+Nếu dự án dùng plug-in chưa cài trên máy này, XONE Studio vẫn mở nó và
+cho biết plug-in nào bị thiếu. Mỗi plug-in vẫn giữ vị trí, cài đặt và automation trong dự án, và thẻ của nó
+báo là chưa cài; âm thanh đi xuyên qua nó. Lưu vẫn giữ tất cả. Khi [kho plug-in Nota](../../plugins/get-plugins/) có chúng,
+XONE Studio đề nghị cài và mở lại dự án, để các thiết bị trở lại với cài đặt
+đã lưu.
+
+## Thoát khi còn thay đổi chưa lưu
+
+Thoát — **Tệp ▸ Thoát** hoặc <Kbd>⌘ Q</Kbd> (trên macOS là **XONE Studio ▸ Thoát XONE Studio**) — hay đóng một
+dự án còn thay đổi sẽ hỏi trước, và cho biết các thay đổi đã chưa lưu bao lâu:
+
+<Shot id="basics/unsaved-dialog" alt="Hộp thoại thay đổi chưa lưu: Không lưu, Huỷ, Lưu" width={420} />
+
+**Lưu** (hoặc <Kbd>Return</Kbd>) lưu ngay rồi đóng; **Không lưu** bỏ
+các thay đổi; **Huỷ** (hoặc <Kbd>Esc</Kbd>) quay lại dự án.
+
+## Khôi phục sau khi sập
+
+Trong lúc bạn làm việc, XONE Studio giữ một bản sao khôi phục của dự án đang mở ở chế độ nền. Nếu XONE Studio
+dừng bất ngờ, lần mở tiếp theo sẽ đề nghị **Khôi phục** phần việc đó hoặc **Bỏ** nó — xem
+[Lần mở đầu tiên](../../start-here/first-launch/#nếu-xone-studio-không-đóng-đúng-cách).
+
+XONE Studio cũng giữ mọi thứ dự án cần khi tệp đang vắng mặt — tệp âm thanh, cài đặt thiết bị, track
+đã freeze. Xem [An toàn khi gặp sự cố và khôi phục](../crash-safety/).
+
+<Aside type="caution">
+Bản sao khôi phục là lưới an toàn, không thay được việc lưu. Hãy lưu thường xuyên — mỗi lần lưu cũng
+là một phiên bản bạn có thể quay lại.
+</Aside>

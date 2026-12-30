@@ -1,0 +1,76 @@
+---
+title: "Prism"
+description: "Xử lý động ba dải — nén phía trên và expand hoặc nâng phía dưới một threshold ở từng dải, có crossover, sidechain theo dải, lookahead, auto makeup và mix giữ đúng pha."
+sidebar:
+  order: 21
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/prism/Prism.h
+  - src/managed/Nota.App/DeviceCards/Bodies/PrismDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Prism chia âm thanh thành **Low**, **Mid** và **High** rồi xử lý động từng dải riêng: ghìm dải trầm mà
+không đụng tới vocal, nâng các chi tiết nhỏ của dải cao, dán một bus lại với nhau, nén ép tất cả hướng
+lên.
+
+<Shot id="devices/audio-effects/prism/card" alt="Prism, tab Bands với phổ và các crossover" />
+
+**Bố cục:** phần giữa có ba tab — **Bands** (phổ có các crossover, nằm trên một hàng cho mỗi dải),
+**Band detail** (đường truyền của dải đang chọn và các núm phía trên / phía dưới ngưỡng; các chip dải
+nằm trên thanh tab) và **Time** (vệt detector nằm trên attack và release của từng dải) — cùng một bảng
+bên phải đổi theo tab: **Gain reduction** (số dải, các đồng hồ, Solo, Peak hold), tầng đầu ra (Auto
+makeup, GR, boost và mức của dải đang chọn, Soft clip) và **Detector** (Peak / RMS, Lookahead,
+sidechain, Listen). Bên dưới, ở mọi tab, là **Amount**, **Dry/Wet** và **Output**. Công tắc **S / L**
+trên đầu thẻ thu gọn thẻ về **S**: phổ nằm trên số dải, cùng **Amount**, **Dry/Wet** và **Output**.
+
+Các dải có màu riêng: **Low** màu ô liu, **Mid** màu mực trung tính, **High** màu xanh mòng két.
+
+## Các dải
+
+<At id="ui:device.audio-effects.prism" /> Phổ có hai **crossover** — kéo chúng để dời. Chọn 3 dải, 2 (Low + Mid) hoặc 1 (toàn dải).
+Các crossover thẳng pha, nên các dải cộng lại vẫn phẳng.
+
+## Chi tiết dải
+
+<Shot id="devices/audio-effects/prism/band-detail" alt="Prism, tab Band detail với đường truyền" />
+
+Mỗi dải có hai bộ xử lý — kéo các điểm threshold của chúng trên đường truyền:
+
+| Bộ xử lý | Tác dụng |
+|---|---|
+| **Above** | Nén phần vượt quá threshold của nó — ratio 1:1 tới ∞:1, knee mềm |
+| **Below** | Dưới một threshold thứ hai: expand hướng xuống (ratio > 1) hoặc nâng hướng lên (ratio < 1), trong ± **Floor** dB |
+
+Mỗi bộ có **Attack** và **Release** (Above có auto release), cùng **Gain** của dải. **Solo** một dải để
+nghe riêng nó.
+
+## Thời gian
+
+<Shot id="devices/audio-effects/prism/time" alt="Prism, tab Time" />
+
+Mức đầu vào và mức detector của từng dải theo thời gian, để bạn thấy phần xử lý động đang phản ứng với
+cái gì.
+
+## Chung và đầu ra
+
+| Núm | Tác dụng |
+|---|---|
+| **Amount** | Co giãn mọi ratio — 0 % là tắt xử lý động |
+| **Detect** | Peak hoặc RMS |
+| **Lookahead** | Phản ứng trước khi peak tới; tự động bù độ trễ |
+| **Auto makeup** | Bù lại mức bị mất do nén |
+| **Mix** | Trộn song song với tín hiệu dry, giữ đúng pha |
+| **Output** · soft clip | Gain đầu ra, và bộ soft clip ở −0.3 dBFS |
+
+Sidechain từ một track khác được chia theo cùng các dải, để mỗi dải được kích theo đúng dải tương ứng
+của key; **Listen** cho bạn nghe key.
+
+## Preset
+
+12 preset có sẵn: **Bus Glue**, **Upward Squash**, **Noise Floor Cleanup**, **Single-Band Leveler**,
+**Parallel Crush**, **Low-End Tamer**, **Gentle Master**, **Air Lift**, **Vocal Control**, **De-Esser**,
+**Drum Punch** và **Two-Band Bass**.

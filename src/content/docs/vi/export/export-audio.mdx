@@ -1,0 +1,45 @@
+---
+title: "Xuất audio"
+description: "Render cả bài, đoạn loop hoặc một đoạn tuỳ chọn ra WAV, FLAC hoặc MP3 — tần số lấy mẫu, độ sâu bit hoặc bitrate, chuẩn hoá true peak, dither, đuôi vang và stem."
+sidebar:
+  order: 1
+updated: "0.51.2"
+status: done
+sources:
+  - src/managed/Nota.App/ExportWindow.cs
+  - src/managed/Nota.Infrastructure/Audio/AudioExporter.cs
+  - src/native/nota.engine/modules/c_abi/src/nota_encoder.cpp
+  - src/native/nota.engine/modules/engine/src/render/RenderMainAudio.cpp
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+
+**Tệp ▸ Xuất audio…** (<Kbd>⌘ ⇧ E</Kbd>) render dự án ra một tệp âm thanh: WAV, FLAC hoặc
+MP3.
+
+<Shot id="export/export-window" alt="Cửa sổ Xuất audio" width={280} />
+
+| Tuỳ chọn | Tác dụng |
+|---|---|
+| **Dải** | **Loop** (đoạn loop), **Cả bài**, hoặc **Tuỳ chỉnh**: gõ điểm đầu và điểm cuối dạng ô nhịp.phách.móc kép, đếm từ 1 như trên thanh transport (`5` hoặc `5.1` là đầu ô nhịp 5, `5.3` là phách thứ ba của nó). Bản xuất dừng ở điểm cuối, nên `1` tới `5` là bốn ô nhịp. Điểm cuối phải sau điểm đầu; khi chưa đúng, nút Xuất vẫn tắt |
+| **Định dạng** | **WAV** (không nén), **FLAC** (nén không mất dữ liệu, cỡ khoảng một nửa WAV) hoặc **MP3** (nhẹ, dễ chia sẻ) |
+| **Tần số lấy mẫu** | 44 100, 48 000 hoặc 96 000 Hz — MP3 không có 96 000 (định dạng này tối đa 48 000) |
+| **Độ sâu bit** | WAV: 16-bit, 24-bit hoặc 32-bit float · FLAC: 16-bit hoặc 24-bit |
+| **Chất lượng** | Chỉ MP3: bitrate cố định 128–320 kbps, mặc định 320 |
+| **Chuẩn hoá −1 dBTP** | Đưa true peak (đỉnh giữa các mẫu) lớn nhất về −1 dBTP — đo chính xác trên bản render, nên không bao giờ vượt |
+| **Dither** | Dither TPDF, chỉ có với WAV và FLAC 16-bit |
+| **Thêm 1 ô nhịp cho đuôi vang** | Cho reverb và delay ngân hết sau điểm cuối |
+| **Xuất stem** | Mỗi track một tệp (sau fader), theo định dạng đã chọn, thay cho bản mix |
+
+Trước khi bắt đầu, cửa sổ ước tính số tệp và dung lượng — con số đổi theo
+định dạng. Việc render chạy offline và chính xác từng bit; có cửa sổ tiến độ. FLAC không mất dữ liệu:
+tệp giải mã ra giống hệt bản render. MP3 có mất dữ liệu và có vài mili giây đệm của codec ở
+đầu tệp — trình phát đọc được tag gapless sẽ tự bù.
+
+Khi bật **Xuất stem** và chuẩn hoá, mọi stem dùng chung một mức gain lấy từ bản mix đầy đủ, nên
+cộng lại vẫn ra đúng bản mix ở −1 dBTP.
+
+Với mục tiêu độ lớn (−14 LUFS cho nền tảng nghe trực tuyến, v.v.), hãy master bằng
+[Ceiling](../../devices/audio-effects/ceiling/) hoặc [Level](../../devices/audio-effects/level/)
+trước khi xuất.

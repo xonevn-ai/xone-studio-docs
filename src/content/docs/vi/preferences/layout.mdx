@@ -1,0 +1,33 @@
+---
+title: "Bố cục"
+description: "Cài đặt ▸ Bố cục — nơi bảng chi tiết neo vào, tiêu đề track nằm bên nào và bảng bên của trình sửa clip nằm bên nào, kèm hình xem trước cửa sổ trực tiếp."
+sidebar:
+  order: 10.2
+since: "0.63.1"
+updated: "0.63.1"
+status: draft
+sources:
+  - src/managed/Nota.App/Features/Preferences/LayoutSection.cs
+  - src/managed/Nota.App/Features/Preferences/LayoutPreview.cs
+  - src/managed/Nota.App/Shell/BodyLayout.cs
+  - src/managed/Nota.Presentation/Preferences/LayoutViewModel.cs
+---
+
+Bố cục quyết định các bảng của cửa sổ chính nằm ở đâu. Trên cùng, một hình vẽ nhỏ của
+cửa sổ — Browser, Arrangement hoặc Session cùng tiêu đề track, bảng chi tiết và
+vùng bên — đổi theo lựa chọn ngay khi bạn chọn. Trỏ vào một mục thì phần
+cửa sổ mà nó dời sẽ sáng lên.
+
+Mỗi lựa chọn là một hàng thẻ; bấm vào một thẻ, hoặc chuyển qua lại bằng phím mũi tên. Mọi
+lựa chọn áp dụng ngay, không cần khởi động lại, và được nhớ cho mọi dự án.
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Bảng chi tiết** | **Dưới cùng** (mặc định) — [bảng chi tiết](../../views/detail-panel/) trải hết chiều rộng cửa sổ, nằm dưới cả Browser. **Ở giữa** — nó chỉ nằm dưới Arrangement hoặc Session, còn Browser trải hết chiều cao bên cạnh. [Mixer](../../views/mixer/) đang neo sẽ di chuyển theo bảng chi tiết |
+| **Tiêu đề track** | **Trái** hoặc **Phải** — danh sách track nằm bên nào của Arrangement và Session. **Phải** cho trục thời gian bắt đầu ở mép trái, sát Browser. Công tắc này cũng có ở **Xem ▸ Đầu track nằm bên phải** |
+| **Bảng của trình sửa clip** | **Trái** (mặc định) hoặc **Phải** — bảng bên và thanh đoạn của [trình sửa clip](../../editing/piano-roll/#trình-sửa-clip) nằm bên nào. Trình sửa đang mở dời theo ngay |
+
+Dù đặt ở đâu, vùng bên chứa Trợ lý và Script vẫn giữ cột cao hết cửa sổ
+ở bên phải, bảng vẫn có thể phủ kín cửa sổ hoặc chuyển sang [cửa sổ
+riêng](../../views/detail-panel/#bảng-ở-cửa-sổ-riêng), và chiều cao của nó được giữ khi bạn
+chuyển.

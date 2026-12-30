@@ -1,0 +1,79 @@
+---
+title: "MIDI Learn"
+description: "Gán bất kỳ núm, cần gạt, pad hay nút nào, trên bộ điều khiển MIDI, tay cầm hay điện thoại, vào gần như mọi điều khiển trong XONE Studio, rồi sửa các gán trong bảng Gán MIDI."
+sidebar:
+  order: 2
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/MidiLearn.cs
+  - src/managed/Nota.App/MidiLearnOverlay.cs
+  - src/managed/Nota.App/MidiLearnService.cs
+  - src/managed/Nota.App/MidiMapView.cs
+  - src/managed/Nota.App/SessionView.Grid.cs
+  - src/managed/Nota.Application/Editing/SessionLaunchKey.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+MIDI Learn nối một điều khiển vật lý với một điều khiển trên màn hình: vặn núm trên bộ điều khiển là
+filter trong XONE Studio chạy theo.
+
+## Gán một điều khiển
+
+<Steps>
+
+1. <At id="ui:transport.midi-learn" /> Bấm **MIDI** trên thanh transport. Mọi thứ gán được đều sáng lên.
+
+2. Bấm vào điều khiển trong XONE Studio bạn muốn chỉnh: núm, cần gạt, công tắc, macro…
+
+3. Vặn núm hoặc gạt cần trên bộ điều khiển (hoặc bấm pad, nút tay cầm, hay chỉnh một điều khiển trên
+   điện thoại). Thế là đã gán; điều khiển đã gán giữ viền xanh lá.
+
+4. Gán thêm nếu muốn, rồi bấm **MIDI** lần nữa để kết thúc.
+
+</Steps>
+
+## Gán được những gì
+
+Mọi tham số của nhạc cụ, hiệu ứng và hiệu ứng MIDI có sẵn (kể cả công tắc, envelope và filter), tham số
+plug-in, âm lượng track, pan, mute, solo và [Cue](../../views/mixer/#cue-bản-mix-của-riêng-bạn), master và mức
+Cue, transport, macro của rack, mute và solo của các chain trong rack và pad của Drum Rack, cùng các nút
+phát clip và scene của [Session](../../views/session/).
+
+Nguồn có thể là **CC**, **nốt MIDI**, nút, cần analog hay cò của **tay cầm** (macOS), hoặc một điều khiển
+trên điện thoại chạy [XONE Studio Remote](../nota-remote/), tất cả trong một bảng.
+
+- **Nút hoặc nốt** là kiểu nhấn-nhả: bấm một lần thì lật công tắc một lần, còn với điều khiển liên tục
+  thì giữ ở đỉnh tầm cho tới khi nhả.
+- **Núm, cần gạt, cần analog hoặc cò** điều khiển một điều khiển liên tục trên suốt hành trình, và lật
+  công tắc khi đi qua nửa chừng.
+
+## Clip và scene trong Session
+
+<At id="ui:transport.midi-learn" /> Khi bật MIDI Learn, các nút phát trên lưới [Session](../../views/session/)
+sáng lên: **▶** của mỗi clip, nút dừng / thu của ô trống, và **▶** của mỗi scene. Bấm một nút, rồi đánh
+một pad, một phím hoặc một nút. Từ đó pad làm đúng việc của cú bấm vào nút ấy, dù Session có đang hiện
+hay không:
+
+- **clip** phát theo quantize của nó, với velocity của pad (nhân theo mức velocity của clip); nhả pad
+  thì clip **Gate** hoặc **Repeat** dừng;
+- **ô trống** thu trên track đang bật sẵn thu, nếu không thì dừng track (khi ô có nút dừng);
+- ô **đang thu** dừng lượt thu của nó;
+- **scene** phát cả hàng của nó.
+
+Mỗi gán thuộc về một vị trí trên lưới (một track và một hàng), giống pad trên lưới pad: dời hay chèn
+scene thì nó phát thứ đang nằm ở hàng đó. Bảng Gán MIDI ghi là **Launch · Bass · Scene 2** (hoặc
+**Launch · Scene 2** với scene).
+
+## Bảng Gán MIDI
+
+<Shot id="control/midi-map-tab" alt="Tab Gán MIDI của Browser" width={300} />
+
+Tab **Gán MIDI** của Browser liệt kê mọi gán: điều khiển, nguồn của nó (`CC 74 · ch1`, `Note 36 ·
+ch10`, `Pad · Left stick ↑↓`, `Phone · XY X`), **khoảng** đầu ra sửa được, **Đảo chiều** và nút xoá.
+Các gán được lưu cùng dự án.
+Phím Cue của track được ghi là **Cue**, như **Mute** của track, còn cần gạt của dải Cue là
+**Mức Cue**.

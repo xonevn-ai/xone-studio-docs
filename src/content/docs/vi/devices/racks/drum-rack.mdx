@@ -1,0 +1,83 @@
+---
+title: "Drum Rack"
+description: "Pad cho trống và one-shot — tối đa 64 pad trong bốn bank, mỗi pad có sample hoặc nhạc cụ và hiệu ứng riêng, nhóm choke, mixer, macro cho kit và 25 kit có sẵn."
+sidebar:
+  order: 2
+updated: "0.58.1"
+status: done
+sources:
+  - src/managed/Nota.App/DeviceCards/SidechainSourcePicker.cs
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/DrumRack.h
+  - src/managed/Nota.App/DeviceCards/Rack/RackCardView.Drum.cs
+  - src/managed/Nota.App/DeviceCards/Rack/MacroPanel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Drum Rack phát một âm thanh khác nhau trên mỗi pad. Nạp one-shot hoặc nhạc cụ lên các pad, cho mỗi
+pad hiệu ứng riêng, và soạn nhịp bằng piano roll hoặc lưới step **Mẫu**.
+
+<Shot id="devices/racks/drum-rack/card" alt="Drum Rack với kit Volta: lưới pad và pad đang chọn" />
+
+## Kit
+
+**Ô chọn kit** ở đầu thẻ nạp ngay tại chỗ một trong **25 kit có sẵn**, và hiện tên kit rack đang
+giữ: *Volta*, *Kompakt*, *Micron*, *Linnwood*, *Atelier*, *Cellar*, *Neon*, *Foundry*, *Terra*,
+*Aether*, *Brass Room*, *Breakline*, *Bunker*, *Pixel*, *Velvet*, *Circuit*, *Yard*, *Byte*,
+*Lagoon*, *Titan*, *Shuffle*, *Mirrorball*, *Pit*, *Hyper* và *Crate* — từ analog ấm và PCM thập
+niên 80 tới break jungle, log drum amapiano và bộ gõ giao hưởng.
+
+Mỗi kit có 16 pad theo bản đồ General MIDI (nốt 36–51), các hi-hat choke lẫn nhau, swing và humanize
+riêng, hiệu ứng trên pad (bão hoà cho kick, reverb cho snare và clap, delay cho hat) và macro riêng.
+Âm thanh được tổng hợp ở lần khởi động đầu, và hiện trong thẻ **Tệp** của Browser ở mục **Kit**, sẵn
+sàng kéo đi bất cứ đâu.
+
+## Pad
+
+<At id="ui:device.racks.drum-rack" /> Lưới 4 × 4, pad 1 ở góc dưới bên trái như trên máy thật, trong các bank **C1**–**C4** (mỗi bank 16 nốt, tối đa 64 pad).
+
+- **Bấm** vào một pad để phát và chọn nó. Pad đang kêu sáng lên bằng màu của nó.
+- Pad có sample không loop sẽ phát trọn tiếng gõ, dù nốt ngắn đến đâu: đó là one-shot. Bật loop
+  của sample, hoặc nạp một nhạc cụ, thì pad dừng khi nốt kết thúc.
+- Bấm vào pad chỉ phát rack này, kể cả khi một track khác đang bật sẵn thu.
+- **Thả** sample lên một pad để nạp (nhiều sample sẽ lấp các pad kế tiếp); pad trống còn cho chọn
+  nhạc cụ. Thả sample lên pad đã có sample thì chỉ thay âm thanh: mức, pan, send, choke và hiệu ứng
+  của pad vẫn giữ. Một pad phát Sampler, một synth tích hợp hoặc
+  [Mosaic](../../instruments/mosaic/).
+- **Bấm chuột phải** vào một pad để đổi tên, đặt nhóm **choke**, mở chain của nó hoặc gỡ nó.
+- **Fold** ẩn các pad trống. **Swing** và **Humanize** tạo cảm giác nhịp cho kit.
+- <Kbd>⌘ Z</Kbd> hoàn tác một lần thả (nhiều sample thả cùng lúc là một bước), một lần đổi tên, đổi
+  nốt và các chỉnh sửa trên chain của pad.
+
+Bảng **Pad** bên phải sửa pad đang chọn: one-shot của nó kèm con trỏ phát, **Volume**, **Pan**,
+**Tune**, **Decay**, nhóm **choke** (các pad cùng nhóm ngắt tiếng nhau — hat mở và hat đóng), và
+trình sửa nhạc cụ của pad.
+
+## Mixer, Chain và Macro
+
+<Shot id="devices/racks/drum-rack/mixer" alt="Drum Rack, khung Mixer" />
+
+- **Mixer** — các pad đã nạp của bank thành từng hàng: volume, pan, mute, solo, choke.
+- **Chain** — chuỗi thiết bị của pad đang chọn: nhạc cụ và các hiệu ứng riêng của nó.
+- **Macro** — tám [macro](../macros/) của kit, gán vào điều khiển của pad, nhạc cụ của pad và hiệu
+  ứng của các pad.
+
+<Shot id="devices/racks/drum-rack/macro" alt="Drum Rack, khung Macro" />
+
+## Soạn nhịp
+
+<At id="ui:device.racks.drum-rack" /> Drum Rack cũng có thể nằm trong một chain của [Instrument Rack](../instrument-rack/#mosaic-và-drum-rack-làm-chain),
+khi đó thẻ của nó mở trong một cửa sổ.
+
+Bấm đúp clip và dùng thẻ **Mẫu** trong bảng chi tiết để có lưới step mỗi pad một hàng — hoặc piano
+roll, nơi mỗi pad là một nốt. Bật [Fold](../../../editing/piano-roll/#fold) ở đó là piano roll chỉ
+hiện các pad, mỗi pad một hàng có tên. Audio clip kéo từ Arrangement sẽ rơi vào pad trống kế tiếp.
+
+## Sidechain từ một pad
+
+Thiết bị trên track khác có thể lấy tín hiệu kích từ một pad duy nhất: trong ô chọn nguồn sidechain
+của nó, chọn pad nằm dưới track này. **Pre** lấy tiếng gõ thô của pad, trước hiệu ứng và decay;
+**Post** lấy sau hiệu ứng, decay, mức và pan. Tín hiệu kích vẫn bám pad đó khi bạn thêm, gỡ hay đổi
+tên pad, và pad đang mute vẫn điều khiển được nó — một "ghost kick" nén bass mà không ai nghe thấy.

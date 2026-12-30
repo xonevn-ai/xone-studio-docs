@@ -1,0 +1,63 @@
+---
+title: Câu hỏi thường gặp
+description: Trả lời ngắn cho những câu người mới dùng XONE Studio hay hỏi nhất — giá, Nota, dự án, plug-in, tiếng Việt, quyền riêng tư.
+sidebar:
+  order: 4
+since: "0.1.0"
+status: done
+---
+
+import At from '@components/At.astro';
+
+## XONE Studio có miễn phí không?
+
+<At id="none" /> Có. XONE Studio miễn phí, và mã nguồn mở theo giấy phép AGPL-3.0 trên
+[GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop). Tên và logo XONE là nhãn hiệu của XONE.
+
+## XONE Studio liên quan gì tới Nota?
+
+<At id="none" /> XONE Studio do XONE phát triển từ DAW mã nguồn mở Nota. Nó có tên, biểu tượng, thư mục dữ liệu,
+kênh cập nhật và giao diện tiếng Việt riêng; danh sách đầy đủ ở [XONE Studio khác gì](../../start-here/whats-different/).
+Có thể cài cả hai trên cùng một máy tính mà không dùng chung cài đặt.
+
+## Mở được dự án làm bằng Nota không?
+
+<At id="none" /> Được. Dự án và preset chạy được ở cả hai chương trình; thiết bị có sẵn chỉ hiện tên ngắn hơn trong
+XONE Studio (Volt thay vì Nota Volt).
+
+## Chạy được trên hệ điều hành nào?
+
+<At id="none" /> macOS 12 trở lên (Apple Silicon và Intel), Windows 10 và 11 (x64 và ARM), và Linux có glibc 2.28 trở
+lên (x64 và ARM). Xem [Cài XONE Studio](../../start-here/install/).
+
+## Dùng được plug-in VST của tôi không?
+
+<At id="none" /> Được: VST3, VST2 và, trên macOS, Audio Units. Xem [Plug-in](../../plugins/). Nếu dự án cần một plug-in bạn
+không có, XONE Studio giữ chỗ và cài đặt của nó cho tới khi bạn cài plug-in đó.
+
+## Chuyển giao diện sang tiếng Việt thế nào?
+
+<At id="cmd:prefs.language" /> Chọn **Tiếng Việt** trong **Cài đặt ▸ Ngôn ngữ**, rồi khởi động lại. Tiếng Việt có sẵn, không cần tải. Tên thiết bị và
+tên nút điều khiển giữ tiếng Anh.
+
+## Dự án và cài đặt của tôi nằm ở đâu?
+
+<At id="none" /> Dự án là các thư mục có đuôi `.nota`, mặc định nằm trong `~/Documents/Nota Projects`. Cài đặt nằm ở
+`%APPDATA%\XONE Studio` (Windows), `~/Library/Application Support/XONE Studio` (macOS) hoặc
+`~/.config/xone-studio` (Linux). Xem [Dự án và lưu](../../basics/projects/).
+
+## Ứng dụng bị sập thì có mất bài không?
+
+<At id="none" /> Hiếm khi mất nhiều. Cứ khoảng 30 giây lại có một bản sao khôi phục, và phần thu được ghi xuống đĩa ngay khi bạn chơi. Xem
+[An toàn khi sập và khôi phục](../../basics/crash-safety/).
+
+## XONE Studio có gửi nhạc của tôi đi đâu không?
+
+<At id="none" /> Không. Dự án của bạn nằm trên máy tính của bạn. XONE Studio lên mạng để kiểm tra bản cập nhật (có thể tắt
+trong [Cài đặt ▸ Cập nhật](../../preferences/updates/)) và khi bạn tự tải ngôn ngữ, plug-in, gói
+sample, giao diện màu hoặc model AI. Máy chủ MCP và điều khiển bằng điện thoại tắt cho tới khi bạn bật lên.
+
+## Báo lỗi ở đâu?
+
+<At id="none" /> Mở một issue trên [GitHub](https://github.com/xonevn-ai/Xone-Studio-Desktop/issues/new). Đính kèm tệp nhật ký khi
+có thể — [Khắc phục sự cố](../troubleshooting/) cho biết tệp đó nằm ở đâu.

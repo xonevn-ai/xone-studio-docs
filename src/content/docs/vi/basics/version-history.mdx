@@ -1,0 +1,78 @@
+---
+title: Lịch sử phiên bản
+description: Mỗi lần lưu giữ một phiên bản của dự án. Quay lại phiên bản nào cũng được, mở một phiên bản thành bản sao, đặt tên, gắn sao và dọn dẹp.
+sidebar:
+  order: 2
+since: "0.43.1"
+updated: "0.59.1"
+status: done
+sources:
+  - src/managed/Nota.App/HistoryView.cs
+  - src/managed/Nota.App/MainWindow.History.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Mỗi lần bạn lưu, XONE Studio giữ một phiên bản của dự án ngay bên trong nó. Không gì bị ghi đè:
+bạn quay lại được bài hát của một giờ hay một tuần trước, hoặc thử một ý tưởng táo bạo vì biết
+bản cũ chỉ cách một cú bấm.
+
+## Thẻ Lịch sử
+
+<At id="ui:browser.tab.history" /> Mở thẻ **Lịch sử** trong Browser (biểu tượng đồng hồ ở cuối thanh dọc). Các phiên bản
+được liệt kê mới nhất trước, nối với nhau bằng một đường; chấm cam đánh dấu phiên bản dự án đang ở.
+
+<Shot id="basics/history-tab" alt="Thẻ Lịch sử với bốn phiên bản: Hook and texture, Tempo 120 → 124, Added Keys, First beat" width={300} />
+
+Mỗi phiên bản tự mô tả bằng điều đã đổi — "Added Keys", "Tempo 120.00 → 124.00" — nên
+danh sách đọc được mà không cần ghi chú. Phiên bản có ghi chú hoặc tên thì hiện cái đó. Bộ
+đếm ở trên cùng cho biết có bao nhiêu phiên bản và chúng chiếm bao nhiêu dung lượng.
+
+## Lưu phiên bản
+
+- **Tệp ▸ Lưu** (<Kbd>⌘ S</Kbd>) — ghi lại một phiên bản.
+- **Tệp ▸ Lưu phiên bản kèm ghi chú…** (<Kbd>⌥ ⌘ S</Kbd>) — hỏi *Phiên bản này thay đổi
+  gì?* và giữ câu trả lời của bạn cùng phiên bản.
+
+Các phiên bản dùng chung audio, nên mỗi phiên bản chỉ tốn phần nó thêm vào. **Lưu thành** mang toàn bộ
+lịch sử sang dự án mới.
+
+## Quay lại
+
+<At id="ui:browser.tab.history" /> Bấm vào một phiên bản để xem chi tiết, rồi:
+
+- **Chuyển** — dự án quay về phiên bản đó. Nếu còn thay đổi chưa lưu, XONE Studio
+  đề nghị lưu chúng thành một phiên bản mới trước, để không mất gì.
+- **Mở bản sao** — mở phiên bản đó thành một dự án mới riêng và để nguyên dự án này.
+
+Lưu sau khi chuyển về một phiên bản cũ hơn sẽ mở ra một **nhánh**: các phiên bản mới hơn vẫn còn, và
+cây cho thấy chỗ các ngả tách ra.
+
+## Tên, ghi chú và sao
+
+<At id="ui:browser.tab.history" /> Bấm chuột phải vào một phiên bản để có **Đặt tên…**, **Thêm ghi chú…**, **Gắn sao** và **Xoá phiên bản…**. Gắn sao
+cho những phiên bản quan trọng — bản mix đã gửi đi, lượt thu ai cũng thích. Nút ☆ ở đầu
+thẻ khi đó chỉ liệt kê các phiên bản gắn sao, mới nhất trước; bấm lần nữa để xem cả cây.
+
+Không xoá được phiên bản dự án đang ở; hãy chuyển sang phiên bản khác trước.
+
+## Dọn dẹp
+
+Để xoá nhiều phiên bản một lúc, hãy chọn chúng: <Kbd>⌘</Kbd>-bấm (<Kbd>Ctrl</Kbd>-bấm trên
+Windows và Linux) thêm một phiên bản vào vùng chọn, <Kbd>⇧</Kbd>-bấm chọn một dải liền. Dòng cuối
+khi đó cho biết bao nhiêu phiên bản đang được chọn và chúng được lưu khi nào; **Xoá N phiên bản…** ở đó, hoặc
+trong menu chuột phải, xoá chúng sau một lần xác nhận. Phiên bản dự án đang ở
+không bao giờ bị xoá: nó ở lại, và dòng cuối sẽ nói vậy.
+
+Menu ở đầu thẻ xoá mọi phiên bản **chưa đặt tên** một lúc, giữ lại những phiên bản bạn
+đã đặt tên. Muốn ngừng ghi phiên bản hẳn, hãy tắt **Lưu lịch sử phiên bản của từng
+dự án** trong [Cài đặt ▸ Thư viện](../../preferences/library/) — XONE Studio cảnh báo trước, vì việc đó
+xoá lịch sử hiện có.
+
+<Aside>
+Dự án được lưu bằng XONE Studio mới hơn sẽ hiện các phiên bản mới hơn của nó, nhưng bạn cần cập nhật mới mở được
+chúng.
+</Aside>

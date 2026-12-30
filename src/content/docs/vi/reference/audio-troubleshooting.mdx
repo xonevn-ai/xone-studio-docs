@@ -1,0 +1,75 @@
+---
+title: Khắc phục sự cố âm thanh
+description: Không có tiếng, rè, độ trễ và mất card âm thanh — cần kiểm tra gì trên Windows (WASAPI, ASIO) và trên macOS (Core Audio).
+sidebar:
+  order: 3
+since: "0.1.0"
+status: done
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="none" /> Phần lớn sự cố âm thanh đến từ ba cài đặt: thiết bị XONE Studio phát ra, hệ thống âm thanh
+nó dùng, và cỡ bộ đệm. Trang này đi qua từng thứ theo hệ điều hành. Danh sách chung nằm ở
+[Khắc phục sự cố](../troubleshooting/).
+
+## Kiểm tra đầu tiên trên mọi hệ điều hành
+
+1. <At id="cmd:prefs.outputs" /> Mở **Cài đặt ▸ Đầu ra** và bấm **Phát âm thử**. Nếu không nghe thấy âm 440 Hz,
+   **Đầu ra** đang sai hoặc âm lượng hệ thống đang bị vặn nhỏ.
+2. Nếu nghe được âm thử mà không nghe được nhạc, hãy tìm track đang mute, track đang solo hoặc **Master** để quá nhỏ.
+3. <At id="cmd:prefs.audio" /> Mở **Cài đặt ▸ Âm thanh** và đọc **Độ trễ**. Nó cho biết bộ đệm tương ứng bao nhiêu mili giây.
+4. Nhìn thanh trạng thái: nó hiện tần số lấy mẫu và bộ đệm thực sự đang chạy, ví dụ
+   **48 kHz · 256**. Bấm vào đó để chọn cỡ bộ đệm khác trong lúc bài đang phát.
+
+## Windows: WASAPI hay ASIO
+
+**Hệ thống âm thanh** trong Cài đặt ▸ Âm thanh dùng để chọn giữa hai loại.
+
+| | WASAPI | ASIO |
+|---|---|---|
+| Là gì | Hệ thống âm thanh của chính Windows, chạy với mọi card âm thanh | Driver đi kèm card âm thanh của bạn |
+| Độ trễ | Bình thường; thấp nhất khi bật **Chế độ độc quyền** | Thấp nhất và ổn định nhất |
+| Chương trình khác | Vẫn phát tiếp, trừ ở Chế độ độc quyền | Tuỳ driver |
+| Cỡ bộ đệm | Đặt trong XONE Studio | Đặt trong bảng điều khiển riêng của driver (**Cài đặt driver…**) |
+
+- Khi chưa cài driver ASIO nào, lựa chọn ASIO bị mờ đi. Hãy cài driver của card âm thanh, hoặc một
+  driver chung như FlexASIO.
+- Nếu driver ASIO bị thiếu, đang bận ở chương trình khác hoặc ngừng phản hồi, XONE Studio chuyển sang WASAPI
+  trên thiết bị mặc định của hệ thống và thanh trạng thái ghi lý do. **Thử lại** quay lại driver khi nó
+  rảnh.
+- Ở **Chế độ độc quyền**, các chương trình khác im tiếng khi XONE Studio đang phát — đóng tab trình duyệt hay trình
+  phát video đang giữ thiết bị, hoặc tắt Chế độ độc quyền.
+- Audio thu được dời sớm lên đúng bằng độ trễ driver ASIO báo, để lượt thu khớp với phần bạn
+  chơi theo. Với WASAPI, việc bù này chưa được làm.
+
+## macOS: Core Audio
+
+- **Đầu ra** trong Cài đặt ▸ Đầu ra nên là card âm thanh hoặc tai nghe của bạn, còn **Đầu vào** là
+  micro của bạn. **Mặc định của hệ thống** theo lựa chọn trong cài đặt âm thanh của macOS.
+- Tai nghe Bluetooth (AirPods và loại khác) dùng được, nhưng độ trễ cao: hãy dùng tai nghe có dây hoặc
+  card âm thanh khi thu.
+- Nếu card âm thanh mặc định của hệ thống đổi, tần số lấy mẫu của card đổi, hoặc card bạn đã chọn được cắm
+  lại, XONE Studio đi theo và phát tiếp từ đúng chỗ đó. Trong lúc đang thu, nó chờ tới khi
+  thu xong.
+- Lượt thu được dời lùi theo độ trễ riêng của thiết bị âm thanh, nên phần thu chồng khớp nhịp.
+
+## Tiếng rè và ngắt tiếng
+
+- Tăng **Cỡ bộ đệm** trong Cài đặt ▸ Âm thanh — 256 hoặc 512 khi mix, 128 khi thu.
+- Chạy **Kiểm tra CPU** trong mục **Thử** trong lúc dự án đang phát; nó báo mức trung bình, mức đỉnh và mọi lần ngắt tiếng.
+- [Freeze](../../basics/tracks/#freeze-track) các track nặng, tắt oversampling và dùng ít giọng unison hơn.
+- Trên laptop, cắm sạc và chọn chế độ nguồn hiệu năng cao.
+- Nếu thanh trạng thái cảnh báo ổ đĩa quá chậm trong lúc thu, hãy thu vào ổ nhanh hơn hoặc còn trống nhiều hơn.
+
+## Card âm thanh bị rút ra
+
+Nếu micro bị rút ra trong lúc thu, việc thu kết thúc, giữ lại mọi thứ tới thời điểm đó
+và ghi lý do. Nếu đầu ra bạn đang phát biến mất, một thông báo cho biết XONE Studio đang phát ra
+thiết bị nào.
+
+<Aside>
+Việc nhận biết card âm thanh bị mất hoặc thay đổi đã hoàn thiện trên macOS. Trên Windows (trừ khi dùng ASIO) và trên Linux
+thì chưa phát hiện được: hãy chọn lại thiết bị trong Cài đặt sau khi cắm lại.
+</Aside>

@@ -1,0 +1,75 @@
+---
+title: "Valve"
+description: "Amp guitar — bảy kiểu amp từ Clean tới Heavy cùng một amp Bass, tone stack, năm loại thùng loa với mic, khoảng cách và vị trí, bộ cắt dải, noise gate và dry / wet."
+sidebar:
+  order: 8
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/amp/Amp.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ValveDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Valve là amp kèm thùng loa: cắm thẳng guitar hoặc bass vào, hoặc dùng để thêm độ sạn cho keys, vocal
+và trống.
+
+<Shot id="devices/audio-effects/valve/card" alt="Valve, tab Amp với đáp tuyến của tone stack" />
+
+**Đường tín hiệu:** lọc trước → **Bright** → preamp (oversampling) → tone stack → **Deep** → thùng loa →
+low / high cut → bù mức → đầu ra → gate → mix.
+
+**Bố cục:** phần giữa có ba đồ thị — **Amp** (tone stack; **Middle** và **Mid freq** nằm cạnh, model
+và oversampling nằm dưới), **Cab** (thùng loa; **Distance** và **Axis** nằm cạnh, loại thùng, mic và
+vị trí nằm dưới) và **Harmonics** (kéo để chỉnh **Gain**, Even only nằm dưới) — cùng một bảng bên phải
+đổi theo tab: **Tone** (Bass, Treble, Presence, Bright, Deep), **Cabinet** (bật, low cut và high cut)
+và **Output** (tự bù mức, các số đo, noise gate). Dưới đó, ở mọi tab, là **Gain**, **Dry/Wet** và
+**Output**. Công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**: tone stack trên model, cùng
+**Gain**, **Bass**, **Treble** và **Dry/Wet**.
+
+## Amp
+
+| Núm | Tác dụng |
+|---|---|
+| Model | **Clean**, **Boost**, **Blues**, **Rock**, **Lead**, **Heavy**, **Bass** |
+| **Gain** | Mức đẩy preamp |
+| **Bass** · **Middle** · **Treble** · **Presence** | Tone stack; **Mid freq** dời tần số của dải giữa |
+| **Bright** · **Deep** | Công tắc thêm dải cao và thêm dải trầm |
+| **Even only** | Preamp chỉ tạo hài âm bậc chẵn — ấm thay vì sạn |
+
+Đồ thị cho thấy đáp tuyến của tone stack so với đường phẳng.
+
+## Cab
+
+<Shot id="devices/audio-effects/valve/cab" alt="Valve, tab Cab với đáp tuyến của thùng loa" />
+
+| Núm | Tác dụng |
+|---|---|
+| Cabinet | **Match** (theo model), **1×12 Open**, **2×12 Combo**, **4×12 Closed**, **1×15 Bass** |
+| Mic | **Dyn** (dynamic), **Cond** (condenser) hoặc **Ribbon** |
+| **Distance** · **Axis** · vị trí | Mic đặt xa bao nhiêu, thẳng trục hay lệch trục, ở **Cap** hay ở **Edge** của loa |
+| **Low cut** · **High cut** | Cắt bớt hai đầu dải tần của thùng loa |
+
+Đồ thị cho thấy đáp tuyến của thùng loa này so với mic đặt thẳng trục ở cap.
+
+## Harmonics
+
+<Shot id="devices/audio-effects/valve/harmonics" alt="Valve, tab Harmonics" />
+
+Các hài âm mà preamp đang thêm vào lúc này — xem Gain và model thay đổi chất tiếng ra sao.
+
+## Đầu ra
+
+**Output**, **Mix** (dry / wet), **Auto comp** (giữ mức ổn định khi Gain thay đổi), **Gate** (kích theo
+đầu vào, để chặn tiếng xì giữa các nốt), **Oversampling**, và bật / tắt thùng loa.
+
+## Preset
+
+31 preset có sẵn: clean (**Clean Combo**, **Jazz Box**, **Glassy Clean**, **Funk Snap**, **Country
+Twang**), blues (**Blues Breakup**, **Edge of Breakup**, **Texas Blues**, **Smooth Blues Lead**,
+**Even Warmth**), rock (**Rock Crunch**, **Classic Stack**, **Arena Rhythm**, **Indie Jangle**,
+**Garage Fuzz**), lead (**Lead Sustain**, **Singing Lead**, **Shred Lead**), heavy (**Heavy Chug**,
+**Modern Metal**, **Doom Sludge**, **Djent Tight**), bass (**Bass Amp**, **Bass Growl**, **Bass DI
+Clean**, **Bass Drive Blend**) và ngoài guitar (**Lo-Fi Radio Amp**, **Keys Grit**, **Vocal Tube
+Color**, **Drum Crunch**, **Parallel Grind**).

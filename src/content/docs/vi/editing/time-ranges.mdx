@@ -1,0 +1,49 @@
+---
+title: Đoạn thời gian
+description: Chọn một quãng thời gian trên nhiều track và làm gì với nó — nhân đôi đoạn thời gian, chèn khoảng lặng, tách, gộp, đặt loop.
+sidebar:
+  order: 5
+since: "0.50.1"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/ArrangementView.LaneControl.cs
+  - src/managed/Nota.App/ArrangementView.Sections.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Một **đoạn thời gian** là một quãng của bài trên một hay nhiều track — không phải nguyên clip, mà là
+"ô nhịp 9 tới 17". Đây là cách sắp xếp lại cấu trúc bài hát.
+
+## Chọn một đoạn
+
+- <Kbd>⇧</Kbd>-kéo trong các làn Arrangement — có thể bắt đầu kéo trên một clip, trên chỗ
+  trống, hoặc bên dưới track cuối cùng.
+  Hai mép bám lưới (giữ <Kbd>⌥</Kbd> để đặt tự do).
+- Bấm chuột phải vào một đoạn bài ▸ **Chọn đoạn** để chọn nó thành một đoạn thời gian trên mọi track.
+
+## Thao tác trên đoạn
+
+| Lệnh | Phím | Tác dụng |
+|---|---|---|
+| <At id="ui:arrangement" /> **Nhân đôi đoạn thời gian** | <Kbd>⌘ ⇧ D</Kbd> | Chèn một bản sao của đoạn ngay sau nó. Mọi thứ phía sau — trên mọi track, kể cả automation — dời sang phải; clip nằm vắt qua điểm chèn bị cắt. Bấm lại để lặp bản sao. |
+| **Chèn khoảng lặng** | <Kbd>⌘ ⇧ I</Kbd> | Mở một khoảng trống dài bằng đoạn tại điểm đầu của nó, đẩy mọi thứ từ đó sang phải. |
+| **Nhân đôi** | <Kbd>⌘ D</Kbd> | Sao chép nội dung của đoạn trên các track đang chọn ngay sau nó. Không có gì dời đi để nhường chỗ. |
+| **Tách** | <Kbd>⌘ E</Kbd> | Cắt clip tại hai mép đoạn (không có đoạn: tại con trỏ phát). Clip audio còn được thêm một fade 4 ms ở chỗ cắt, kéo dài hay ngắn lại được; Cài đặt → Giao diện tắt được việc này. |
+| **Gộp clip** | <Kbd>⌘ J</Kbd> | Thay nội dung trong đoạn bằng một clip cho mỗi track — nốt được gộp, audio được render kèm gain, pitch, warp và envelope. |
+| **Loop** | <Kbd>⌘ L</Kbd> | Đặt loop theo đoạn và bật loop. |
+| **Xoá** | <Kbd>Delete</Kbd> | Xoá nội dung trong đoạn, cắt clip tại hai mép. Khoảng trống vẫn giữ nguyên. |
+| **Dán audio đã bounce** | <Kbd>⌘ ⇧ V</Kbd> | Render đoạn gần nhất của một track audio hoặc nhạc cụ qua toàn bộ chuỗi thiết bị (trước fader) và dán thành clip audio lên track audio đang chọn tại con trỏ phát, đè lên những gì có ở đó. |
+
+**Nhân đôi đoạn thời gian** và **Chèn khoảng lặng** tác động lên cả bài, không chỉ các track đang chọn —
+đây là cách thêm một ô nhịp hay một điệp khúc mà không phải dời tay từng track. Hai lệnh này cũng có
+trong menu **Sửa** và menu chuột phải của đoạn.
+
+<Aside type="tip">
+Muốn lặp một điệp khúc: bấm chuột phải vào đoạn bài đó ▸ **Chọn đoạn**, rồi <Kbd>⌘ ⇧ D</Kbd>. Hoặc
+bấm chuột phải vào đoạn bài ▸ **Nhân đôi**.
+</Aside>

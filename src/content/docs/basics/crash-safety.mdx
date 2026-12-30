@@ -1,0 +1,73 @@
+---
+title: Crash safety and recovery
+description: What XONE Studio keeps when it or the computer stops — the recovery copy, recordings in progress, plug-ins that crash, and projects whose files are away.
+sidebar:
+  order: 4
+since: "0.1.0"
+status: done
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<At id="none" /> XONE Studio is built so that a crash, a power cut or a missing file costs you as little work as possible.
+This page collects what it does and what you see.
+
+## The recovery copy
+
+<At id="none" /> While you work, XONE Studio keeps a recovery copy of the open project in the background (about every
+30 seconds, and only when something changed). After a crash the next start asks whether to **Recover** the
+work or **Discard** it.
+
+- Closing the question or the start window doesn't delete the copy. It stays in **Recent** as a project until
+  you choose **Dismiss** or **Discard**, and autosave doesn't write over it while the question is open.
+- A second crash right after recovering is covered too: the project is offered again.
+- With XONE Studio open twice, each copy keeps its own recovery data.
+- The recovery folder doesn't grow with every autosave.
+
+The recovery copy is a safety net, not a save. Save with <Kbd>⌘ S</Kbd>; every save is also a version in
+[Version history](../version-history/).
+
+## A recording in progress
+
+<At id="none" /> A take is written to disk while you record. If XONE Studio or the computer stops during a take, the next
+start offers the recording and puts it on a new track; about the last tenth of a second is lost.
+
+Quitting, or opening another project, during a recording puts the take on its track first and then asks
+about saving. If the microphone is unplugged, or its sample rate is changed in another program, the
+recording ends, keeps everything up to that moment and says why. See [Recording](../../editing/recording/#recording-to-disk).
+
+## A plug-in that crashes
+
+<At id="none" /> If XONE Studio closes unexpectedly while a plug-in is loading or running, the next start opens your project
+without that plug-in and says which one it was. Its settings stay safe in the project. It stays off until you
+choose **Try again** on its card, or **Load with default settings** if its settings file is gone.
+
+This works on macOS and Linux; not on Windows yet. A crash inside a plug-in's own window is not caught.
+
+## Files that are away
+
+<At id="none" /> A project can open while some of its files aren't there — a synced folder still downloading, a disk that
+isn't connected, a folder copied by hand. XONE Studio keeps everything that uses them:
+
+| What is missing | What you see | What happens on save |
+|---|---|---|
+| Sound files | The clips, takes and instruments that use them are silent and marked | They stay in the project |
+| Settings of instruments, effects, racks and plug-ins | A message names the devices; they run on default settings for now, plug-ins stay off | Until you change one, it keeps pointing to its file |
+| Frozen audio of a track | The track is silent; a message names it | It keeps pointing to its file |
+| A plug-in that isn't installed | Its card says so; the sound passes through it | Its place, settings and automation stay |
+
+Put the files back, then open the project again. A file that was only partly copied is noticed too.
+
+<Aside type="caution">
+Change a device whose settings file is missing only after you have put the file back. Once you change it,
+XONE Studio saves the new settings instead.
+</Aside>
+
+## Saving safely
+
+<At id="none" /> A save is complete on the disk before the old project is replaced, so a power cut leaves one of the two whole.
+If an audio file in the project can't be read, saving stops with a message instead of finishing without it.
+Backups in the project's `backups` folder keep the sounds they need, and a project made by somebody else
+can't reach files outside its own folder — XONE Studio says how many such file names it ignored.

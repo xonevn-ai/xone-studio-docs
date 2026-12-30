@@ -1,0 +1,88 @@
+---
+title: "Strata"
+description: "Looper nhiều lớp — thu một loop, overdub thêm lớp mới, mỗi lớp có dạng sóng, mức và mute riêng; quantize theo ô nhịp, có feedback, tốc độ, phát ngược và hoàn tác."
+sidebar:
+  order: 16
+updated: "0.60.2"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/strata/Strata.h
+  - src/managed/Nota.App/DeviceCards/Bodies/StrataDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Strata là looper đặt trên track: thu một câu nhạc rồi cứ thế chồng thêm lên. Khác với looper một bộ
+đệm, mỗi lượt thu là một **lớp** riêng — có dạng sóng, mức và mute — nên sau này vẫn rút được một
+lớp ra.
+
+<Shot id="devices/audio-effects/strata/card" alt="Strata với các nút điều khiển phát và danh sách lớp" />
+
+**Cỡ thẻ:** công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**: bộ đếm ô nhịp và các vạch của vòng
+loop nằm trên bốn nút điều khiển phát, cùng **Feedback**, **Input** và **Speed**.
+
+## Điều khiển phát
+
+Một bộ đếm ô nhịp.phách, một dải có một vạch cho mỗi phách, sáng dần khi loop chạy, và bốn thao tác.
+Dải vạch có sẵn cả trước loop đầu tiên, chưa sáng cho tới khi loop khép lại. Mỗi nút có chú thích nó
+sẽ làm gì nếu bấm ngay lúc này; nút nào bấm vào không có tác dụng thì bị làm mờ.
+
+| Thao tác | Trống | Lượt đầu | Loop đang chạy |
+|---|---|---|---|
+| **Record** | Bắt đầu lượt đầu | Khép loop và phát | Thu một lớp mới từ đầu loop |
+| **Overdub** | Bắt đầu lượt đầu | Khép loop và thu lớp 2 ngay | Thu một lớp mới từ bước quantize kế tiếp |
+| **Play** | — | Khép loop và phát | Phát mọi lớp; nếu đang dừng thì phát từ đầu |
+| **Stop** | — | Khép loop và dừng | Dừng ở bước quantize kế tiếp và về đầu loop |
+
+**Quantize** đặt bước đó: **Off** làm ngay, **Bar** ở ô nhịp kế, **1/4** ở phách kế. Ở lượt đầu,
+bước là lưới của bài, nên loop luôn dài tròn một số ô nhịp (hoặc phách). Lần bấm nào đang chờ tới
+bước của nó thì hiện **đang chờ…** dưới thao tác.
+
+## Các lớp
+
+<At id="ui:device.audio-effects.strata" /> Mọi lượt thu đều có trong danh sách: số thứ tự, tên, dạng sóng, trạng thái (**Play**, **Muted**, **Rec**), mức và
+mute. Mỗi lớp vẽ bằng một sắc xám riêng, lớp mới nhất sáng nhất; lớp đang thu vẽ màu đỏ và đầy dần khi
+thu; các lớp cũ mờ dần theo Feedback. Phía trên danh sách, **n / 8 · đang hiện một vòng** đếm số lớp.
+Kéo thanh mức để chỉnh, bấm đúp vào thanh để về 0 dB, hoặc bấm đúp vào con số để gõ giá trị. Danh sách
+chứa đủ cả tám lớp.
+
+### Xuất một lớp
+
+Muốn lấy riêng một lượt thu ra khỏi loop — chẳng hạn lớp vocal overdub mà không có cello bên dưới —
+bấm chuột phải vào hàng của nó và chọn **Xuất lớp N ra WAV…**. Tệp chỉ chứa riêng lớp đó, đúng như lúc
+thu:
+
+- đầu vào sau **Input gain**, trước mọi thứ Strata làm khi phát — **Speed**, **Reverse**,
+  **Feedback**, mức của lớp và mute đều không được áp vào;
+- tệp bắt đầu ở đầu loop và dài đúng một vòng loop, nên khớp với loop và với các lớp khác. Lượt thu
+  bắt đầu giữa chừng hoặc dừng sớm vẫn giữ đúng vị trí, có khoảng lặng bao quanh;
+- WAV stereo 32-bit float, ở tần số lấy mẫu lúc thu.
+
+Loop không bị đụng tới: không cần mute hay solo gì cả, và lớp đang mute vẫn xuất bình thường. Cách này
+vẫn dùng được sau khi lưu rồi mở lại dự án. Khi một lớp còn đang thu, hoặc loop đầu tiên chưa khép,
+mục này bị làm mờ và cho biết lý do. Muốn lấy loop đúng như đang nghe, dùng **Export** ở phần Loop.
+
+## Loop
+
+| Núm | Tác dụng |
+|---|---|
+| **Feedback** | Các lớp đã thu nhỏ dần bao nhiêu sau mỗi vòng |
+| **Input gain** | Mức của phần được thu |
+| **Speed** · **Reverse** | Phát loop nhanh hơn, chậm hơn, hoặc phát ngược |
+| **Quantize** | Bước mà các thao tác chờ tới |
+| **Count-in 1 bar** | Lần Record đầu tiên đếm trước một ô nhịp (bộ đếm hiện số phách còn lại) rồi mới thu. Stop huỷ phần đếm trước |
+| **Lấy tempo theo loop** | Khi loop đầu tiên khép lại, tempo bài đổi theo để loop dài tròn một số ô nhịp |
+| **Undo** · **Export** · **Clear** | Bỏ lớp cuối · ghi loop như đang nghe (mọi lớp không mute, ở đúng mức) ra tệp WAV · làm lại từ đầu |
+
+Các lớp đã thu được lưu cùng dự án.
+
+## Preset
+
+**Live Set**, **Count-In Jam**, **Ambient Decay**, **Octave Down**, **Reverse Tape** và **Free Overdub**.
+
+## Mẹo
+
+- **Loop đầu vào trực tiếp:** đặt Strata trên một track audio có bật nghe trực tiếp, rồi thu từ
+  sound card.
+- **Gán các thao tác** cho bộ điều khiển chân hoặc pad bằng MIDI Learn.

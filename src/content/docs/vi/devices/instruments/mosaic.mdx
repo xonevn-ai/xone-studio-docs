@@ -1,0 +1,104 @@
+---
+title: "Mosaic"
+description: "Nhạc cụ multisample: zone theo phím và velocity, các lớp có round-robin, sample lúc nhả phím, pedal sustain và MPE — lấy từ gói sample đã cài, thư mục sample của riêng bạn hoặc 11 nhạc cụ có sẵn."
+sidebar:
+  order: 16
+updated: "0.51.1"
+since: "0.51.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/mosaic/Mosaic.h
+  - src/managed/Nota.App/DeviceCards/Instruments/MosaicInstrumentCard.cs
+  - src/managed/Nota.App/MosaicCreateWindow.cs
+  - src/managed/Nota.Infrastructure/Mosaic/MosaicLibrary.cs
+  - src/managed/Nota.Application/Instruments/Mosaic/SfzImporter.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Mosaic phát nhiều sample trải khắp bàn phím — như một cây piano thật được thu từng nốt, đánh nhẹ
+và đánh mạnh, có cả tiếng giảm âm đập khi nhả phím. Mỗi sample là một **zone**: một ô chữ nhật gồm
+vùng phím × vùng velocity, có nốt gốc, cao độ, gain, pan, điểm đầu / cuối và loop riêng. Các zone
+gom vào **group** — các lớp có chung gain, chung cao độ và một vòng **round-robin**, để một nốt đánh
+lặp lại không nghe như tiếng súng máy.
+
+<Shot id="devices/instruments/mosaic/card" alt="Mosaic, thẻ Zones: bản đồ zone trên bàn phím và cột Voices" />
+
+Khi có nốt, mọi zone phủ đúng phím, đúng velocity và đúng bước round-robin hiện tại của group đều
+kêu cùng lúc; crossfade hoà các lớp kề nhau. Zone **Release** kêu khi nhả phím (hoặc nhả pedal) —
+giữ nốt càng lâu thì tiếng này càng nhỏ.
+
+## Âm thanh lấy từ đâu
+
+- **Preset có sẵn** — 11 preset trên các bộ multisample tích hợp: **Keys** (**Felt Piano**, **Felt
+  Piano Soft**, **Felt Piano Bright**, **Music Box**), **Mallets & Plucks** (**Glass Mallets**,
+  **Nylon Guitar**, **Brass Pluck**, **Brass Lead**) và **Pads** (**Warm Pad**, **Warm Pad
+  Filtered**). Sample của chúng được tạo ra lần đầu bạn nạp một preset.
+- **Gói sample** — mọi gói đã cài trong **Cài đặt → Tải về → Gói sample** đều hiện trong ô chọn
+  preset, ở mục **Gói**, mỗi nhạc cụ trong gói là một preset. Gói có chương trình SFZ thì phát đúng
+  như người làm gói dựng, kể cả các articulation điều khiển bằng CC.
+- **Sample của riêng bạn** — bấm chuột phải vào một thư mục trong thẻ **Tệp** của Browser → **Tạo
+  multisample…**, hoặc thả tệp âm thanh hay cả thư mục lên thẻ thiết bị (xem bên dưới).
+- **Thư viện SFZ** — thả một tệp `.sfz`, hoặc thư mục thư viện có chứa tệp đó, lên thẻ thiết bị là
+  phát được ngay, có cả sample nhả phím và giá trị mặc định `set_hdcc`. Với một thư mục, Mosaic chọn
+  chương trình đầu tiên không bị chương trình khác kéo vào bằng `#include`.
+
+**Init**, ở đầu danh sách preset, làm trống nhạc cụ: không có sample và mọi tham số về mặc định,
+như một Mosaic vừa thêm vào. Nút ‹ › cũng đi qua mục này.
+
+Sample được tham chiếu, không chép vào dự án. Chúng nạp vào bộ nhớ ở chế độ nền — thẻ thiết bị hiện
+thanh tiến độ và các nốt chưa kêu cho tới khi nạp xong. Nếu mở dự án hay preset trên máy không có gói
+tương ứng, thẻ sẽ báo và cho chọn **Cài gói** hoặc **Chỉ thư mục…**.
+
+## Tạo multisample
+
+Mosaic đọc nốt, lớp velocity, bước round-robin và dấu release từ tên tệp (`trombone_gb4.wav`,
+`_f_`, `_rr2`, `_rel`). Bên trái là các nhạc cụ tìm được, kèm mức chắc chắn của từng cái; bên phải là
+bản đồ zone của nhạc cụ đang chọn cùng những chỗ cần xem lại — khoảng trống phải kéo zone bên cạnh
+sang lấp, bản trùng, nốt phải nghe để đoán. Thư viện này coi C4 là Đô giữa, thư viện kia lại là C3,
+nên Mosaic nghe để kiểm quãng tám và giải thích kết luận của mình. **Tạo N preset** lưu mỗi nhạc cụ
+được đánh dấu thành một preset trong **Gói**, ở thư mục đặt theo tên thư mục của bạn.
+
+## Các zone
+
+<At id="ui:device.instruments.mosaic" /> Bản đồ có phím chạy ngang, velocity chạy dọc, bàn phím ở
+dưới; một vạch nhỏ đánh dấu nốt gốc của mỗi zone. Bấm vào zone để chọn, kéo để di chuyển, kéo mép để
+đổi kích thước; chơi bàn phím để nghe. **Attack / Release** chuyển giữa các zone kêu lúc nhấn phím
+và các zone release. Hàng bên dưới sửa zone đang chọn: nốt gốc, lớp và round-robin, phím, velocity,
+**Fine**, **Gain**, **Pan**. Mỗi lần sửa là một bước hoàn tác.
+
+## Các thẻ khác
+
+| Thẻ | Chứa gì |
+|---|---|
+| **Sample** | Sample của zone đang chọn: điểm đầu, điểm cuối và loop (kéo được), kiểu loop, **Crossfade**, **Gain**, **Bám điểm số không**, **Cắt khoảng lặng** |
+| **Groups** | Các lớp: zone, gain, tune, round-robin với **RR mode** (**Sequential**, **Random**, **No repeat**), group loại trừ; **Release Triggers** cùng mức của chúng và đường cong **Length → level** |
+| **Pitch** | **Transpose**, **Detune**, **Keytrack**, nốt gốc và tinh chỉnh cao độ của zone, tầm **Bend** của MPE |
+| **Env** | Envelope âm lượng — kéo trên hình hoặc dùng **Attack**, **Decay**, **Sustain**, **Release**; **Vel curve**; **Pressure** của MPE |
+| **Filter** | Đáp tuyến filter (kéo được): kiểu, **Cutoff**, **Reso**, **Keytrack**, **Env → Cutoff**; **Slide** của MPE |
+
+<Shot id="devices/instruments/mosaic/groups" alt="Mosaic, thẻ Groups: các lớp, round-robin và release trigger" />
+
+## Giọng (Voices)
+
+<At id="ui:device.instruments.mosaic" /> Cột bên phải: **Poly** với 16, 32, 64 hoặc 128 giọng,
+**Mono** (legato, có glide) hoặc **Choke**; **Volume**, **Pan**, **Glide**, **Pedal**, **Output**,
+**Vel → Vol** và đồng hồ mức. Bấm **Poly** để mở bảng nhỏ: các giọng đang làm gì, thứ tự cướp giọng
+(giọng đã nhả trước, rồi giọng nhỏ nhất, rồi giọng cũ nhất), **Per key** — một phím được ngân chồng
+bao nhiêu lần gõ — và **Fade giọng cũ**.
+
+Cỡ S hiện tên, bản đồ thu nhỏ, số zone và số lớp, và lượng bộ nhớ đang dùng.
+
+## Chơi
+
+- **Pedal sustain:** pedal của bàn phím (CC64) giữ nốt; zone release kêu khi nhấc pedal.
+- **MPE:** bend chỉnh cao độ nốt, pressure tăng mức, slide mở filter — xem
+  [Bộ điều khiển MIDI](../../../control/midi/).
+
+## Mẹo
+
+- **Piano khô hơn:** giảm **Rel vol** của release trigger trong **Groups**.
+- **Pad từ tiếng gảy:** **Attack** chậm và **Release** dài trong **Env**, rồi đóng filter bớt một chút.
+- **Bộ nốt của riêng bạn:** đặt tên tệp kiểu `bass_c2_f_rr1.wav` là **Tạo multisample** tự xếp
+  chúng, không cần gán tay.

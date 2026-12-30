@@ -1,0 +1,71 @@
+---
+title: "Đầu ra"
+description: "Cài đặt ▸ Đầu ra — thiết bị âm thanh XONE Studio phát ra, các cặp đầu ra Main và Cue, nơi tiếng click đi tới, và âm thử."
+sidebar:
+  order: 2
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.AudioIo.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Outputs.cs
+  - src/managed/Nota.App/OutputSetupAccess.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<Shot id="preferences/outputs" alt="Cài đặt ▸ Đầu ra" />
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Đầu ra** | Thiết bị âm thanh XONE Studio phát ra. **Mặc định của hệ thống** theo lựa chọn của chính máy tính |
+| **Main** · **Cue** · **Click** · **Mức click** | Đầu ra nào của thiết bị đó phát master và bản mix Cue riêng của bạn, và tiếng click đi đâu — xem [Cặp đầu ra](#cặp-đầu-ra) |
+| **Kiểm tra đầu ra** | **Phát âm thử** — một sóng sine 440 Hz nhỏ qua master, để kiểm tra bạn có nghe được XONE Studio không. Nó dừng khi bạn rời trang |
+
+Tần số lấy mẫu, cỡ bộ đệm và độ trễ nằm ở [Âm thanh](../audio/).
+
+## Cặp đầu ra
+
+Trên card âm thanh có hơn hai đầu ra, **Cặp đầu ra** tách phần bạn nghe khỏi
+phần khán giả nghe: **Main** đi tới một cặp đầu ra, **Cue** — bản mix riêng của bạn —
+tới cặp khác, ví dụ Main ở 1/2 cho loa và Cue ở 3/4 cho tai nghe.
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Main** | Cặp đầu ra khán giả nghe — master. Là **Out 1/2** trừ khi bạn chọn cặp khác |
+| **Cue** | Cặp thứ hai cho bản mix Cue, hoặc **Không có đầu ra Cue**. Không chọn được cặp của Main ở đây, và cũng không chọn được cặp của Cue ở Main |
+| **Click** | Máy đếm nhịp và đếm trước đi tới đâu: **Main**, **Cue** hoặc **Cả hai**. Khi không có đầu ra Cue thì chỉ có **Main** |
+| **Mức click** | Mức riêng của tiếng click: **Tắt**, hoặc từ −18 tới +6 dB |
+
+Các cặp được liệt kê theo số và theo tên thiết bị đặt cho chúng (**Out 3/4 · Phones**); một
+đầu ra lẻ cuối cùng được liệt kê riêng (**Out 5**). Thiết bị chỉ có hai đầu ra giữ Main ở
+1/2 và hiện **Không có đầu ra Cue — thiết bị này có 2 đầu ra**.
+
+Thay đổi áp dụng ngay, trong lúc đang phát — thiết bị không khởi động lại. Thiết lập được giữ cho từng
+thiết bị trên máy tính này, nên card âm thanh của bạn giữ Cue ở 3/4 còn loa laptop vẫn là một
+cặp stereo bình thường. Track nào có trong Cue, và mức Cue, được lưu cùng dự án — xem
+[Cue: bản mix của riêng bạn](../../views/mixer/#cue-bản-mix-của-riêng-bạn).
+
+Nếu thiết bị không còn cặp đã lưu — đang chọn thiết bị khác, hoặc card âm thanh
+bị rút ra — cặp đó được liệt kê là **Out 3/4 — không có trên thiết bị này**:
+
+- cặp **Cue** bị thiếu sẽ im tiếng. Không có gì bị chuyển sang Main, nên khán giả không bao giờ vô tình nghe
+  thấy bản mix Cue của bạn;
+- cặp **Main** bị thiếu sẽ phát ra đầu ra 1/2 thay vào đó, và báo điều này ở đây và trên dải Master.
+
+## ASIO (Windows)
+
+<At id="cmd:prefs.outputs" /> Khi chọn **ASIO** làm hệ thống âm thanh ở [Âm thanh](../audio/#asio-windows), driver vừa là
+đầu ra vừa là đầu vào của XONE Studio, nên nó được chọn ở đó, không phải ở đây. Trang này ghi tên driver, kèm
+**Đổi ở trang Âm thanh** để chuyển sang đó. Khi driver đang chạy, **Main** trong
+[Cặp đầu ra](#cặp-đầu-ra) là cặp kênh XONE Studio phát ra, với **Cue** bên cạnh nếu
+bạn muốn; các cặp được đặt tên theo cách driver đặt tên kênh của nó. Đầu ra không mang cả hai
+thì im tiếng.
+
+<Aside>
+Không có tiếng với tai nghe Bluetooth trên macOS? Chọn nó làm **Đầu ra** ở đây; xem thêm
+[Khắc phục sự cố](../../reference/troubleshooting/).
+</Aside>

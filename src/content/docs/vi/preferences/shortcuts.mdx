@@ -1,0 +1,91 @@
+---
+title: "Phím tắt"
+description: "Cài đặt ▸ Phím tắt — đổi bất kỳ phím tắt nào, xem xung đột trước khi lưu, đặt lại; thao tác chuột để tham khảo."
+sidebar:
+  order: 14
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Shortcuts.cs
+  - src/managed/Nota.Application/Input/KeyActionCatalog.cs
+  - src/managed/Nota.Application/Input/KeyBindings.cs
+---
+
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/shortcuts" alt="Cài đặt ▸ Phím tắt" />
+
+Trang Phím tắt liệt kê mọi phím trong XONE Studio, nhóm như trong các menu — Tệp, Sửa, Xem, Transport,
+Track, Arrangement, Lưới, Session, Piano roll, Thiết bị, Modular, Tệp trong Browser, Chơi nốt
+(bàn phím máy tính), Cài đặt, Trợ giúp — và **mọi phím tắt đều đổi được**. Thao tác chuột và
+trackpad, tay cầm, và các phím của danh sách và ô nhập chữ (phím mũi tên trong bảng
+lệnh, Return / Esc / Tab khi đang gõ giá trị) được liệt kê bên dưới để tham khảo; chúng
+giữ nguyên.
+
+Các phím mặc định của XONE Studio có trong [Phím tắt bàn phím](../../reference/shortcuts/).
+
+## Đổi một phím
+
+1. <At id="cmd:prefs.shortcuts" /> Bấm vào phím của thao tác — các ô phím, hoặc **—** khi chưa có phím. Dòng đó chờ: **Nhấn
+   phím tắt…**
+2. Nhấn tổ hợp phím mới. Trong lúc dòng đang chờ, không gì trong XONE Studio phản ứng với phím đó; phím hiện
+   trên dòng.
+3. Bấm **Xác nhận** (hoặc nhấn <Kbd>Return</Kbd>). Phím chạy ngay — cả trong menu,
+   menu chuột phải, chú thích và bảng lệnh.
+
+**Huỷ** (hoặc <Kbd>Esc</Kbd>) giữ phím như cũ. **Xoá** bỏ phím: thao tác vẫn ở trong
+menu và [bảng lệnh](../../basics/command-palette/), chỉ là không có phím. Để gán chính phím
+<Kbd>Esc</Kbd> cho một thao tác, bấm **Gán Esc**.
+
+Mỗi thao tác có thể có **phím thứ hai**: bấm dấu **+** mờ sau phím thứ nhất. Ví dụ, Xoá
+nhận cả <Kbd>⌫</Kbd> và <Kbd>⌦</Kbd>.
+
+Phím chạy ở nơi thao tác của nó chạy: phím piano roll khi piano roll đang nhận bàn phím, phím
+Session trong lưới Session, Sao chép và Dán trong thứ bạn bấm vào gần nhất — clip, nốt,
+track hay thiết bị.
+
+## Khi phím đã có thao tác khác dùng
+
+<Shot id="preferences/shortcuts-conflict" alt="Một phím đã được dùng: Thay thế hoặc Huỷ" />
+
+Trước khi lưu bất cứ gì, dòng đó cho biết thao tác nào đã dùng phím này ở nơi thao tác này
+chạy — "⌘D đang được dùng cho Nhân đôi (mọi nơi)". **Thay thế** trao phím cho thao tác này và
+để thao tác kia không còn phím (bạn có thể gán phím khác cho nó sau); **Huỷ** giữ cả hai
+như cũ. Không có gì bị lấy đi mà không hỏi.
+
+Phím chỉ dùng ở một khung khác thì được phép: dòng đó ghi chỗ khác đang dùng nó và nơi nào
+được ưu tiên — khung đang nhận bàn phím (piano roll, lưới Session, chuỗi thiết bị,
+Browser tệp, Modular) luôn được ưu tiên. Các phím hệ thống giữ cho riêng mình — <Kbd>⌘ Q</Kbd>,
+<Kbd>⌘ H</Kbd>, <Kbd>⌘ Space</Kbd> trên macOS, <Kbd>Alt F4</Kbd>, <Kbd>Alt Tab</Kbd> và phím Windows
+ở các hệ khác — bị từ chối kèm lý do. Không phát hiện được phím tắt toàn cục của ứng dụng khác.
+
+## Xem và hoàn tác thay đổi
+
+<Shot id="preferences/shortcuts-edited" alt="Chỉ phím đã đổi: các phím đã đổi, phím mặc định và nút đặt lại" />
+
+Phím đã đổi có một chấm cam trước tên thao tác, phím mặc định bên cạnh, và nút đặt lại để
+trả về phím mặc định (hỏi trước nếu thao tác khác đang dùng phím đó). **Chỉ phím đã đổi** chỉ hiện
+các phím bạn đã đổi; **Đặt lại tất cả về mặc định…** trả mọi phím về như cũ sau khi xác nhận.
+
+**Lọc phím tắt** tìm thao tác theo tên, nhóm hoặc phím — gõ <Kbd>⌘ T</Kbd>,
+`cmd t` hoặc `ctrl+shift+t` để xem phím đó làm gì.
+
+Phím của bạn được lưu trong cài đặt của XONE Studio, chỉ những phím bạn đã đổi: khi bản cập nhật đổi một phím mặc định
+bạn chưa từng đụng tới, bạn nhận phím mới. Nếu bản cập nhật gán cho thao tác mới một phím bạn đang dùng,
+phím của bạn được giữ và phím mới chờ ở mục **Cần bạn quyết định** trên cùng trang.
+
+## Con lăn chỉnh velocity
+
+Trên cùng trang, **Con lăn chỉnh velocity** đặt cách <Kbd>⇧</Kbd> + con lăn đổi velocity của
+nốt trong [piano roll](../../editing/piano-roll/#velocity):
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Hướng** | **Cuộn lên để giảm velocity** — mặc định tắt, nên cuộn lên là tăng |
+| **Step** | Mỗi nấc con lăn đổi velocity bao nhiêu: **Tắt**, hoặc từ 0.25× tới 2×, mỗi bậc 0.25×. **1×** (mặc định) là một bậc MIDI mỗi nấc |
+
+Với **Tắt**, <Kbd>⇧</Kbd> + con lăn chỉ cuộn, kể cả khi trỏ trên nốt. Cài đặt áp dụng cho mọi
+piano roll và được ghi nhớ.

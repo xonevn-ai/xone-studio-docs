@@ -1,0 +1,55 @@
+---
+title: "Phaser"
+description: "Phaser — 2 đến 12 tầng all-pass do một LFO quét, feedback hai chiều, tần số trung tâm, độ sâu tính bằng quãng tám, sync và độ lệch stereo."
+sidebar:
+  order: 24
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/phaser/Phaser.h
+  - src/managed/Nota.App/DeviceCards/Bodies/PhaserDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Phaser cho âm thanh đi qua một chuỗi tầng all-pass để xoay pha, rồi trộn lại với tiếng gốc: các khe
+notch xuất hiện và một LFO quét chúng — tiếng xoáy của pedal phaser cổ điển hay loa rotary.
+
+<Shot id="devices/audio-effects/phaser/card" alt="Phaser: LFO, đáp tuyến all-pass và các tầng" />
+
+**Bố cục:** đáp tuyến all-pass, bên dưới là tần số góc qua hai chu kỳ, chiếm phần giữa; **Center**,
+**Feedback** và **Depth** nằm cạnh, dạng sóng và số tầng nằm dưới. Bảng bên phải là **LFO**: Hz /
+Sync trên thanh tiêu đề, tốc độ hiện chữ lớn, **Rate**, **Stereo**, khoảng quét và độ sâu khe. Dưới
+đó là núm **Dry/Wet**. Công tắc **S / L** trên đầu thẻ thu gọn thẻ về **S**: đáp tuyến trên các
+tầng, cùng **Rate**, **Center**, **Feedback** và **Dry/Wet**.
+
+## LFO
+
+Sine, triangle hoặc saw; **Hz** (tự do, 0.02–8 Hz) hoặc **Sync** (4 ô nhịp tới 1/16, có nốt chấm dôi
+và liên ba); **Rate**; **Stereo** — LFO kênh phải chạy sau kênh trái 0–180°.
+
+## Khung đồ thị
+
+Đáp tuyến all-pass trực tiếp của L và R, có đánh dấu các khe notch — kéo trái phải để chỉnh
+**Center**, lên xuống để chỉnh **Feedback** — và tần số góc của hai kênh qua hai chu kỳ.
+
+## Các tầng
+
+| Núm | Tác dụng |
+|---|---|
+| **Stages** | 2, 4, 6, 8 hoặc 12 — càng nhiều tầng càng nhiều khe (bằng nửa số tầng) |
+| **Center** | Điểm giữa của đường quét, 50 Hz–5 kHz |
+| **Depth** | Quét xa đến đâu, tới ±3 quãng tám |
+| **Feedback** | Hai chiều: dương làm khe sâu và sắc hơn; âm dời khe đi và nới rộng ra |
+| **Mix** | 0 là dry · 50 % cho khe sâu nhất · 100 % chỉ còn wet (chỉ xoay pha) |
+
+## Preset
+
+35 preset có sẵn: nhóm cổ điển (**Script 45**, **Small Stone**, **Vintage Six**, **Eight Stage Sweep**,
+**Two-Stage Shimmer**), nhẹ nhàng (**Slow Swirl**, **Gentle Motion**, **Wide Stereo**, **Mono Swoosh**,
+**Deep Space**), cộng hưởng (**Whistler**, **Resonant Twelve**, **Jet Phase**, **Laser Sweep**, **Nasal
+Tube**), rỗng (**Hollow Step**, **Hollow Drift**, **Inverse Twelve**), bám tempo (**Quarter Pulse**,
+**Two-Bar Sweep**, **Four-Bar Rise**, **Eighth Chop**, **Dotted Wander**, **Triplet Flutter**, **Half-Bar
+Swell**), rotary (**Rotary Fast**, **Rotary Slow**), và cho nhạc cụ (**Guitar Classic**, **Electric
+Piano**, **Pad Drift**, **Drum Bus Swirl**, **Bass Motion**, **Vocal Air**, **Bubble Trouble**, **Static
+Notch**).

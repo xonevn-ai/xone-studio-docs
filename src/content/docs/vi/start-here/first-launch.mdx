@@ -1,0 +1,78 @@
+---
+title: Lần mở đầu tiên
+description: Cửa sổ khởi đầu, dự án gần đây, cập nhật, Có gì mới và khôi phục phần việc chưa lưu.
+sidebar:
+  order: 2
+since: "0.20.0"
+updated: "0.56.1"
+status: done
+sources:
+  - src/managed/Nota.App/WelcomeWindow.cs
+  - src/managed/Nota.App/MainWindow.Welcome.cs
+  - src/managed/Nota.App/WhatsNewWindow.cs
+  - src/managed/Nota.App/AboutWindow.cs
+  - src/managed/Nota.App/MainWindow.Recovery.cs
+  - src/managed/Nota.App/MainWindow.Updates.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+## Cửa sổ khởi đầu
+
+Khi XONE Studio mở, cửa sổ khởi đầu hiện ra trước tiên. Đây là cách nhanh nhất để quay lại việc đang làm dở.
+
+<Shot id="start-here/start-window" alt="Cửa sổ khởi đầu của XONE Studio với Dự án mới, Mở dự án và danh sách dự án gần đây" />
+
+- <At id="cmd:file.new" /> **Dự án mới** — một [dự án mới](../../basics/projects/#dự-án-mới) trong cửa sổ chính,
+  có sẵn một track nhạc cụ, một track audio và hai return **Reverb** / **Delay**.
+- <At id="cmd:file.open" /> **Mở dự án…** — chọn một dự án `.nota` ở bất cứ đâu trên ổ đĩa.
+- **Dự án gần đây** — các dự án mở hoặc lưu gần đây, mới nhất ở trên, kèm thời điểm động tới lần cuối.
+  Bấm một dự án để chọn, bấm đúp (hoặc chọn rồi bấm <Kbd>Return</Kbd>) để mở. Các phím mũi tên di
+  chuyển trong danh sách. Cửa sổ chính cũng có danh sách này ở **Tệp ▸ Mở gần đây**.
+- **Hiện khi khởi động** — tắt cửa sổ khởi đầu nếu muốn vào thẳng một dự án mới. **Tệp ▸ Mới**
+  (<Kbd>⌘ N</Kbd>) và **Tệp ▸ Mở…** (<Kbd>⌘ O</Kbd>) trong cửa sổ chính làm được việc tương tự.
+- **Tài liệu hướng dẫn**, **Cài đặt** và **Có gì mới** ở dưới cùng mở tài liệu này (ở trang
+  [Track đầu tiên](../first-track/)) và các cửa sổ tương ứng. Về sau, bấm số phiên bản ở góc dưới bên phải
+  cửa sổ chính (hoặc chọn **Trợ giúp ▸ Có gì mới**) để đọc lại ghi chú phát hành.
+
+Để đóng cửa sổ khởi đầu mà giữ dự án hiện tại, bấm <Kbd>Esc</Kbd> hoặc bấm vào cửa sổ chính phía sau.
+
+## Khi có phiên bản mới
+
+Cửa sổ khởi đầu cũng hiện một dải thông báo khi có XONE Studio mới: **Cập nhật** tải bản mới về kèm thanh
+tiến trình và kiểm tra nó với mã checksum của bản phát hành, **Ghi chú phát hành** mở trang phát hành,
+**Bỏ qua** ẩn dải thông báo. Tải xong thì chọn **Khởi động lại ngay** — hoặc **Để sau**, và bản mới sẽ được
+cài ở lần thoát tới. Bản cập nhật này cũng hiện ở thanh trạng thái của cửa sổ chính, nên tắt cửa sổ khởi
+đầu cũng không bỏ lỡ (xem [Cập nhật](../install/#cập-nhật)).
+
+## Có gì mới
+
+Sau khi cập nhật, cửa sổ **Có gì mới** hiện một lần, với ghi chú phát hành của mọi phiên bản kể từ bản đang
+dùng trước đó. Đó cũng là các ghi chú trên trang phát hành. Lúc nào cũng mở lại được bằng
+**Trợ giúp ▸ Có gì mới** — hoặc đọc [nhật ký thay đổi](../../reference/changelog/).
+
+<Shot id="start-here/whats-new" alt="Cửa sổ Có gì mới với ghi chú phát hành" width={460} />
+
+**Trợ giúp ▸ Giới thiệu về XONE Studio** cho biết phiên bản ứng dụng, phiên bản engine và giấy phép.
+
+## Nếu XONE Studio không đóng đúng cách
+
+Trong lúc làm việc, XONE Studio âm thầm giữ một bản khôi phục của dự án đang mở (khoảng 30 giây một lần, và chỉ
+khi có gì thay đổi). Nếu XONE Studio hoặc máy tính tắt bất ngờ, lần mở sau sẽ hỏi:
+
+> Lần trước XONE Studio không đóng đúng cách. Khôi phục phần chưa lưu từ …?
+
+**Khôi phục** đưa dự án trở lại như lúc trước; **Bỏ** vứt bản khôi phục đi. Đóng câu hỏi hoặc cửa sổ khởi đầu
+thì bản khôi phục vẫn được giữ: nó nằm trong **Gần đây** như một dự án cho tới khi chọn **Bỏ qua** hoặc
+**Bỏ**. Bản thu đang chạy dở cũng được đề nghị lấy lại. Xem thêm ở
+[An toàn khi treo máy và khôi phục](../../basics/crash-safety/).
+Bản khôi phục chỉ là lưới an toàn, không thay cho việc lưu — vẫn lưu dự án như bình thường
+(<Kbd>⌘ S</Kbd>), xem [Dự án và lưu](../../basics/projects/).
+
+<Aside title="⌘ hay Ctrl?">
+Tài liệu này viết phím tắt theo kiểu macOS. Trên Windows và Linux, đọc <Kbd>⌘</Kbd> là
+<Kbd>Ctrl</Kbd> và <Kbd>⌥</Kbd> là <Kbd>Alt</Kbd>.
+</Aside>

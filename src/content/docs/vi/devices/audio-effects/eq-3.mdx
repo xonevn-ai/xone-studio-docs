@@ -1,0 +1,52 @@
+---
+title: "EQ-3"
+description: "Bộ isolator DJ ba dải — cần gạt Low, Mid và High có nút kill, hai điểm crossover chỉnh được và độ dốc tách 24 hoặc 48 dB. Một EQ để biểu diễn."
+sidebar:
+  order: 2
+updated: "0.58.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/eq3/Eq3.h
+  - src/managed/Nota.App/DeviceCards/Bodies/Eq3DeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+EQ-3 là EQ để **biểu diễn**, loại có trên mixer DJ: ba dải, mỗi dải một cần gạt và một nút **Kill**.
+Rút bass ra trước đoạn drop rồi dập lại, làm mỏng đoạn breakdown, đổi phần low giữa
+hai track.
+
+<Shot id="devices/audio-effects/eq-3/card" alt="EQ-3 với ba dải điều khiển và cửa sổ đáp tuyến" />
+
+**Bố cục:** cửa sổ đáp tuyến cùng các điểm crossover chiếm bên trái, ba cần gạt của ba dải đứng
+ở cột bên phải. Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: đáp tuyến nằm trên
+khoảng giá trị, cùng các núm **Low**, **Mid**, **High** và **Output**.
+
+## Bộ điều khiển
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Low** · **Mid** · **High** | Mỗi dải một cần gạt: −24 … +6 dB ở khoảng **Isolator**, ±15 dB ở **Classic** |
+| **Kill** | Bỏ hẳn dải đó — có fade ngắn nên không bao giờ bị tiếng click |
+| **Crossover** | Hai điểm tách (Low / Mid và Mid / High): vạch đứt nét trên đồ thị, giá trị nằm trên dải tần số bên dưới; kéo sang ngang vạch nào cũng được |
+| **Slope** | **LR 24** hoặc **LR 48** — độ dốc của điểm tách |
+| **Range** | **Isolator** (mặc định) hoặc **Classic** |
+| **Out** | Mức đầu ra |
+
+Khi mọi dải ở 0 dB, ba dải cộng lại thành phẳng — điểm tách được khớp pha. Cửa sổ
+hiện đường cong của từng dải theo màu của nó, tổng bằng màu trung tính, và phổ đầu ra phía sau dưới dạng
+một khối tô màu, đọc giống như ở [EQ-8](../eq-8/#analyzer-và-công-cụ-của-đồ-thị).
+
+## Preset
+
+30 preset có sẵn: khởi đầu (**Classic Flat**, **Isolator 48**), kill và tách dải (**DJ Kill
+Bass**, **Kill Mids**, **Kill Highs**, **Bass Swap**, **Bass Only**, **Mids Only**, **Highs Only**),
+chuyển đoạn (**Transition Build**, **Breakdown Thin**), đường cong (**Scoop**, **Smile**, **Bass Boost**,
+**Warm Up**, **Air Lift**, **Presence**), tập trung (**Sub Tighten**, **Mud Cut**, **Vocal Focus**,
+**Kick Focus**, **Hat Sizzle**, **Club Master**) và màu sắc (**Telephone**, **AM Radio**, **Lo-Fi
+Dull**, **Megaphone**).
+
+## Mẹo
+
+- **Automation cho nút kill:** vẽ Low Kill cho ô nhịp cuối trước đoạn drop.
+- **Gán các cần gạt** vào một bộ điều khiển bằng MIDI Learn và chơi như một mixer DJ.

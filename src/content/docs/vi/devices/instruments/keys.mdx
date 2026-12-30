@@ -1,0 +1,118 @@
+---
+title: "Keys"
+description: "Đàn piano điện mô phỏng: các model tine, suitcase, reed và clav, đường cong pickup kéo được, pedal sustain, cùng preamp, tremolo, phaser, chorus và thùng loa."
+sidebar:
+  order: 15
+updated: "0.50.1"
+since: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/keys/Keys.h
+  - src/managed/Nota.App/DeviceCards/Instruments/KeysInstrumentCard.cs
+  - src/managed/Nota.App/Controls/KeysViews.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Keys là đàn piano điện dựng từ chính vật lý của nó: một **búa** gõ vào **tine** (kèm thanh âm sắc),
+**lưỡi gà** (reed) hoặc **dây**, và rung động đi qua **pickup** để được tô màu — chơi càng mạnh, tiếng
+càng gầm. Bốn model trong một nhạc cụ: **Tine** và **Suitcase** (piano tine cổ điển, bản stage và bản
+suitcase), **Reed** (piano lưỡi gà) và **Clav** (dây được gõ và chặn tiếng, có hai pickup).
+
+<Shot id="devices/instruments/keys/card" alt="Keys, tab Sound: búa, bộ cộng hưởng, đường cong pickup, damper và thanh Play" />
+
+**Đường tín hiệu:** búa → tine / lưỡi gà / dây → pickup → preamp → tremolo → phaser → chorus → thùng
+loa → đầu ra. Tối đa 64 giọng.
+
+Thẻ có hai cỡ — **L** với các tab **Sound** và **FX**, và **S** với model, pickup và bốn núm. Chuyển
+giữa chúng bằng **S / L** trên đầu thẻ.
+
+## Âm thanh
+
+Các chip model (**Tine**, **Suitcase**, **Reed**, **Clav**) nằm trên dải tab. Chọn một model cũng đặt
+luôn pickup và thùng loa thường đi kèm với nó.
+
+| Phần | Núm | Tác dụng |
+|---|---|---|
+| **Hammer** | **Hard** | Độ cứng của búa: mềm thì tối và tròn, cứng thì sáng và nhiều tính gõ |
+| | **Vel→H** | Búa cứng thêm bao nhiêu khi chơi mạnh hơn |
+| | **Noise** | Tiếng thịch của búa, tắt hoặc −60 tới −12 dB |
+| **Resonator** | **Decay** | Nốt ngân bao lâu, 25 % tới 400 % thời gian tự nhiên của model |
+| | **Body** | Độ nặng của âm cơ bản và thanh âm sắc |
+| | **Bright** | Các partial cao nghe như chuông |
+| | **Key→Br** | Sáng dần lên phía cao bàn phím (hoặc tối hơn, dưới điểm giữa) |
+| **Pickup** | đồ thị | Kéo điểm: ↔ **Symmetry**, ↕ **Distance** (xem bên dưới) |
+| **Damper** | **Damper** | Phím nhả ra tắt nhanh cỡ nào: thấp thì ngân tiếp, cao thì tắt trong khoảng 25 ms |
+| | **Rel N** | Tiếng thịch của damper khi nhả phím |
+| | **CC64 / Pedal** | Pedal sustain — bấm vào, automation, hoặc đạp pedal của bàn phím |
+
+### Đường cong pickup
+
+Đồ thị chính là đường truyền mà âm thanh thực sự đi qua, không phải hình minh hoạ. Dải xanh mòng két
+là biên độ dao động của một nốt velocity tối đa. **Distance** (lên/xuống) đưa pickup lại gần — đường
+cong cong hơn và nốt to bị bão hoà; **Symmetry** (trái/phải) đặt tine lệch so với pickup, thêm hài âm
+bậc chẵn: đó là tiếng **bark**, hiện số đọc phía trên đồ thị, còn các cột H1–H8 cho thấy đường cong
+làm gì với một sóng sine. Nốt nhỏ nằm ở đoạn thẳng giữa đường cong nên nghe sạch; nốt mạnh chạm tới
+các khúc gập của nó.
+
+<Shot id="devices/instruments/keys/clav" alt="Keys với model Clav: dây và hai pickup của nó" />
+
+Với **Clav**, đồ thị hiện dây và hai pickup thay vào đó: **Upper** mỏng và sáng, **Lower** dày hơn,
+**Both** cộng cả hai.
+
+### Play
+
+Thanh bên phải: **Tune** (±50 cent), **Age** (mỗi phím lệch đi một chút về cao độ, decay và mức — lần
+nào cũng như nhau), **Stretch** (giãn quãng tám như một cây piano đã lên dây) và **Voices** (8, 16, 32
+hoặc 64). Lưới hiện các giọng: sáng là phím đang giữ, mờ là nốt đang ngân hoặc đang giữ bằng pedal. Gõ
+lại một phím đang ngân sẽ đánh lại đúng tine đó.
+
+## FX
+
+<Shot id="devices/instruments/keys/fx" alt="Keys, tab FX: preamp, tremolo, phaser, chorus, thùng loa và đầu ra" />
+
+Mỗi hiệu ứng có chấm bật/tắt riêng; chuỗi hiệu ứng viết bằng lời nằm bên phải dải tab.
+
+| Hiệu ứng | Núm |
+|---|---|
+| **Preamp** | **Drive** vào bộ soft clip, shelf **Bass** và **Treble** (±12 dB) |
+| **Tremolo** | **Mono** (mức) hoặc **Stereo** (auto-pan, tiếng suitcase); **Rate** — tự do (0.5–15 Hz) hoặc **Tempo** (1/1 tới 1/32); **Depth** |
+| **Phaser** | **Rate** (0.05–5 Hz) và **Depth** |
+| **Chorus** | **Mix** |
+| **Cabinet** | **Off**, **Suitcase** (2×12″ gỗ), **Combo** (loa của piano lưỡi gà) hoặc **DI** (line) |
+| **Output** | **Volume** và **Pan** |
+
+Tremolo bám tempo khoá theo ô nhịp khi đang phát, nên freeze hay bounce nghe y hệt lúc phát.
+
+## Cỡ S
+
+<Shot id="devices/instruments/keys/mini" alt="Keys, cỡ S: model, pickup và bốn núm" />
+
+Model, đồ thị pickup, cùng **Hard**, **Pickup** (khoảng cách), **Drive** và **Trem** (độ sâu). Ô chọn
+preset giống như ở cỡ L.
+
+## Cách chơi
+
+- **Velocity chính là nhạc cụ.** Tiếng bark, độ sáng và tiếng búa đều bám theo lực chơi — thu từ bàn
+  phím hoặc nắn velocity trong piano roll.
+- **Pedal sustain:** pedal của bàn phím (CC64) giữ nốt; nút **Pedal** và làn automation của nó làm điều
+  tương tự trong clip. Nhấc pedal lên thì damper hạ xuống mọi nốt nó đang giữ.
+- **MPE:** bend chỉnh lại cao độ một nốt, pressure đẩy tine mạnh hơn vào pickup, slide dời độ đối xứng
+  của pickup — xem [Bộ điều khiển MIDI](../../../control/midi/).
+
+## Preset
+
+40 preset có sẵn trong sáu thư mục: **Basics** (**Mk I Stage**, **Suitcase Init**, **200A
+Classic**, **D6 Funk**), **Tine** (từ **Ballad Tine** và **Mellow Mk II** tới **Bark Lead**,
+**Phase Ninety** và **Tine Bells**), **Suitcase** (**Suitcase Stereo**, **Slow Pan**, **Fast
+Pan**, **Synced Eighths**, **Dream Case**…), **Reed** (**Reed Bark**, **School Reed**, **Reed
+Tremolo**, **Overdriven Reed**…), **Clav** (**D6 Bright**, **Clav Lower**, **Funk Drive**,
+**Muted Clav**…) và **Character** (**Lo-Fi Keys**, **Detuned Tape**, **Toy Box**, **Ambient
+Tine**).
+
+## Mẹo
+
+- **Gầm khi cần:** hạ **Distance** và đẩy **Symmetry** lệch khỏi giữa, rồi chơi mạnh hơn — nốt nhẹ vẫn
+  ngọt, nốt mạnh thì gầm.
+- **Tiếng suitcase:** model **Suitcase**, tremolo **Stereo** khoảng 4–5 Hz, thùng loa **Suitcase**.
+- **Clav funky:** **Clav**, pickup **Upper**, **Damper** cao, thêm chút **Phaser**.

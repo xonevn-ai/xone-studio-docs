@@ -1,0 +1,54 @@
+---
+title: "Random"
+description: "Biến đổi nốt theo xác suất — cao độ, velocity, thời điểm, bỏ nốt và quãng tám — với phân bố hình chuông, phẳng hoặc trôi dần, theo từng nốt hay từng ô nhịp, seed khoá được, và bám âm giai."
+sidebar:
+  order: 6
+updated: "0.63.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/random/MidiRandom.h
+  - src/managed/Nota.App/DeviceCards/Midi/RandomMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+Random thêm yếu tố may rủi có kiểm soát: một tay trống chơi hơi lỏng, ghost note lúc có lúc không,
+một giai điệu lang thang, hi-hat thưa dần. Kết quả lặp lại được — khoá seed là cùng một biến tấu
+phát lại mỗi lần.
+
+<Shot id="devices/midi-effects/random/card" alt="Random: những gì biến đổi, ô nhịp đầu ra và xúc xắc" />
+
+## Những gì biến đổi
+
+| Chiều | Khoảng |
+|---|---|
+| **Note** | ±12 nửa cung |
+| **Velocity** | ±64 |
+| **Timing** | trễ 0–100 ms (hiệu ứng thời gian thực chỉ làm trễ được) |
+| **Drop** | Làm câm 0–100% số nốt, độc lập với Roll |
+| **Octave** | ±2 quãng tám |
+
+## Xúc xắc (Dice)
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Roll** | Ở 0% chỉ có Drop tác dụng. Ở 100% mọi nốt đều được gieo, nhưng độ lệch có thể làm tròn về 0 |
+| **Distribution** | **Gauss** (hình chuông — thay đổi nhỏ hay gặp hơn), **Even** (phẳng) hoặc **Walk** (trôi dần từ nốt này sang nốt kia) |
+| **Theo nốt** / **Theo ô nhịp** | Gieo cho từng nốt, hoặc một lần cho cả ô nhịp |
+| **Seed** · **Gieo lại** | Seed của lần gieo; gieo lại để có seed mới |
+| **Lock** | Giữ ô nhịp đang hiện và lặp lại nó mỗi ô nhịp |
+| **Giữ trong âm giai** | Bám các cao độ đã biến đổi vào Đô trưởng |
+
+**Output** bắt đầu bằng một câu nhạc xem trước. Phát một clip để xem 64 nốt đầu của ô nhịp vừa
+phát. Viền là đầu vào, tô đầy là đầu ra, dấu × là nốt bị bỏ. Số đếm tính cho cả ô nhịp. **Dice** hiện
+khoảng **Note** tính bằng nửa cung.
+
+Trong dự án cũ, **Skip** thành **Drop**. Dưới 100% **Roll** bạn có thể nghe thêm nhiều chỗ nghỉ.
+Muốn giữ một biến tấu, mở **Randomize** trong trình sửa clip.
+
+## Preset
+
+32 preset có sẵn: làm tự nhiên (**Human Touch**, **Loose Drummer**, **Tight Humanize**, **Lazy
+Behind**, **Velocity Shimmer**, **Accent Lottery**), làm thưa (**Ghost Notes**, **Sparse Hats**,
+**Thin Out**, **Stutter Drop**), cao độ (**Pitch Roulette**, **Gentle Wander**, **Melodic Drift**, **Wide
+Leaps**, **Chromatic Smear**, …) và nhiều hơn nữa.

@@ -1,0 +1,77 @@
+---
+title: "Âm thanh"
+description: "Cài đặt ▸ Âm thanh — tần số lấy mẫu, cỡ bộ đệm và độ trễ, chế độ độc quyền WASAPI, ASIO trên Windows, và kiểm tra CPU. Thiết bị nằm ở Đầu ra và Đầu vào."
+sidebar:
+  order: 1
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/MainWindow.AudioFormat.cs
+  - src/managed/Nota.Presentation/ViewModels/MainWindowViewModel.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="cmd:prefs.audio" /> Mở Cài đặt bằng **Tệp ▸ Cài đặt…**, hoặc **Cài đặt** trên cửa sổ khởi động.
+
+<Shot id="preferences/audio" alt="Cài đặt ▸ Âm thanh" />
+
+Thiết bị XONE Studio dùng để phát và thu nằm ở [Đầu ra](../outputs/) và
+[Đầu vào](../inputs/); trang này đặt cách nó chạy.
+
+## Thiết bị âm thanh
+
+| Cài đặt | Tác dụng |
+|---|---|
+| <At id="cmd:prefs.audio" /> **Tần số lấy mẫu** | Mặc định của thiết bị, 44 100, 48 000, 88 200 hoặc 96 000 Hz |
+| **Cỡ bộ đệm** | Mặc định của thiết bị, 64, 128, 256, 512, 1024 hoặc 2048 sample |
+| **Chế độ độc quyền** (Windows) | WASAPI độc quyền — độ trễ thấp nhất, nhưng các ứng dụng khác im tiếng khi XONE Studio đang phát |
+
+**Độ trễ** cho biết bộ đệm tương ứng bao nhiêu mili giây. Bộ đệm nhỏ hơn thì khoảng trễ giữa lúc
+chơi và lúc nghe ngắn hơn — tốt nhất khi thu; bộ đệm lớn hơn cho CPU nhiều dư địa hơn — tốt nhất khi mix
+dự án lớn.
+
+Thanh trạng thái hiện tần số và bộ đệm thực sự đang chạy ("48 kHz · 256"). Bấm vào đó
+để chọn cỡ khác trong cùng danh sách này — vẫn phát tiếp — hoặc chọn **Cài đặt âm thanh…**
+để mở trang này. Không đổi cỡ được trong lúc đang thu. Với ASIO, driver
+đặt bộ đệm, nên menu có **Cài đặt driver…** thay vào đó; ở chế độ độc quyền WASAPI, nó
+báo rằng bộ đệm riêng của thiết bị đang được dùng.
+
+## ASIO (Windows)
+
+Trên Windows, **Hệ thống âm thanh** chọn giữa **WASAPI** (các dòng ở trên) và **ASIO** — driver
+đi kèm card âm thanh của bạn, cho độ trễ thấp nhất, ổn định nhất. Khi chưa cài driver ASIO nào,
+lựa chọn ASIO bị mờ đi; hãy cài driver của card âm thanh, hoặc một driver chung
+như FlexASIO.
+
+Khi chọn ASIO, các dòng thay đổi. Driver vừa là đầu ra vừa là đầu vào; các cặp kênh đầu ra và đầu vào
+của nó được chọn ở [Đầu ra](../outputs/#asio-windows) và [Đầu vào](../inputs/#asio-windows).
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Driver** | Driver ASIO cần dùng. XONE Studio chỉ mở một driver mỗi lúc và nhả nó ra khi bạn chuyển sang driver khác, để chương trình khác dùng được |
+| **Cài đặt driver…** | Mở bảng điều khiển riêng của driver. Đổi cỡ bộ đệm ở đó — XONE Studio nhận thay đổi trong vài giây và vẫn phát tiếp |
+| **Tần số lấy mẫu** | Chỉ là yêu cầu: nếu driver không chạy được ở tần số đó, dòng này quay về giá trị cũ và báo lý do |
+| **Cỡ bộ đệm** | Chỉ đọc — đặt trong cài đặt của driver |
+
+**Độ trễ** cho biết độ trễ đầu ra của driver và, khi driver có đầu vào, độ trễ khứ hồi. Audio thu
+được dời sớm lên đúng bằng độ trễ đó, để lượt thu khớp với phần bạn đang chơi theo.
+
+Nếu driver bị thiếu, đang bận ở chương trình khác hoặc ngừng phản hồi, XONE Studio chuyển sang WASAPI trên
+thiết bị mặc định của hệ thống; thanh trạng thái ghi tên driver và lý do, và **Độ trễ** hiện
+**Không dùng được ASIO (…) → WASAPI**. Lựa chọn của bạn vẫn là ASIO: **Thử lại** (ở chỗ **Cài đặt
+driver…** trước đó) quay lại driver khi nó rảnh.
+
+## Thử
+
+- **Hiệu năng** — **Kiểm tra CPU** đo tải của luồng âm thanh trong 5 giây. Hãy phát dự án
+  trong lúc đó để có số liệu thực tế: nó báo mức trung bình, mức đỉnh và mọi lần ngắt tiếng.
+
+<Aside>
+Hoàn toàn không có tiếng? Dùng **Phát âm thử** ở [Đầu ra](../outputs/). Với tai nghe Bluetooth trên macOS,
+chọn nó làm **Đầu ra** ở đó; xem thêm
+[Khắc phục sự cố](../../reference/troubleshooting/).
+</Aside>

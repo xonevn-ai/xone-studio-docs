@@ -1,0 +1,113 @@
+---
+title: "Hiệu ứng audio tự tạo"
+description: "Hiệu ứng âm thanh tự viết: một đoạn script DSP ngắn có núm vặn, được kiểm ngay khi gõ và chạy trong engine như một hiệu ứng có sẵn."
+sidebar:
+  order: 27
+since: "0.62.3"
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/CustomDevices/CustomDeviceBody.cs
+  - src/managed/Nota.App/CustomDevices/DeviceEditorWindow.cs
+  - src/managed/Nota.App/Scripting/CodeEditor.Completion.cs
+  - src/managed/Nota.Scripting/Devices/CustomDeviceService.cs
+  - src/managed/Nota.Scripting/Dsp/DspCompiler.cs
+  - src/native/nota.engine/modules/customdevice/src/devices/CustomAudioEffectDsp.cpp
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+
+**Hiệu ứng audio tự tạo** là hiệu ứng do chính bạn viết. Tiếng của nó đến từ một đoạn script ngắn —
+một phần nhỏ của JavaScript — được XONE Studio kiểm tra, biên dịch và chạy ngay trong engine âm thanh, nên nó
+phát, chạy automation và xuất ra giống hệt một hiệu ứng có sẵn.
+
+Tìm nó trong Browser ở **Hiệu ứng audio › Custom**, hoặc gõ "custom" vào bảng lệnh.
+Một hiệu ứng mới bắt đầu bằng một núm **Gain** đơn giản, cho âm thanh đi thẳng qua.
+
+## Thẻ thiết bị
+
+Mỗi tham số mà script khai báo là một núm trên thẻ, giá trị và đơn vị nằm bên dưới.
+Các núm chạy được automation, nhận MIDI Learn và được lưu cùng dự án như núm của mọi thiết bị khác.
+
+Khi hiệu ứng không chạy, thẻ ghi lý do trên một dòng, và âm thanh đi thẳng qua:
+
+- **Chưa có script** — chưa áp dụng gì cả; bấm **Sửa** để viết.
+- **Chưa từng chạy trên máy này** — script đi kèm một dự án từ một XONE Studio khác. Bấm
+  **Cho phép** để chạy nó.
+- **Dự án bị thiếu tệp** — dự án nhắc tới một script mà nó không chứa, và
+  XONE Studio này cũng chưa từng áp dụng script đó. Mọi script đã áp dụng đều được giữ cả trong thư viện của bạn,
+  nên một thiết bị chép từ dự án khác của bạn sẽ tìm thấy script của nó ở đó.
+- **Đã tắt** — script tạo ra một giá trị không phải là số, chạy quá thời gian, hoặc làm
+  engine lỡ một block; dòng thông báo ghi rõ vị trí trong bài. Các thiết bị khác vẫn phát bình thường. Sửa
+  script, hoặc bấm **Bật** để chạy lại.
+
+**Sửa** trên thanh tiêu đề của thẻ, **Sửa script** trong menu chuột phải, hoặc **Sửa script của thiết bị tự tạo**
+trong bảng lệnh (cho thiết bị đang chọn, hoặc thiết bị đầu tiên của track) sẽ mở
+script.
+Script đến từ một XONE Studio khác cũng được tính trong thanh tin cậy của bảng **Script**, nơi nút
+**Cho phép tất cả** cho phép cùng lúc các script và thiết bị tự tạo của dự án.
+
+## Sửa script
+
+<Shot id="devices/custom-devices/code" alt="Thẻ Mã trong trình sửa Hiệu ứng audio tự tạo, với script Gain khởi đầu và nút Áp dụng." />
+
+Cửa sổ trình sửa thuộc về một thiết bị; tiêu đề của nó ghi tên track và tên thiết bị. Chip
+**CPU** trên thanh tiêu đề cho biết script chiếm bao nhiêu phần mỗi block âm thanh khi đang phát:
+quá nửa thì chuyển màu hổ phách, gần hết block thì chuyển đỏ — lúc đó âm thanh sẽ bị ngắt tiếng. Script
+được kiểm ngay khi gõ: lỗi được đánh dấu trên dòng của nó và giải thích bên dưới
+trình sửa. Gõ hai chữ của một tên là có danh sách gợi ý những gì khớp — các hàm của thư viện kèm
+đối số, tham số của script này, `sr`, `bpm` và các giá trị khác mà mọi script đều đọc được;
+<Kbd>Tab</Kbd> hoặc <Kbd>Enter</Kbd> để chọn, <Kbd>Ctrl</Kbd>+<Kbd>Space</Kbd> mở
+danh sách ở bất cứ chỗ nào. **Áp dụng** (<Kbd>Ctrl</Kbd>+<Kbd>S</Kbd>, <Kbd>⌘</Kbd>+<Kbd>S</Kbd> trên Mac) thay
+phiên bản mới vào — ngay cả khi đang phát, với crossfade 10 ms nên không bị tiếng click. Mỗi lần áp dụng
+là một bước hoàn tác; **Hoàn tác** đưa script trước đó trở lại. Núm nào giữ nguyên tên thì giữ nguyên
+giá trị.
+
+Thanh tiêu đề hiện **Đã áp dụng** hoặc **Chưa áp dụng**; phần chữ chưa áp dụng được giữ lại cho tới khi
+bạn áp dụng, kể cả khi đóng cửa sổ.
+
+Một script trông như sau:
+
+```js
+export default device({
+  kind: "audio",
+  name: "Tremolo",
+  params: {
+    rate: hz(4, 0.1, 20),
+    depth: percent(50),
+  },
+  process(l, r) {
+    const g = 1 - depth * (0.5 + 0.5 * lfo(rate));
+    return [l * g, r * g];
+  },
+});
+```
+
+- **`params`** trở thành các núm: `db`, `hz`, `ms`, `percent` (đọc ra 0–1), `cents`,
+  `choice([...])`, `toggle()`, mỗi cái có giá trị mặc định và, nếu có, một khoảng giá trị.
+  `.describe("…")` thêm chú thích khi rê chuột. `smooth(p)` cho giá trị không bị tiếng click.
+- **`process(l, r)`** chạy cho từng sample và trả về kênh trái, kênh phải mới.
+- `let` ở cấp ngoài cùng giữ giá trị từ sample này sang sample sau; `buffer(seconds)` tạo một đường delay
+  để `write` và `read`.
+- Thư viện: toán và chuyển đổi (`dbToGain`, `midiToHz`…), làm mượt, filter
+  (`lowpass`, `highpass`, `bandpass`, `svf`, `ladder`, `biquad`, `allpass`), oscillator và
+  `lfo`, nhiễu, bộ bám envelope, sample and hold. Hằng số: `sr`, `pi`, `tau`, `bpm`,
+  `beat`, `playing`.
+
+Một số thứ bị từ chối ngay lúc kiểm, vì không thể chạy an toàn trên luồng âm thanh:
+tạo object hoặc danh sách khi đang chạy, vòng lặp không có giới hạn cố định (vòng `for` tới 256
+bước thì được), đệ quy, `try` và `throw`, và mọi tên không có trong thư viện. Chia
+cho 0 cho ra 0 thay vì báo lỗi.
+
+## Dùng với Trợ lý
+
+Trợ lý có thể liệt kê thư viện, đọc script và giá trị các núm của một thiết bị tự tạo, kiểm
+một script và để lại phiên bản mới dưới dạng **nháp**. Bản nháp không chạy: trình sửa hiện nó trên
+một thanh phía trên phần chữ, kèm **Xem trong trình sửa** và **Bỏ**, và nó chỉ chạy khi bạn
+áp dụng. Khi một cửa sổ trình sửa đang ở trước, "cái này" hoặc "thiết bị" trong yêu cầu của bạn nghĩa là
+thiết bị đó.
+
+## Patch và thẻ
+
+Mở **Patch** để dựng thiết bị bằng các hộp và dây nối, hoặc **Thẻ** để sắp xếp các điều khiển. Xem [Patch và thẻ của thiết bị](../../custom-devices/) để biết cách dùng trình sửa và thư viện.

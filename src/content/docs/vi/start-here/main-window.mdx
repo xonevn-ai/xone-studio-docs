@@ -1,0 +1,124 @@
+---
+title: Cửa sổ chính
+description: Dạo một vòng cửa sổ chính của XONE Studio — thanh transport, Browser, khung nhìn, bảng chi tiết và các menu.
+sidebar:
+  order: 3
+since: "0.1.0"
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.axaml
+  - src/managed/Nota.App/MainWindow.AudioFormat.cs
+  - src/managed/Nota.App/MainWindow.Menu.cs
+  - src/managed/Nota.App/BrowserView.cs
+  - src/managed/Nota.App/MainWindow.Detail.cs
+  - src/managed/Nota.App/MainWindow.MenuButton.cs
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Mọi việc trong XONE Studio diễn ra trong một cửa sổ. Cửa sổ có bốn vùng: **thanh transport** chạy dọc phía
+trên, **Browser** bên trái, **khung nhìn** ở giữa, và **bảng chi tiết** bên dưới, mở ra khi bấm đúp một
+track hoặc một clip.
+
+Trên cùng là **thanh tiêu đề** mảnh ghi tên dự án — đó cũng là chỗ để kéo cửa sổ (trên Windows thanh ghi
+"XONE Studio — *tên dự án*", giống thanh tác vụ). **Toàn màn hình** sẽ ẩn thanh này: nút xanh lá trên macOS, hoặc
+**Xem ▸ Bật/tắt toàn màn hình** (<Kbd>F11</Kbd>) trên Windows và Linux, phủ kín màn hình từ mép này sang mép kia,
+và thoát toàn màn hình thì thanh trở lại. Cửa sổ phóng to tối đa vẫn giữ thanh tiêu đề.
+
+<Shot id="start-here/main-window-devices" alt="Cửa sổ chính của XONE Studio: thanh transport ở trên, Browser bên trái, Arrangement ở giữa và các thiết bị của track Keys bên dưới" />
+
+## Thanh transport
+
+<Shot id="basics/transport-bar" alt="Thanh transport" />
+
+Từ trái sang phải:
+
+- **☰ Menu** (Windows và Linux) — toàn bộ menu, xem [Menu](#menu-và-dòng-trạng-thái)
+  bên dưới.
+- **Arrangement, Session và Modular** — ba phím biểu tượng đổi khung nhìn ở giữa; rê chuột lên
+  để xem tên.
+- **Dừng, Phát, Thu** và **vị trí** — bấm vào vị trí để đổi giữa ô nhịp và
+  phút:giây.
+- **Loop** — vùng loop đặt trên thước.
+- **BPM**, loại nhịp, **Tông** (tông của dự án) và **Lưới** (lưới bám).
+- **Máy đếm nhịp**, **bám theo con trỏ phát**, **bám lưới** và **làn automation**.
+- **MIDI** — gán bộ điều khiển phần cứng cho núm bất kỳ ([MIDI Learn](../../control/midi-learn/)).
+- **Remote** — chơi và điều khiển XONE Studio từ điện thoại ([XONE Studio Remote](../../control/nota-remote/)).
+- **Master** — âm lượng master và đồng hồ mức.
+- **⋯** — những gì thanh không đủ chỗ, và tỉ lệ giao diện.
+
+Khi cửa sổ hẹp, hoặc tỉ lệ giao diện lớn, thanh sẽ ẩn bớt các nút ít cần nhất
+và liệt kê chúng trong menu **⋯** — xem
+[Khi thanh quá hẹp](../../basics/transport/#khi-thanh-quá-hẹp).
+
+Từng nút được giải thích ở [Transport](../../basics/transport/).
+
+## Browser
+
+<At id="ui:browser" /> Browser chứa mọi thứ có thể đưa vào dự án. Các biểu tượng dọc mép trái là
+các tab của nó:
+
+| Tab | Bên trong có gì |
+|---|---|
+| **Nhạc cụ** | Nhạc cụ của XONE Studio và nhạc cụ plug-in của bạn, kèm preset |
+| **Hiệu ứng audio** | Hiệu ứng có sẵn và hiệu ứng plug-in |
+| **Hiệu ứng MIDI** | Arpeggiator, hợp âm, âm giai và các bộ xử lý nốt khác |
+| **Tệp** | Thư viện sample và mọi thư mục bạn thêm vào, có thẻ thông minh |
+| **Preset** | Các preset tự lưu, theo loại và thiết bị (preset nhà sản xuất nằm dưới từng thiết bị ở ba tab đầu) |
+| **Dự án** | Các dự án trong thư mục dự án |
+| **Gán MIDI** | Mọi núm đã gán cho bộ điều khiển hoặc điện thoại |
+| **Lịch sử** | Các [phiên bản](../../basics/version-history/) của dự án đang mở |
+| **Inspector của track** | Tên track đang chọn, mute / solo / bật sẵn thu, đầu vào, màu, chiều cao và lệnh freeze |
+
+Bấm đúp một nhạc cụ để thêm track có nhạc cụ đó; bấm đúp một hiệu ứng để thêm vào track đang
+chọn; hoặc kéo chúng tới chỗ muốn đặt. Nút ở cuối dải tab thu gọn Browser. Xem thêm ở
+[Browser](../../library/browser/).
+
+## Khung nhìn
+
+Giữa cửa sổ hiện một trong ba khung nhìn:
+
+- **[Arrangement](../../views/arrangement/)** — bài nhạc trên trục thời gian, từ trái sang phải.
+- **[Session](../../views/session/)** — lưới clip để phát trực tiếp, từng scene một.
+- **[Modular](../../views/modular/)** — các thiết bị của track dưới dạng sơ đồ nối dây được.
+
+**Mixer** mở ở cửa sổ riêng: **Xem ▸ Mixer** (<Kbd>⌘ ⇧ M</Kbd>).
+
+## Bảng chi tiết
+
+<At id="ui:detail.devices" /> Bấm đúp đầu track thì các thiết bị của nó hiện ở bảng dưới cùng; bấm đúp một
+clip thì clip mở ra ở đó để sửa. Bấm một lần chỉ để chọn — bảng đang mở sẽ đi theo lựa chọn. Các tab ở góc trên bên trái đổi giữa **Thiết bị**, **Mẫu**
+(lưới step của clip MIDI) và **Clip** — <Kbd>Tab</Kbd> chuyển vòng giữa chúng. Bên
+phải, **Freeze** và **Live freeze** render track thành audio để đỡ tốn CPU, nút ⧉ đưa
+bảng ra [cửa sổ riêng](../../views/detail-panel/), và × để đóng.
+
+## Menu và dòng trạng thái
+
+<At id="ui:transport.menu" /> Trên macOS, menu nằm ở thanh menu hệ thống trên cùng màn hình. Trên Windows và Linux,
+menu nằm dưới phím **☰** ở đầu thanh transport: bấm vào, hoặc bấm riêng <Kbd>F10</Kbd> hay
+<Kbd>Alt</Kbd>, và Tệp, Sửa, Xem, Transport, Trợ giúp sẽ mở ra như menu con. Nếu thích một hàng menu
+cổ điển dưới thanh tiêu đề, bật **Xem ▸ Hiện thanh menu** (hoặc Cài đặt ▸ Giao diện ▸ **Thanh menu** ▸
+**Hiện**); khi đó phím ☰ lui sang một bên. Phím tắt dùng được theo cả hai cách.
+
+- **Tệp** — mới, mở, lưu, phiên bản, nhập và xuất.
+- **Sửa** — hoàn tác, clipboard, cắt, gộp, nhân đôi đoạn thời gian, và **Lưới** (các lệnh
+  lưới bám).
+- **Xem** — mixer, Kết nối điện thoại…, Bật/tắt toàn màn hình, và các công tắc cho Browser,
+  bảng chi tiết, dải tổng quan, làn đoạn, bám theo con trỏ phát và tên clip.
+- **Transport** — phát, thu, loop và máy đếm nhịp.
+- **Trợ giúp** — Tài liệu hướng dẫn (tài liệu này), Có gì mới và Giới thiệu.
+
+Dòng dọc đáy cửa sổ báo việc vừa xảy ra ("Đã lưu Night Drive", "Đã thêm Volt") và hiện tần số lấy mẫu
+cùng cỡ bộ đệm đang chạy ("48 kHz · 256"). Bấm vào chỉ số đó để chọn cỡ bộ đệm khác — vẫn phát tiếp
+bình thường — hoặc để mở Cài đặt ▸ Audio.
+
+<Aside title="⌘ hay Ctrl?">
+Phím tắt viết theo kiểu macOS. Trên Windows và Linux, <Kbd>⌘</Kbd> là <Kbd>Ctrl</Kbd>
+và <Kbd>⌥</Kbd> là <Kbd>Alt</Kbd>. Tất cả được liệt kê ở
+[Phím tắt](../../reference/shortcuts/).
+</Aside>

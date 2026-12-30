@@ -1,0 +1,71 @@
+---
+title: "Bass"
+description: "Synth bass ưu tiên mono — một oscillator biến hình, một sub, filter có drive kèm envelope riêng, LFO cho wobble, glide và legato."
+sidebar:
+  order: 6
+updated: "0.55.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/instruments/bass/BassSynth.h
+  - src/managed/Nota.App/DeviceCards/Instruments/BassInstrumentCard.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+
+<Aside title="Volt đã thay thế">
+Bass không còn có trong Browser hay cho track mới: [Volt](../volt/) làm được mọi thứ Bass từng làm
+(biến hình dạng sóng, pulse width, sub là Osc 2 thấp một quãng tám, drive filter và drive đầu ra,
+chồng nốt đang giữ, Legato và wobble điều khiển bằng bánh xe) và mang theo toàn bộ preset của nó, trong
+thư mục riêng. Dự án đang dùng Bass vẫn mở, phát và hiện thẻ này bình thường.
+</Aside>
+
+Bass được chỉnh cho dải trầm: một oscillator biến hình từ sine sang pulse, một oscillator sub bên dưới,
+một filter có drive, và một giọng mono có glide. Sub, 808, dòng acid, reese và bass wobble.
+
+<Shot id="devices/instruments/bass/card" alt="Bass, tab Signal" />
+
+**Đường tín hiệu:** Osc + Sub → drive trước → filter (kèm envelope, key và LFO của nó) → envelope âm
+lượng → drive đầu ra.
+
+## Signal
+
+| Phần | Núm |
+|---|---|
+| **Osc** | **Shape** biến sine → triangle → saw → pulse; **PW** ở đầu pulse; **Oct**, **Semi**, **Level** |
+| **Sub** | Sine, triangle hoặc square, thấp 1 hoặc 2 quãng tám, **Level** |
+| **Filter** | **LP**, **HP**, **BP** hoặc **Notch**, 12 hoặc 24 dB; **Cutoff**, **Reso**, **Drive**, lượng **Env** và **Key** — kéo trên khung đáp tuyến |
+
+## Mod
+
+<Shot id="devices/instruments/bass/mod" alt="Bass, tab Mod với các envelope và LFO" />
+
+Envelope **amp** và **filter**, được vẽ và kéo được; **LFO** (tốc độ, dạng sóng có cả S&H) với hai
+đích — filter và **LFO → Pitch**; cùng các lượng velocity **Vel → Amp** và **Vel → Fil**.
+
+## Global
+
+| Núm | Tác dụng |
+|---|---|
+| **Mono** / **Poly 16** | Mono phát nốt cuối cùng bạn giữ — đúng kiểu bass |
+| **Legato** | Ở Mono, nốt chơi đè lên nốt đang giữ sẽ lướt vào mà không có attack mới |
+| **Glide** | Thời gian lướt giữa các nốt |
+| **Unison** | Các giọng dày hơn, lệch cao độ |
+| **Drive** | Bão hoà đầu ra |
+| **Bend** · **Volume** · **Pan** | Tầm bend (1–12 nửa cung), mức, vị trí |
+
+**Mod wheel** mở LFO vào cutoff — wobble chơi bằng tay.
+
+## Preset
+
+25 preset có sẵn: sub (**Sub Rumble**, **808 Sub**, **Dub Sub**, **Techno Rumble**, **Soft
+Round**), mono cổ điển (**Pluck Bass**, **Classic Mono**, **Pulse Bass**, **Rubber Bass**, **Stab
+Bass**, **Octave Bass**, **Drift Bass**), acid (**Acid 303**, **Acid Slide**), nặng (**Reese
+Bass**, **Growl Bass**, **Wobble Bass**, **Hoover Bass**, **Fuzz Bass**, **Vowel Bass**, **Wheel
+Wobble**, **S&H Bass**) và kiểu chơi tay (**Finger Bass**, **Picked Bass**, **Funk Slap**).
+
+## Mẹo
+
+- **Lướt kiểu 303:** Mono + **Legato** + một chút **Glide**; cho các nốt chồng lên nhau trong piano
+  roll ở chỗ muốn lướt.
+- **Giữ sub sạch:** để Sub gánh dải trầm và tăng **Drive** trên Osc để có hài âm phía trên.

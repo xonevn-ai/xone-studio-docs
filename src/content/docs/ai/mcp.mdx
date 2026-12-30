@@ -1,0 +1,164 @@
+---
+title: "AI control over MCP"
+description: "Let an AI assistant such as Claude work in your open project through XONE Studio's built-in MCP server — tracks, notes, devices, Session, mixing, export and more."
+sidebar:
+  order: 3
+updated: "0.63.1"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.Mcp.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.Mcp/Tools/ProjectTools.cs
+  - src/managed/Nota.Mcp/Tools/ExportTools.cs
+  - src/managed/Nota.Mcp/Tools/ThemeTools.cs
+  - src/managed/Nota.Mcp/McpToolsets.cs
+  - src/managed/Nota.Mcp/Tools/PluginTools.cs
+---
+
+import Shot from '@components/Shot.astro';
+import { Steps, Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio has a built-in **MCP server** (Model Context Protocol). With it on, an AI assistant — Claude
+Desktop or Claude Code — can read and edit the project open in XONE Studio: add tracks, write notes, set up
+devices, build Session scenes, mix and export. Every change it makes appears on screen immediately
+and goes through undo, like your own.
+
+## Turning it on
+
+<Steps>
+
+1. <At id="cmd:prefs.mcp" /> [**Settings ▸ AI control (MCP)**](../../preferences/mcp/) ▸ **Enable MCP server (let an AI drive XONE Studio)**. It's off
+   by default.
+
+2. **Copy config** copies a ready-made server entry; add it (or the URL) as an MCP server in Claude
+   Desktop or Claude Code.
+
+3. Ask the assistant to work on your project.
+
+</Steps>
+
+<Shot id="preferences/mcp" alt="Settings ▸ AI control (MCP)" />
+
+The server listens only on your own computer (`127.0.0.1`, port 3910 by default) — nothing on the
+network can reach it. It asks every client for an access token, which is part of the copied config, and it
+refuses requests that come from a web page. If you set up a client before XONE Studio 0.1.0, copy the config
+again.
+
+## Choose the tools a client sees
+
+By default, external MCP clients see every available tool. To focus on mixing and plug-ins, close XONE Studio and start it from a terminal with this option:
+
+```text
+Nota.App.exe --mcp-toolsets=mixer,plugins
+```
+
+On Windows the program is `Nota.App.exe` in `C:\Program Files\XONE Studio`; on macOS it is inside `/Applications/XONE Studio.app`. The option does not enable the server. **Settings ▸ AI control (MCP)** still controls that.
+
+Every selection includes `core` for project overview, transport, undo and redo. Use `--mcp-toolsets=core` for just those tools. Other groups are `project`, `arrangement`, `session`, `devices`, `instruments`, `library`, `controllers`, `export`, `ai`, `settings` and `scripting`. Scripting also needs the feature enabled in XONE Studio.
+
+Supply one comma-separated list. An empty or unknown name prevents the server from starting. Restart without the option to restore the full list. This leaves the built-in Assistant unchanged. Even `core` can change your project.
+
+## Inspect and edit a plug-in
+
+With `plugins` available, ask your client to call `get_plugin_params` with `details` set to `true`. Use `deviceIndex` of `-1` for the instrument. For an insert, use its index. The response includes display text, category and whether you can edit the control by name.
+
+For example, these arguments ask for the first four controls of the `macros` category of the instrument on track 2, when its plug-in has such a category:
+
+```json
+{"trackId":2,"deviceIndex":-1,"category":"macros","offset":0,"limit":4,"details":true}
+```
+
+Set `offset` to 4 for the next page. Filtering happens before paging. The optional `limit` accepts 1 to 256. Without these options you still get the complete parameter list.
+
+For a control marked `namedEdit`, call `set_plugin_param` with its exact name in `control` and a normalized `value` from 0 to 1. Otherwise use `paramIndex` from the returned index. Supply only one selector. XONE Studio checks the live ID and label before a named edit. Controls without it are edited by index.
+
+## What an AI can do
+
+- **Transport and project** — play, stop, tempo, signature, loop, metronome, a full snapshot of the
+  project, the arrangement's sections (`list_sections` and `set_sections` carry an `automatic` flag
+  for "Section N" names), and its version history (list, save with a note, switch, name
+  and star).
+- **Tracks and mixer** — add and remove tracks, volume, pan, mute, solo, groups, sends and returns,
+  meters.
+- **Notes and clips** — MIDI clips, notes and their controller curves (sustain pedal, wheels, any
+  CC), automation lanes and points — MIDI controller lanes included; which lanes you've taken
+  over by hand, and handing them back to playback.
+- **Devices** — instruments, effects and MIDI effects by kind, their parameters, presets (factory and
+  your own), racks and their chains, zones and macros, Drum Rack pads, Rhythm patterns.
+- **Plug-ins** — list, add, open the editor, read and write parameters and state.
+- **Session** — the whole clip launcher: slots, clips, scenes, launching, follow actions, recording.
+- **Samples** — search the library by kind, tempo, key and name, find similar sounds, load samples.
+- **AI features** — Separate Stems and Convert to MIDI on a clip.
+- **Export** — the master or stems to WAV, FLAC or MP3 (`format`, `bitrateKbps` for MP3,
+  `startBeat` to start the render later in the song).
+- **MIDI** — list inputs and work with MIDI Learn mappings.
+- **Themes** — read, check, preview, save and wear colour themes, so an assistant can design one
+  with you. See [Design a theme](#design-a-theme).
+
+- **Skills** — notes on devices, plug-ins, genres and workflows (`list_skills`, `search_skills`,
+  `get_skill`), and new ones from the skill registry. See
+  [Installs an agent asks for](#installs-an-agent-asks-for).
+
+<Aside>
+Some things stay yours: an AI can't delete versions or install models, and every install it asks
+for waits for your yes.
+</Aside>
+
+## Installs an agent asks for
+
+An agent can ask XONE Studio to install or remove skills from the
+[skill registry](../../preferences/downloads/#skills), plug-ins from the
+[plug-in store](../../plugins/get-plugins/) and [sample packs](../../library/sample-packs/).
+XONE Studio itself asks you, whatever your MCP client allows on its own: one window per request lists
+every item with its kind, download size, licence and source, each with a checkbox.
+
+- **Approve** installs only the ticked items, with progress as in Settings ▸ Downloads; **Deny**
+  or closing the window installs nothing. The agent is told, item by item, what was installed,
+  denied, cancelled or failed.
+- After a plug-in install XONE Studio rescans the store's plug-in folder, so the agent can add the
+  plug-in to a track straight away.
+- Only XONE Studio's own stores are used. For a plug-in they don't have — any commercial one — the
+  agent gets the vendor's link from that plug-in's skill, if you have it, and nothing is
+  downloaded.
+- If a second request comes while the window is open, it waits its turn.
+
+## Design a theme
+
+<At id="cmd:prefs.mcp" /> Give an assistant a palette — a few colours, a photo's mood, "like an old mixing desk" — and it
+can turn it into a full [theme of your own](../../preferences/appearance/#your-own-themes), check
+that it stays readable and show you how it looks before anything changes on your screen.
+
+<Steps>
+
+1. It reads a built-in theme as a template (`get_theme`) and what each colour is for
+   (`get_theme_catalogue`), and the fonts installed on your computer (`list_system_fonts`).
+
+2. It writes its version and checks it (`validate_theme`): every problem with the key it is
+   about, and every readability warning with the contrast it measured.
+
+3. It renders previews (`preview_theme`): one picture for each part of XONE Studio — the whole
+   window, the top bar, the arrangement, the mixer, a device rack, the piano roll, the browser,
+   Settings, a menu and a dialog — from a fixed sample project, off screen. Your window doesn't
+   change. By default the pictures wear your [accent colour](../../preferences/appearance/#accent-colour),
+   as the theme really would; it can ask for the theme's own accent instead.
+
+4. When you want to see it for real, it puts it on (`try_on_theme`): XONE Studio wears the theme
+   without saving it, until it takes it off (`revert_try_on`), you pick a theme in Settings, or
+   XONE Studio restarts.
+
+5. It saves the theme into your themes folder (`save_theme`) — the card appears in
+   Appearance at once — and wears it (`apply_theme`), exactly as if you had clicked the card.
+
+</Steps>
+
+An assistant can't overwrite a built-in theme, and replaces one of your own only when it says
+so. It can also list your themes (`list_themes`) with the files that failed to load and why,
+so it can help fix a theme you wrote by hand. The file format is on
+[Theme files](../../reference/theme-files/).
+
+An assistant can also switch the [look](../../preferences/appearance/#classic-look) (`set_look`:
+`new` or `classic`), exactly as the switch in Appearance does. It can render previews in either
+look (`preview_theme` with `look`) and read a built-in theme in its classic colours (`get_theme`
+with `look: classic`) as the start for a classic theme of your own. `list_themes` tells it which
+look you wear.

@@ -1,0 +1,78 @@
+---
+title: "Scanning plug-ins"
+description: "Where XONE Studio looks for VST3, VST2 and AU plug-ins, adding your own folders and rescanning."
+sidebar:
+  order: 2
+updated: "0.61.1"
+status: done
+sources:
+  - src/managed/Nota.App/PluginScan.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.Store.cs
+  - src/native/nota.engine/modules/c_abi/src/abi_pluginscanner.cpp
+  - src/managed/Nota.App/PreferencesWindow.Plugins.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+XONE Studio builds a catalogue of your installed plug-ins by loading each new one in a separate process, so a
+misbehaving plug-in can't crash XONE Studio. Plug-ins already in the catalogue aren't loaded again, so only the
+first scan of a big collection takes a while.
+
+## Where XONE Studio looks
+
+- **VST3** — the system's standard VST3 folders: on macOS `~/Library/Audio/Plug-Ins/VST3` and
+  `/Library/Audio/Plug-Ins/VST3`; on Windows `C:\Program Files\Common Files\VST3`; on Linux `~/.vst3`,
+  `/usr/lib/vst3` and `/usr/local/lib/vst3` — plus the folder XONE Studio installs registry plug-ins into, and
+  any folder you add.
+- **VST2** — on macOS `~/Library/Audio/Plug-Ins/VST` and `/Library/Audio/Plug-Ins/VST`; on Windows the
+  VST folder set in the registry, `C:\Program Files\Steinberg\VstPlugins`, `C:\Program Files\VstPlugins` and
+  `C:\Program Files\Common Files\VST2`; on Linux `~/.vst`, `/usr/lib/vst` and `/usr/local/lib/vst`; plus
+  the folders in the `VST_PATH` environment variable and any folder you add. Shell plug-ins that hold
+  several plug-ins in one file are listed one by one.
+- XONE Studio's own **plugins** folder in its data folder, with a `VST3` and a `VST2` folder inside — drop
+  a plug-in there and rescan.
+- **AU** (macOS) — the system's Audio Unit registry.
+
+## Adding a folder and rescanning
+
+<Shot id="preferences/plugins" alt="Settings ▸ Plug-ins: scan folders and Rescan" />
+
+1. <At id="cmd:prefs.plugins" /> Open **Settings ▸ Plug-ins**.
+2. Pick **VST3** or **VST2** above the folder list. **Add folder…** adds a folder to search for that
+   format; **Remove** takes one away.
+3. **Rescan plugins** looks through every folder and loads the plug-ins it hasn't seen yet. While it
+   runs, the status line counts them, e.g. **Scanning plugins · 312 of 1,000 · …**. When it's done,
+   it says how many plug-ins XONE Studio knows and how many couldn't be loaded.
+
+Plug-ins installed from [Settings ▸ Downloads](../get-plugins/) are scanned automatically — only the
+folder they go into, so installing one doesn't rescan your whole collection.
+
+## How a scan goes
+
+- XONE Studio loads four plug-ins at a time.
+- A plug-in that hangs is stopped after 30 seconds and tried once more on its own, with two minutes
+  to load, so a heavy plug-in that was just slow still gets in.
+- What the scan finds is saved as it goes. If you quit XONE Studio halfway, the next scan carries on where it
+  stopped.
+- A plug-in that crashes, hangs or turns out to contain nothing is remembered and skipped by later
+  scans, so it doesn't cost time again. It's tried again when its file changes (you update it) or when
+  you press **Rescan plugins**.
+
+To keep the browser tidy when a plug-in is installed in several formats, see
+[Detected plug-ins](../../preferences/plugins/#detected-plug-ins).
+
+## The scan log
+
+Each scan writes `plugin-scan.log` in the `logs` folder of XONE Studio's data folder:
+
+| System | Folder |
+|---|---|
+| macOS | `~/Library/Application Support/XONE Studio/logs` |
+| Windows | `%APPDATA%\XONE Studio\logs` |
+| Linux | `~/.config/xone-studio/logs` |
+
+It has one line per plug-in loaded: whether it worked, how many plug-ins were inside and how long it
+took. A plug-in that doesn't show up, or a scan that takes much longer than expected, is usually
+easy to find there — attach the file when you [report a problem](https://github.com/xonevn-ai/Xone-Studio-Desktop/issues/new).

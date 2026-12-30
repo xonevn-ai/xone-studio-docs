@@ -1,0 +1,69 @@
+---
+title: "Macro"
+description: "Tám núm có tên trên một rack hoặc kit, mỗi núm điều khiển nhiều tham số cùng lúc, mỗi tham số trong khoảng riêng."
+sidebar:
+  order: 5
+updated: "0.57.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/include/nota/devices/racks/RackCore.h
+  - src/managed/Nota.App/DeviceCards/Rack/MacroPanel.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.Macros.cs
+  - src/managed/Nota.App/DeviceCards/Rack/RackCard.MacroTab.cs
+---
+
+import Kbd from '@components/Kbd.astro';
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Mọi rack — [Instrument Rack](../instrument-rack/), [Drum Rack](../drum-rack/),
+[Audio Effect Rack](../audio-effect-rack/) và [MIDI Effect Rack](../midi-effect-rack/) — và [Rhythm](../../instruments/rhythm/) đều có **tám
+macro**: các núm có tên điều khiển bất kỳ tham số nào bên trong, nên một núm có thể mở reverb của
+mọi snare và clap cùng lúc, hoặc biến hoá cả một patch nhiều lớp.
+
+## Trên Instrument Rack, Audio Effect Rack và MIDI Effect Rack
+
+<At id="ui:device.racks.instrument-rack" /> Mỗi macro là một núm nhỏ kèm tên, giá trị (— khi nó chưa điều khiển gì) và, màu xanh mòng két,
+số đích của nó. Kéo lên hoặc xuống; bấm đúp để đưa về 0.
+
+<Shot id="devices/racks/instrument-rack/mapping" alt="Gán Macro 1 tại chỗ: mọi tham số trên chain được viền xanh mòng két" />
+
+**Gán tại chỗ:** chọn một macro và nhấn **Gán**. Thẻ chuyển sang **Chains**, và mọi tham số trên các
+thiết bị của chain đang chọn được viền xanh mòng két — bấm một tham số để gán nó cho macro, bấm lần
+nữa để bỏ gán. Mỗi tham số chỉ thuộc một macro: gán lại là chuyển nó sang macro mới. Chọn chain khác
+để gán cả tham số của chain đó; nhấn **Gán** lần nữa hoặc <Kbd>Esc</Kbd> để xong. Tham số đã gán hiện
+nhãn macro của nó (**M1** …) và chạy theo macro; bấm vào để mở macro.
+
+<Shot id="devices/racks/instrument-rack/macros" alt="Thẻ Macros: Bright, đường cong của nó (Hỗn hợp) và hai đích kèm khoảng" />
+
+**Thẻ Macros** hiện macro đang chọn: bấm đúp tên để đổi tên, chọn **Đường cong** (**Lin**, **Exp**,
+**Log**, **S**) và kéo khoảng của từng đích — dải xanh mòng két chạy từ min tới max, và min lớn hơn
+max thì đảo ngược phản hồi. Khi một dự án cho các đích những đường cong khác nhau, đường cong ghi
+**Hỗn hợp** cho tới khi bạn chọn một đường cho tất cả. **×** gỡ một đích.
+
+Trong Audio Effect Rack và MIDI Effect Rack, **selector** cũng có thể là đích: bấm chuột phải vào
+selector ở thẻ Select / Zones, hoặc chọn **Gán vào selector** trong menu chuột phải của macro.
+
+## Trên Drum Rack và Rhythm
+
+<At id="ui:device.racks.drum-rack" /> Mỗi macro hiện giá trị, tên, và — màu xanh mòng két — nơi nó tác động ("→ Reverb · Snare,
+Clap"). Macro chưa gán là một ô trống viền nét đứt.
+
+### Gán
+
+1. Chọn một macro.
+2. Nhấn **Gán** và chọn đích: điều khiển riêng của một pad (Volume, Pan, Tune, Decay), một tham số của
+   nhạc cụ trong chain, hoặc của bất kỳ hiệu ứng nào trong đó.
+3. Lặp lại để thêm đích nhận.
+
+Các **đích nhận** của macro đang chọn được liệt kê, khoảng của mỗi đích là một dải xanh mòng két và
+giá trị hiện tại là một vạch nhỏ — kéo hai đầu dải để đặt khoảng cho từng đích nhận.
+
+Bấm chuột phải vào một macro để xem đích nhận và khoảng, **Đổi tên**, hoặc **Xoá**. Kit có sẵn nạp
+kèm macro riêng (Tune, Decay, Hats, Drive / Tape, Room, Echo, 808 / Sub — tuỳ kit có những gì).
+
+## Điều khiển macro
+
+Macro là tham số như mọi tham số khác: chạy automation cho chúng, gán chúng vào bộ điều khiển bằng
+[MIDI Learn](../../../control/midi-learn/), hoặc chơi chúng từ màn hình **Macros** trên điện thoại
+trong [XONE Studio Remote](../../../control/nota-remote/).

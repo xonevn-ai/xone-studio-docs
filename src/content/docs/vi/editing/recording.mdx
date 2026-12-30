@@ -1,0 +1,218 @@
+---
+title: Thu âm
+description: Thu audio và MIDI — bật sẵn thu track, đầu vào, nghe trực tiếp, đếm trước, thu chồng trên loop, thu vào ô Session, và thu phần biểu diễn Session vào Arrangement.
+sidebar:
+  order: 3
+updated: "0.62.3"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.TransportOverflow.cs
+  - src/native/nota.engine/modules/engine/src/recording/EngineRecording.cpp
+  - src/native/nota.engine/modules/engine/src/recording/EngineTakes.cpp
+  - src/managed/Nota.App/ArrangementView.cs
+  - src/managed/Nota.App/ArrangementView.Takes.cs
+  - src/managed/Nota.App/SessionView.Toolbar.cs
+  - src/native/nota.engine/modules/engine/src/render/RenderSessionAndMonitor.cpp
+  - src/managed/Nota.App/RecordPreview.cs
+  - src/native/nota.engine/modules/engine/src/recording/EngineTakeRetry.cpp
+  - src/native/nota.engine/modules/engine/src/session/EngineSessionPass.cpp
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+## Thu vào Arrangement
+
+<Steps>
+
+1. <At id="ui:arrangement" /> **Bật sẵn thu** track: bấm nút **●** ở đầu track. Track audio thu audio,
+   track nhạc cụ thu MIDI.
+
+2. Chọn nguồn thu. Với **track audio**, bấm chuột phải vào đầu track ▸ **Thu đầu vào**:
+   đầu vào phần cứng, master, hoặc một track khác. **Track nhạc cụ** thu các nốt
+   bạn chơi trên bàn phím MIDI, bàn phím máy tính, tay cầm chơi game hoặc điện thoại.
+
+3. Đặt con trỏ phát ở chỗ lượt thu bắt đầu và bấm **Thu** (<Kbd>⌘ R</Kbd>). Bấm
+   <Kbd>Space</Kbd> hoặc **Dừng** để kết thúc.
+
+</Steps>
+
+Bấm **●** sẽ bật sẵn thu riêng track đó và tắt các track khác, nên chọn nhạc cụ cho
+bàn phím chơi chỉ cần một cú bấm. <Kbd>⌘</Kbd>-bấm (<Kbd>Ctrl</Kbd>-bấm trên Windows và Linux)
+để bật sẵn thu nhiều track. Khi đang thu, bấm không bao giờ tắt sẵn thu track khác. Bật sẵn thu một track
+nhạc cụ và một track audio cùng lúc thì một lượt thu ghi cả hai — MIDI lẫn audio. XONE Studio
+thu track bật sẵn thu đầu tiên của mỗi loại.
+
+Tắt sẵn thu một track khi nó đang thu sẽ kết thúc lượt thu của nó.
+
+Muốn track được bật sẵn thu theo vùng chọn, bật **Transport ▸ Tự bật sẵn thu track đang chọn**: khi đó
+chọn một track nhạc cụ sẽ bật sẵn thu nó, trừ khi đang có nhiều track hoặc một track audio bật sẵn thu.
+Mặc định tính năng này tắt.
+
+Khi đang thu MIDI, mỗi nốt hiện ra ngay lúc bạn nhấn phím và dài ra theo con trỏ
+phát chừng nào bạn còn giữ; nốt mới loé màu nhấn khi vừa rơi xuống. Các nốt
+trực tiếp này cũng hiện trong [piano roll](../piano-roll/) khi nó đang mở lượt thu, và trong
+ô Session đang được thu.
+
+## Đếm trước
+
+<At id="ui:transport.metronome" /> Bấm chuột phải vào máy đếm nhịp để đặt **đếm trước** 1, 2 hoặc 4 ô nhịp. Khi đó thu từ trạng thái dừng sẽ đếm
+trước; tiếng đếm không bao giờ nằm trong lượt thu. Xem [Transport](../../basics/transport/#máy-đếm-nhịp-và-đếm-trước).
+
+Nốt bạn chơi trong lúc đếm trước vẫn được thu — một nốt dắt vào ô nhịp đầu nằm đúng
+chỗ bạn chơi, và clip của lượt thu bắt đầu sớm hơn để chứa nó. Phím bạn đang giữ sẵn
+lúc bắt đầu thu cũng vậy. Lượt thu bắt đầu ở 1.1 thì không thể sớm hơn,
+nên clip của nó bắt đầu ở 1.1 và phần nốt trước đó được giấu đi: dời
+clip sang phải rồi kéo mép trái ra để nghe.
+
+## Bỏ lượt thu và thu lại
+
+<At id="cmd:transport.retryTake" /> Lỡ tay? Bấm <Kbd>⌘ .</Kbd> (<Kbd>Ctrl .</Kbd> trên Windows và Linux) — hoặc
+**Transport → Bỏ lượt thu và thu lại** — khi đang thu. Lượt thu bị bỏ và việc thu
+bắt đầu lại ngay:
+
+- Lượt thu bắt đầu từ trạng thái dừng quay về chỗ nó bắt đầu và đếm trước lại, nếu
+  có đặt đếm trước.
+- Lượt thu chen vào (punch in) khi đang phát quay về chỗ bạn bấm Phát, để bạn nghe lại
+  đoạn dạo trước.
+
+Lượt thu đã bỏ không để lại gì: không audio, không vòng loop nào trong các làn lượt thu, không nốt,
+bộ điều khiển hay automation, và không có bước hoàn tác — sau khi bạn giữ một lượt thu, một lần <Kbd>⌘ Z</Kbd>
+bỏ nó đi. Giữ phím thì chỉ thu lại một lần; bấm lại để thu lại tiếp.
+
+## Đầu vào mono hay stereo
+
+Đầu vào phần cứng được liệt kê ba lần — trong **Thu đầu vào**, ô đầu vào ở đầu track và hàng
+**I/O** của mixer Session:
+
+- **Ext 1** — riêng đầu vào 1, cho nguồn mono như micro. Thu và nghe ở giữa,
+  cả hai bên.
+- **Ext 2** — riêng đầu vào 2, cũng như vậy.
+- **Ext 1/2** — cả hai đầu vào thành cặp stereo: synth stereo, cặp micro stereo, đầu ra của bàn mixer.
+
+Track audio mới lấy **Ext 1**, vì phần lớn micro là mono. Với micro cắm vào đầu vào 1 của
+sound card hai đầu vào, **Ext 1/2** sẽ thu nó chỉ ở bên trái. Dự án làm trước bản 0.58 giữ
+cặp stereo.
+
+## Nghe đầu vào
+
+Nút tai nghe ở đầu track audio, ngay sau **M** / **S** / **●**, bật
+**nghe trực tiếp**: bạn nghe đầu vào ngay lập tức qua hiệu ứng và fader của track, dù
+transport có đang phát hay không. Track thu gọn cũng có nút này. Khi đang nghe trực tiếp, track phát đầu vào thay cho clip. Master không
+nghe trực tiếp được — sẽ bị hú.
+
+## Thu trên loop
+
+<At id="ui:transport.loop" /> Khi bật loop, thu **audio** giữ mọi vòng thành một lượt thu thay vì thay
+vòng trước. Dừng sau khi loop đã quay ít nhất một vòng, track sẽ có mỗi vòng một lượt thu
+— **Take 1**, **Take 2**, v.v. — đánh số theo thứ tự bạn chơi. Lần thu sau
+trên cùng track đánh số tiếp. Vòng nào bắt đầu hay dừng giữa
+loop chỉ giữ phần nó đã thu. Bật loop giữa lượt thu sẽ
+bắt đầu thu vùng loop từ đó.
+
+Thứ được phát là **comp**, hàng riêng của track. Ngay sau khi thu, nó là vòng mới nhất
+ở mọi điểm của loop, nên nghe giống cách thu loop trước đây.
+
+Đầu track hiện một nút mở rộng và số lượt thu. Các làn ban đầu thu gọn. Mở
+ra thì mỗi lượt thu là một hàng dưới comp, kèm dạng sóng. Phần comp đang dùng
+mang màu track; phần còn lại của lượt thu bị làm mờ.
+
+Kéo ngang một lượt thu để dùng quãng đó trong comp. Đoạn chọn theo lưới bám; giữ
+<Kbd>⌥</Kbd> (<Kbd>Alt</Kbd> trên Windows và Linux) để bỏ qua lưới. Nó không bao giờ vượt quá phần
+lượt thu đó đã thu, và phần còn lại của comp giữ nguyên. Một lần kéo là một bước hoàn tác.
+
+Bấm chuột phải vào một làn để có **Dùng cả lượt thu**, **Xoá lượt thu** (tiếng vẫn còn, lượt thu mất đi)
+hoặc **Gộp phẳng các lượt thu** (comp thành một clip và các lượt thu của lần thu đó mất đi). Mỗi lệnh là
+một bước hoàn tác. Lượt thu được lưu cùng dự án.
+
+Một vòng, tắt loop, MIDI và ô Session vẫn tạo một clip duy nhất, không có lượt thu.
+
+Với **MIDI**, chọn cách thu vòng tiếp theo bằng mũi tên cạnh **Thu**
+(<Kbd>⌘ ⇧ R</Kbd> hoặc **Transport → Thu loop: overdub / thay thế** cũng chuyển được):
+
+- **Overdub** — mỗi vòng thêm vào lượt thu. Dựng beat theo từng lớp: kick ở vòng đầu,
+  snare ở vòng sau, hats sau nữa.
+- **Thay thế** — nốt đầu tiên bạn chơi ở vòng mới xoá những gì các vòng trước của lượt
+  thu này đã thu, nên chỉ còn vòng mới nhất. Vòng nào bạn không chơi thì lượt thu giữ
+  nguyên, và nốt có trong clip từ trước khi bấm thu luôn được giữ.
+
+Chuyển chế độ có hiệu lực từ vòng sau, và XONE Studio nhớ lựa chọn của bạn. Ô Session giữ
+cách thu overdub riêng của nó.
+
+Phím bạn giữ vắt qua điểm cuối loop vẫn kêu, và trong lượt thu nó thành hai nốt: một nốt tới
+điểm cuối loop và một nốt từ điểm đầu loop.
+
+## Thu từ một track khác
+
+**Thu đầu vào** của track audio có thể là một track khác, một group hay một return — tiện để
+in một phần trình diễn qua hiệu ứng của nó, hoặc một submix, thành audio. XONE Studio giữ khớp từng mẫu.
+
+## Thu vào Session
+
+<At id="ui:session" /> Trong [khung Session](../../views/session/#thu-vào-ô), bật sẵn thu một track, chọn một scene
+rồi bấm **Thu Session** — lượt thu vào ô của track đó. Bấm lần nữa để giữ (cắt
+tròn ô nhịp), hoặc đặt **Cố định** 1–8 ô nhịp để nó tự dừng. Nút **Thu vào đây** của ô trống
+làm điều tương tự cho ô đó. Mỗi track chỉ phát một ô một lúc, nên lượt thu
+dừng clip mà track đó đang phát. Từ trạng thái dừng, có đặt đếm trước, ô nhấp nháy
+**Thu sau…** suốt lúc đếm trước và lượt thu bắt đầu khi đếm xong; nốt bạn giữ vắt vào lượt thu
+bắt đầu cùng nó. Dừng trong lúc đếm trước thì ô để trống.
+
+<Kbd>⌘ .</Kbd> khi một ô đang thu chỉ bỏ lượt thu của ô đó: các clip khác và
+transport vẫn chạy, ô lại hiện **Thu sau…** và thu từ mốc lượng tử phát kế tiếp
+(ngay lập tức nếu tắt quantize).
+
+## Thu phần biểu diễn Session vào Arrangement
+
+<At id="ui:transport.record" /> Mọi lượt thu Arrangement cũng ghi lại những gì bạn chơi trong
+[Session](../../views/session/). Bấm **Thu**, phát và dừng clip, scene tuỳ
+thích, rồi dừng: mỗi clip Session đã phát giờ nằm trên track của nó trong Arrangement, đúng
+chỗ nó đã phát — từ phách nó bắt đầu theo lượng tử phát tới phách nó dừng.
+Clip được phát bởi scene, follow action, điện thoại hay bộ điều khiển cũng tính. Trong khi bạn
+chơi, Arrangement đã hiện chúng trên track, dài ra theo con trỏ phát.
+
+- Clip đang loop được lặp lại suốt thời gian nó phát. Clip nhạc cụ thành một clip
+  chứa mọi lần lặp; clip audio thành mỗi lần lặp một clip, nối liền nhau.
+- Clip đã đang phát khi bạn bấm **Thu**, hoặc clip phát với
+  **Legato**, bắt đầu ở đúng chỗ nó đang ở trong loop.
+- Chỉ phần đã phát bị thay. Track giữ clip của nó trước lúc phát và sau lúc
+  dừng, và track bạn không phát gì thì Arrangement của nó giữ nguyên.
+- Chơi trên một track nhạc cụ đã bật sẵn thu đè lên clip đang phát của nó, nốt của bạn nằm trong clip
+  được ghi. Track audio bật sẵn thu thì thu đầu vào như thường.
+- Scene có tempo riêng sẽ ghi thay đổi tempo vào [làn Tempo](../../basics/transport/) của master
+  khi dự án chưa có automation tempo. Khi làn đó đã có,
+  nó dẫn tempo, và tempo của scene không còn đổi được nữa.
+- Khi bật loop, mỗi vòng thay vòng trước ở chỗ nó đã phát.
+
+**Dừng** cũng dừng các clip Session, nên sau lượt thu mọi track lại phát Arrangement
+của nó: bấm **Phát** để nghe những gì bạn vừa thu. Cả lượt thu — clip Session, lượt thu đầu vào và
+automation — là một bước hoàn tác, và <Kbd>⌘ .</Kbd> bỏ toàn bộ.
+
+Khi **không track nào bật sẵn thu**, bấm **Thu** lúc một clip Session đang phát (hoặc chờ bắt đầu) sẽ chỉ thu
+phần biểu diễn — thanh trạng thái báo **Đang thu phần biểu diễn Session…**. Khi
+Session im lặng, **Thu** bật sẵn thu track đang chọn như trước.
+
+## Thu automation
+
+<At id="ui:transport.record" /> **Thu** cũng thu automation: khi đang thu, vặn bất kỳ núm hay cần gạt nào thì làn của
+tham số đó ghi lại thao tác của bạn. Xem [Automation](../automation/#thu-automation).
+
+<Aside type="tip">
+Độ trễ quan trọng nhất lúc thu. Chọn bộ đệm nhỏ trong
+[Cài đặt ▸ Audio](../../preferences/audio/) khi thu và bộ đệm lớn hơn khi mix.
+Trên macOS, và trên Windows với driver [ASIO](../../preferences/audio/#asio-windows), lượt thu còn được dời
+sớm lên đúng độ trễ mà thiết bị âm thanh báo, để khớp với phần bạn chơi theo. Lượt thu cũng
+nằm đúng chỗ khi plug-in thêm độ trễ.
+</Aside>
+
+## Ghi bản thu xuống đĩa
+
+<At id="none" /> XONE Studio ghi bản thu xuống đĩa ngay trong lúc bạn chơi, không chỉ khi bấm Dừng. Nếu XONE Studio
+hoặc máy tính dừng giữa lượt thu, lần khởi động sau sẽ đề nghị lấy lại bản thu và đặt nó lên một track
+mới; mất khoảng một phần mười giây cuối. Bản thu dài cũng không làm đầy bộ nhớ: lượt thu
+rời bộ nhớ khi đã xuống đĩa, và clip của nó phát từ đó.
+
+Thanh trạng thái cảnh báo khi đĩa quá chậm hoặc đầy, khi còn chưa tới mười phút
+dung lượng, và báo bao nhiêu âm thanh bị mất khi máy tính không theo kịp. Nếu rút micro
+ra giữa lượt thu, việc thu kết thúc, giữ mọi thứ tới lúc đó và cho biết lý do. Thoát hoặc
+mở dự án khác trong lúc thu sẽ đặt lượt thu lên track trước, rồi mới hỏi có lưu không.

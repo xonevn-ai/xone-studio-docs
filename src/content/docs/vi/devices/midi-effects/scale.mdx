@@ -1,0 +1,52 @@
+---
+title: "Scale"
+description: "Bám nốt vào âm giai — mười một âm giai hoặc một bộ nốt tuỳ chỉnh, gập nốt sai xuống, lên hoặc về nốt gần nhất, có dải áp dụng, dịch giọng, bám theo tông và Learn."
+sidebar:
+  order: 3
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/midi_fx/scale/MidiScale.h
+  - src/managed/Nota.App/DeviceCards/Midi/ScaleMidiBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Scale giữ mọi nốt đúng tông. Chơi gì cũng được — mọi phím trên bàn phím đều rơi vào một nốt của âm
+giai. Tiện khi jam, cho phần ngẫu nhiên và phần tự sinh, và để giữ bộ điều khiển luôn đúng tông.
+
+<Shot id="devices/midi-effects/scale/card" alt="Scale: nốt gốc và kiểu âm giai, bản đồ nốt và thiết lập gập nốt" />
+
+## Nốt gốc và kiểu
+
+**Root** (chủ âm của tông) và **kiểu**: **Major**, **Minor**, **Harm Minor**, **Dorian**, **Phryg**,
+**Lydian**, **Mixolyd**, **Penta**, **Penta Min**, **Chromatic** hoặc **Custom**, mỗi kiểu kèm số nốt.
+
+## Bản đồ nốt
+
+<At id="ui:device.midi-effects.scale" /> Mười hai nốt thành các ô: nốt trong âm giai tô đầy, nốt gốc có viền, các nốt khác ghi chúng gập về đâu.
+Bấm một ô để thêm hoặc bỏ nốt đó — kiểu chuyển thành **Custom**. Nốt đang kêu sáng lên.
+
+## Gập nốt và tuỳ chọn
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Fold** | Nốt ngoài âm giai đi về đâu: **Nearest**, **Down** hoặc **Up** |
+| **Transpose** | Dời cao độ kết quả |
+| **Dải** | Chỉ nốt trong dải mới bị bám; còn lại đi qua nguyên vẹn |
+| **Follow key** | Nốt gốc bám theo tông của những gì bạn chơi |
+| **Learn** | Khi bật, nốt đi qua nguyên vẹn và mọi nốt bạn chơi được gom vào một âm giai Custom |
+| **Clear** | Làm trống bộ nốt tuỳ chỉnh |
+
+**Gần nhất vào → ra** hiện nốt mới nhất và nơi nó được đưa tới.
+
+[Auto Shift](../../audio-effects/auto-shift/) có thể chép tông và âm giai của thiết bị này để chỉnh
+cao độ, và lớp phủ **Âm giai** của piano roll dùng cùng các âm giai này.
+
+## Preset
+
+35 preset có sẵn: tông và điệu thức (**C Major**, **A Minor**, **E Minor Down**, **G Major Up**, **A
+Harmonic Minor**, **C Melodic Minor**, **D Dorian**, **E Phrygian**, **F Lydian**, **G Mixolydian**, **B
+Locrian**), ngũ cung và blues (**C Penta**, **A Penta Minor**, **Black Keys (F# Penta)**, **A
+Blues**), **White Keys Only**, **E Phrygian Dominant** và nhiều hơn nữa.

@@ -1,0 +1,39 @@
+---
+title: Chuyển audio sang MIDI
+description: Biến giai điệu, hoà âm hay trống của một clip audio thành track MIDI, hoặc cắt slice lên các pad Drum Rack.
+sidebar:
+  order: 7
+updated: "0.56.1"
+status: done
+sources:
+  - src/managed/Nota.App/MainWindow.Convert.cs
+  - src/managed/Nota.App/ArrangementView.LaneControl.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="ui:arrangement" /> Bấm chuột phải vào một clip audio trong Arrangement ▸ **Chuyển đổi**:
+
+| Lệnh | Kết quả |
+|---|---|
+| **Giai điệu sang track MIDI mới** | Giai điệu — một dòng nốt đơn — trên một track Volt mới. Hợp nhất với dòng nốt đơn rõ ràng và giọng hát. Cần model AI (xem dưới). |
+| **Hoà âm sang track MIDI mới** | Hợp âm và các nốt chơi cùng lúc, trên một track Volt mới. Hợp nhất với hợp âm ngân dài và pad. Cần model AI (xem dưới). |
+| **Trống sang track MIDI mới** | Một Drum Rack mới, mỗi loại tiếng đánh nghe được (kick, snare, hats…) có một pad, mỗi pad lấy tiếng đánh mạnh nhất của loại đó, kèm một clip MIDI phát chúng đúng chỗ cũ. |
+| **Slice sang track MIDI mới** | Clip được cắt tại các tiếng đánh (hoặc thành 16 slice đều nhau) lên các pad Drum Rack từ C1 trở lên, kèm một clip MIDI phát lại các slice theo thứ tự. |
+
+Clip MIDI nằm dưới clip gốc, khớp thời gian với nó; dòng trạng thái báo đã tạo bao nhiêu
+nốt hoặc pad. Việc chuyển đổi chạy nền, có cửa sổ tiến độ để huỷ.
+
+## Giai điệu và hoà âm cần model AI
+
+**Giai điệu** và **Hoà âm** chạy bằng model AI **basic-pitch**, nghe ra từng nốt, kể cả
+hợp âm. Khi chưa cài, menu **Chuyển đổi** hiện **Tải model AI cho giai điệu và
+hoà âm…** ở chỗ hai lệnh đó; cài xong, hai lệnh hiện ra (không cần khởi động lại). Model chạy trên
+máy của bạn: không tải gì lên mạng. **Trống** và **Slice** không cần model. Có thể gỡ model
+sau ở [Cài đặt ▸ Tải về ▸ Model AI](../../ai/models/).
+
+<Aside type="tip">
+Phần chơi sạch, đơn lẻ chuyển tốt nhất. Với một bản mix đầy đủ, hãy tách trước bằng
+[Tách stem](../../ai/separate-stems/), rồi chuyển stem cần dùng.
+</Aside>

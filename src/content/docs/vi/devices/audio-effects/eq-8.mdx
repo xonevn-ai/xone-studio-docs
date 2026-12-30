@@ -1,0 +1,168 @@
+---
+title: "EQ-8"
+description: "EQ parametric tám dải — mười kiểu filter, độ dốc tới 96 dB/oct và brickwall, mỗi dải chọn stereo / mid / side / trái / phải, zero-latency, natural phase hoặc linear phase, analyzer có va chạm sidechain, EQ Match, scale và auto gain."
+sidebar:
+  order: 1
+updated: "0.62.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/eq/Eq.h
+  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
+  - src/native/nota.engine/modules/devices/src/common/EqLinearPhase.h
+  - src/native/nota.engine/modules/dsp/include/nota/dsp/primitives/SpectrumAnalyzer.h
+  - src/managed/Nota.App/DeviceCards/Bodies/EqDeviceBody.cs
+  - src/managed/Nota.App/Controls/EqBottomDock.cs
+  - src/managed/Nota.App/Controls/Eq8Views.cs
+  - src/managed/Nota.App/Controls/Eq8MatchHelper.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.eq-8" /> EQ-8 là bộ EQ tám dải cho mix và master. Dùng nó để dọn tiếng đục, cắt
+tiếng ù, thêm độ thoáng, khoét chỗ cho tiếng này quanh tiếng khác — trên cặp stereo, trên mid,
+trên side hay một kênh — và, với **EQ match**, để âm sắc của tiếng này theo được âm sắc của tiếng khác.
+
+<Shot id="devices/audio-effects/eq-8/card" alt="EQ-8: đồ thị đáp tuyến có analyzer, khay dải bên dưới và bảng bên phải" />
+
+**Bố cục:** đồ thị đáp tuyến phủ kín thẻ, các điều khiển analyzer nổi ở góc trên bên
+trái và **Match** ở góc trên bên phải. Bên dưới, **khay dải** hai hàng chọn dải và đặt
+kênh, nhãn và **Listen** cho dải; bảng bên phải sửa dải đang chọn — **Bật**,
+**Freq**, **Gain**, **Q**, **Shape** và **Độ dốc** — và chứa **Pha** cùng các điều khiển riêng của
+thiết bị. Công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: đồ thị với
+tám ô dải nhỏ, cùng **Freq**, **Gain** và **Q** của dải đang chọn và **Output**.
+
+**XL:** chọn **XL** trên cùng công tắc để mở toàn bộ trình sửa trong một bảng lớn phía trên chuỗi
+thiết bị, rộng bằng chuỗi, đồ thị kéo giãn cho vừa. Bảng bên phải ở đó còn hiện
+nguồn **Sidechain**, **Đồng hồ mức** và EQ match. Thẻ vẫn nằm trong chuỗi
+dưới dạng thẻ nhỏ ghi **Mở cỡ XL phía trên**. Mỗi track chỉ có một thiết bị ở cỡ XL: chọn XL trên thiết bị khác
+sẽ chuyển bảng sang thiết bị đó. Bảng đi theo track đang chọn và được giữ lại cùng dự án.
+**Thu nhỏ** trên thanh tiêu đề của bảng (hoặc **Esc**) đưa thiết bị về **L**. Kéo mép trên của bảng Devices
+để bảng XL cao hơn. Nút **tách cửa sổ** cạnh công tắc thì mở cùng
+trình sửa đó trong một cửa sổ riêng — xem [Thiết bị](../../../devices/).
+
+## Đồ thị
+
+Mỗi dải là một điểm đánh số trên đường đáp tuyến, mang màu của kênh nó dùng.
+
+- **Kéo một điểm** sang ngang để đổi tần số, lên xuống để đổi gain. <Kbd>⇧</Kbd>-kéo để di chuyển tinh;
+  <Kbd>⌘</Kbd>-kéo (<Kbd>Ctrl</Kbd>-kéo trên Windows và Linux) hoặc lăn chuột trên điểm để đổi
+  **Q** của nó.
+- **Bấm đúp** vào chỗ trống để thêm một dải ở đó — XONE Studio tự chọn kiểu filter hợp lý cho vị trí
+  vừa bấm — hoặc bấm đúp vào một điểm để tạm tắt dải đó.
+- **Chọn nhiều dải** bằng <Kbd>⇧</Kbd>-bấm hoặc kéo một khung trên chỗ trống, rồi di chuyển
+  chúng cùng lúc. <Kbd>⌫</Kbd> / <Kbd>⌦</Kbd> tắt các dải đang chọn khi đồ thị đang được chọn.
+- **Spectrum Grab:** rê chuột lên phổ của analyzer và kéo một đỉnh để đặt ngay một bell cắt hẹp
+  lên đúng chỗ đó.
+- **Bấm chuột phải vào một điểm** để có **Kiểu filter**, **Độ dốc** và **Kênh**, **Tách mid / side** và
+  **Tách L / R** (dải được chép sang một ô dải còn trống, mỗi bên một dải), **Tạm tắt dải**,
+  **Solo dải**, **Đặt lại dải** và **Tắt dải**.
+
+Rê chuột trên đồ thị sẽ hiện tần số và gain dưới con trỏ ở góc dưới bên phải. Các thao tác này
+cũng có trong [Cài đặt ▸ Phím tắt](../../../preferences/shortcuts/).
+
+## Analyzer và công cụ của đồ thị
+
+Thanh ở góc trên bên trái của đồ thị gồm:
+
+- **Pre / Post / Off** — analyzer hiện gì: tiếng đi vào; tiếng sau EQ nằm trên một đường
+  mờ hơn của đầu vào, để tác dụng của EQ hiện ra thành khoảng hở giữa hai đường; hoặc không hiện gì (và không
+  phân tích gì).
+- **Freeze** — giữ yên phổ để xem kỹ; âm thanh vẫn chạy.
+- **Thang dB** của đường cong, từ ±3 đến ±30 dB — thang nhỏ cho những lần chỉnh master nhẹ tay.
+- **Thước piano** — phím đàn dọc theo trục tần số; điểm đang kéo sẽ bám theo nửa cung, để một dải
+  rơi đúng vào một nốt.
+- **Tuỳ chọn analyzer** — **Giữ peak** (một đường mảnh ở đỉnh gần nhất của từng tần số), **Va chạm với sidechain**
+  (tô sáng chỗ track này và [nguồn sidechain](#sidechain-và-va-chạm)
+  tranh nhau cùng tần số), **Nhãn dải**, **Độ nghiêng analyzer** (0 đến 6 dB mỗi quãng tám; ở
+  mặc định 4.5 dB/oct, một bản mix cân bằng nhìn gần như phẳng), **Mức sàn analyzer**, **Tốc độ analyzer**
+  (**Chậm**, **Vừa**, **Nhanh**) và **Đặt lại peak**.
+
+Thiết lập analyzer chỉ đổi phần hiển thị, không bao giờ đổi âm thanh, và được lưu cùng thiết bị.
+
+## Một dải
+
+<At id="ui:device.audio-effects.eq-8" /> Khay dải dưới đồ thị có tám thẻ dải: mỗi thẻ hiện kiểu filter, tần số và kênh.
+Bấm vào thẻ để chọn dải (<Kbd>⇧</Kbd>-bấm để chọn thêm); bấm đúp để
+bật hoặc tắt dải. Hàng dưới các thẻ và bảng bên phải thiết lập dải đang chọn:
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Bật** | Đưa dải vào hoặc ra khỏi tín hiệu (bấm đúp vào điểm của nó cũng vậy) |
+| **Freq** · **Gain** · **Q** | Ở đâu, bao nhiêu (±30 dB) và rộng cỡ nào (0.025 đến 40; ở các dải cắt là **Reso**) |
+| Shape | **Low cut**, **Low shelf**, **Bell**, **Notch**, **High shelf**, **High cut**, **Band pass**, **Tilt shelf**, **Flat tilt**, **All pass** |
+| Độ dốc | Dốc cỡ nào: 6 đến 96 dB mỗi quãng tám ở các dải cắt, thêm **Brickwall**; 6 đến 48 dB mỗi quãng tám ở shelf và bell |
+| Kênh | Trong khay: **Stereo**, **Mid**, **Side**, **Trái** hoặc **Phải** — một dải có thể chỉ làm sáng phần side, hoặc dịu một kênh. Màu của nó tô điểm và đường cong của dải |
+| Nhãn | Trong khay: một tên ngắn cho dải (tối đa 24 ký tự), hiện cạnh điểm của nó — xem bên dưới |
+| **Listen** | Trong khay: solo vùng tần số của dải, để nghe đúng phần nó đang xử lý |
+
+**Adaptive Q** thu hẹp bell khi gain của nó tăng, giống cách nhiều bàn mixer analog vẫn làm.
+
+## Nhãn dải
+
+Đặt tên cho dải để mục đích của nó hiện ra ngay: chọn dải và gõ vào ô nhãn trong
+khay. Tên hiện cạnh điểm của dải, đi theo điểm khi kéo, và bấm vào trên
+đồ thị là sửa được. Nhãn nào đè lên nhau sẽ được dời ra, có một đường mảnh nối về điểm của nó;
+**Nhãn dải** trong tuỳ chọn analyzer ẩn hết các nhãn. Nhãn được lưu cùng dự án và trong
+preset của riêng bạn, không bao giờ đổi âm thanh và không chạy automation được.
+
+## Pha
+
+**Pha** chọn cách tính các filter:
+
+- **Zero latency** — filter khớp analog, giữ đúng hình dạng tới tận đỉnh
+  phổ, không có độ trễ.
+- **Natural phase** — xử lý ở gấp đôi tần số lấy mẫu, cho dải cao còn trung thực hơn, vẫn
+  không có độ trễ.
+- **Linear phase** — không lệch pha chút nào, đổi lại có độ trễ; chất lượng — **Thấp**, **Vừa**,
+  **Cao**, **Tối đa** — đổi phần low nét hơn lấy độ trễ lớn hơn. XONE Studio bù độ trễ trên các
+  track khác.
+
+## Điều khiển của thiết bị
+
+| Điều khiển | Tác dụng |
+|---|---|
+| **Scale** | Nhân mọi gain đang bật cùng lúc, 0–200 % — 50 % là giảm nửa cả đường cong |
+| **Saturation** | Bão hoà nhẹ kiểu bàn mixer analog |
+| **A** (auto gain) | Bù phần thay đổi độ lớn của các dải đang bật, để đánh giá một lần chỉnh ở cùng mức; hiện luôn gain đang áp |
+| **Output** | Mức sau EQ, ±24 dB |
+
+## Sidechain và va chạm
+
+**SC** trên thanh của đồ thị (**Sidechain** ở cỡ XL và cửa sổ tách riêng) chọn một track khác làm
+nguồn ngoài của thiết bị; nút khi đó hiện tên track ấy.
+Analyzer sẽ hiện thêm track đó, và **Va chạm với sidechain** tô sáng những tần số mà
+hai track chen nhau — chỗ cắt ở track này sẽ chừa chỗ cho track kia.
+
+## EQ match
+
+<At id="ui:device.audio-effects.eq-8" /> **Match** mở **EQ match**: XONE Studio so hai phổ và khớp tối đa tám dải để âm sắc
+của track này tiến về phía đích.
+
+1. **Ghi phổ mẫu** khi bản tham chiếu đang phát — một track khác, một bản mix tham chiếu — hoặc chọn
+   sidechain làm đích (**Match sidechain**), hoặc dùng **Pink −4.5 dB** cho độ nghiêng cân bằng, tự
+   nhiên. Phổ mẫu đã ghi được dùng chung, nên một EQ-8 trên track khác cũng khớp theo được.
+2. **Ghi phổ nguồn** khi track này đang phát. Việc ghi lấy trung bình nhiều thời điểm, không phải một khung.
+3. Chọn cách khớp: **Cân bằng** (tám dải rộng, êm tai) hoặc **Thích ứng** (bám theo các đỉnh và chỗ
+   hõm của đích), và **Amount** (0–200 %). **Đường mẫu** hiện đích bằng một đường đứt nét.
+4. **Áp dụng match 8 dải** ghi các dải. Đây là một bước hoàn tác, và các dải vẫn là dải bình thường
+   để sửa tiếp. **Xoá** bỏ các phổ đã ghi.
+
+## Preset
+
+34 preset có sẵn: âm sắc (**Bass Boost**, **Air & Presence**, **Smile Curve**, **Loudness Contour**,
+**Master Tilt**), dọn dẹp (**Low Cut**, **Sub Rumble Filter**, **Mud Cut**, **Hum Removal 50 Hz** /
+**60 Hz**, **Mono Low End**), mix (**Clean Mix Bus**, **Pad Tuck**, **Double-Track Split**, **Wide
+Air**, **Focus Center**), giọng hát (**Vocal Presence**, **De-Box Vocal**, **Sibilance Tamer**,
+**Podcast Voice**), trống (**Kick Punch**, **Snare Crack**, **Overheads Air**, **Hi-Hat Clean**),
+nhạc cụ (**Bass Definition**, **Acoustic Guitar**, **Electric Guitar Cab**, **Piano Clarity**)
+và màu sắc (**Telephone**, **Lo-Fi Radio**, **Band Pass**).
+
+## Mẹo
+
+- **Cắt hẹp, nâng rộng:** tìm tần số chói bằng một bell hẹp đang nâng và **Listen**,
+  rồi lật nó thành cắt — hoặc chỉ cần Spectrum Grab cái đỉnh đó.
+- **Low mono:** một low cut trên dải **Side** quanh 120 Hz giữ bass ở chính giữa.
+- **Chừa chỗ:** chọn track đang tranh tần số bằng **SC**, bật **Va chạm với sidechain**, rồi
+  cắt ở chỗ sáng lên.

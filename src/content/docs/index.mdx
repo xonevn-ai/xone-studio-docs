@@ -1,0 +1,34 @@
+---
+title: XONE Studio
+description: The XONE Studio user manual — record, compose, mix and export with a free, open-source music program for macOS, Windows and Linux.
+template: splash
+hero:
+  tagline: The user manual of XONE Studio, the free music program from XONE — from the first track to the last device knob. In English and Tiếng Việt.
+  image:
+    file: ../../assets/hero-icon.svg
+    alt: XONE Studio
+  actions:
+    - text: Quick start in 10 minutes
+      link: start-here/quick-start/
+      icon: right-arrow
+    - text: Install XONE Studio
+      link: start-here/install/
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <LinkCard title="What's different in XONE Studio" description="Safer recording, recovery, Vietnamese built in, signed updates." href="start-here/whats-different/" />
+  <LinkCard title="Your first track" description="From a new project to an exported WAV, step by step." href="start-here/first-track/" />
+  <LinkCard title="Start here" description="Install XONE Studio, find your way around and make a first track." href="start-here/install/" />
+  <LinkCard title="Views" description="Arrangement, Session, Modular and the Mixer." href="views/arrangement/" />
+  <LinkCard title="Editing" description="Notes, audio clips, recording, automation and time ranges." href="editing/piano-roll/" />
+  <LinkCard title="Devices" description="Every built-in instrument, effect, MIDI effect and rack." href="devices/" />
+  <LinkCard title="Browser & library" description="Samples, presets, smart tags and sample packs." href="library/browser/" />
+  <LinkCard title="Controllers & Remote" description="MIDI, MIDI Learn, gamepads and your phone as a controller." href="control/midi/" />
+  <LinkCard title="AI" description="Stem separation, audio to MIDI and control over MCP." href="ai/models/" />
+  <LinkCard title="Shortcuts" description="Every key and gesture in one place." href="reference/shortcuts/" />
+  <LinkCard title="Audio troubleshooting" description="No sound, crackles or latency on Windows and macOS." href="reference/audio-troubleshooting/" />
+  <LinkCard title="FAQ" description="Short answers to the questions new users ask most." href="reference/faq/" />
+</CardGrid>

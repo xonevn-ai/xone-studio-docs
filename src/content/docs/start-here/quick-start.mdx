@@ -1,0 +1,95 @@
+---
+title: Quick start in 10 minutes
+description: The shortest path from a fresh install to hearing your own loop — language, sound card, a first track, a recording and an export.
+sidebar:
+  order: 2
+since: "0.1.0"
+status: done
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+New to XONE Studio, or to making music on a computer? Follow these five steps in order. Each one takes a
+couple of minutes and links to the page with the details.
+
+## Choose your language
+
+<Steps>
+
+1. <At id="cmd:prefs.language" /> Open **File ▸ Settings… ▸ Language** and pick **Tiếng Việt** if you want the interface in Vietnamese.
+   It is built in, so nothing is downloaded.
+
+2. Click **Restart** next to the row. XONE Studio asks about unsaved changes, then opens again in the new
+   language.
+
+</Steps>
+
+Device and control names (Volt, Cutoff, Attack…) stay in English in every language. See
+[Settings ▸ Language](../../preferences/language/).
+
+## Set up your sound card
+
+<Steps>
+
+1. <At id="cmd:prefs.audio" /> Open **File ▸ Settings… ▸ Audio**. On Windows, choose **ASIO** if your audio interface has an ASIO driver;
+   otherwise keep **WASAPI**.
+
+2. <At id="cmd:prefs.outputs" /> Pick your headphones or speakers on **Outputs** and click **Play test tone**.
+
+3. Pick a buffer of **128** or **256** samples while you record. The **Latency** row shows what that means
+   in milliseconds.
+
+</Steps>
+
+No sound, or crackles? See [Audio troubleshooting](../../reference/audio-troubleshooting/).
+
+## Make a first loop
+
+<Steps>
+
+1. Press <Kbd>⌘ N</Kbd> (Windows and Linux: <Kbd>Ctrl N</Kbd>) for a new project.
+
+2. <At id="ui:browser.tab.instruments" /> In the browser, open the **Instruments** tab and double-click **Volt**.
+
+3. <At id="ui:arrangement" /> Double-click the clip on the timeline to open it in the panel below, then double-click empty spots of the grid to add a few notes.
+
+4. <At id="ui:transport.play" /> Press <Kbd>Space</Kbd> to play.
+
+</Steps>
+
+The full walk-through, with an effect and a loop, is [Your first track](../first-track/).
+
+## Record your voice or guitar
+
+<Steps>
+
+1. <At id="cmd:prefs.audio" /> Check that your microphone's input is switched on in **Settings ▸ Inputs**.
+
+2. <At id="ui:arrangement" /> Arm the audio track: click the **●** button in its header.
+
+3. <At id="ui:transport.record" /> Click **Record** in the transport bar, sing or play, then press <Kbd>Space</Kbd> to stop.
+
+</Steps>
+
+XONE Studio writes the take to disk while you record, so a crash doesn't take it away. See
+[Recording](../../editing/recording/).
+
+## Save and export
+
+<Steps>
+
+1. Press <Kbd>⌘ S</Kbd> to save the project. Every save is also a version you can go back to.
+
+2. Choose **File ▸ Export audio…** (<Kbd>⌘ ⇧ E</Kbd>), pick **WAV**, **FLAC** or **MP3**, and click **Export**. The
+   file starts on the first beat, even when plug-ins add latency.
+
+</Steps>
+
+See [Projects and saving](../../basics/projects/) and [Exporting audio](../../export/export-audio/).
+
+<Aside type="tip">
+Not sure what a word means? The [English–Vietnamese terms](../../reference/terms/) list the words this
+manual uses, and the [FAQ](../../reference/faq/) answers the questions new users ask most.
+</Aside>

@@ -1,0 +1,55 @@
+---
+title: "Sample thông minh"
+description: "XONE Studio tự nhận biết tempo, tông và loại của mọi sample trong thư viện — lọc theo loop hay one-shot, BPM và tông, tìm tiếng tương tự, và khớp loop với dự án."
+sidebar:
+  order: 3
+since: "0.43.1"
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/BrowserView.cs
+  - src/native/nota.engine/modules/media/include/nota/media/SampleAnalysis.h
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Thẻ **Tệp** hiện các thư mục sample của bạn (đặt trong [Cài đặt ▸ Thư viện](../../preferences/library/))
+dạng cây thư mục, và XONE Studio biết trong đó có gì.
+
+<Shot id="library/files-tab" alt="Thẻ Tệp với các nút lọc và thư mục" width={300} />
+
+## XONE Studio nhận biết được gì
+
+Chạy nền, XONE Studio tính ra **tempo**, **tông** của từng tệp, và tệp là **loop** hay
+**one-shot**, cùng một dấu vân tay âm sắc. Gói mới cài được làm trước; kết quả được lưu lại, nên mỗi
+tệp chỉ phân tích một lần. Dòng trạng thái hiện tiến độ.
+
+- Tên tệp được ưu tiên: `Loop_124_Am`, `Pad C#m 90bpm` hay thư mục `One Shots` thắng kết quả phân tích.
+- Tempo chính xác của loop tính từ độ dài của nó — 16 phách trong 7,742 giây là 124,0.
+
+Thông tin hiện ở mép phải của hàng: `124 · Am` cho loop, tên nốt cho tiếng đánh có cao độ.
+
+## Lọc
+
+Các nút dưới ô tìm kiếm thu hẹp danh sách:
+
+- **Loop** · **One-shot**
+- **BPM** — một dải, với **tempo dự án ±5 %** chỉ cách một cú bấm (loop gần như vậy warp sạch)
+- **Tông** — với tông của dự án chỉ cách một cú bấm; một tông cũng khớp với tông song song của nó, nên La thứ tìm ra cả loop
+  Đô trưởng
+
+## Tiếng tương tự
+
+<At id="ui:browser.tab.files" /> Bấm chuột phải vào một sample ▸ **Tìm tiếng tương tự** liệt kê các sample cùng loại gần nhất, gần nhất
+trước. Bấm nút lọc để quay lại mọi sample.
+
+## Loop vừa khớp
+
+<At id="ui:browser.tab.files" /> Thả một loop vào Arrangement, nó được **warp theo tempo dự án** từ tempo mà XONE Studio đã
+biết (⋮ ▸ **Warp loop theo tempo dự án**, mặc định bật) — dòng trạng thái báo như vậy: "loop warped 124
+→ 120 BPM". Khi bật ⋮ ▸ **Dịch giọng theo tông dự án**, loop còn được dời về
+[tông dự án](../../basics/transport/) theo đường ngắn hơn. One-shot không bao giờ bị warp.
+
+Tệp MIDI (`.mid`) cũng hiện trong thẻ Tệp, và thả vào như sample — xem
+[Dự án và lưu](../../basics/projects/).

@@ -1,0 +1,59 @@
+---
+title: "Forge"
+description: "Saturator nhiều tầng — ba tầng, mỗi tầng có thuật toán, drive, bias, tone, độ rộng và feedback riêng, nối tiếp, song song, mid / side hoặc theo dải tần, kèm LFO và envelope."
+sidebar:
+  order: 17
+updated: "0.50.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/forge/Forge.h
+  - src/managed/Nota.App/DeviceCards/Bodies/ForgeDeviceBody.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+Forge là ba saturator trong một — băng từ, đèn, diode, fuzz, gập sóng — có thể chồng lên nhau,
+trộn lẫn, tách ra mid và side, hoặc giao cho mỗi tầng một dải tần.
+
+<Shot id="devices/audio-effects/forge/card" alt="Forge: định tuyến và ba tầng, đường truyền đạt và hài âm, hình dạng của tầng" />
+
+**Kích cỡ:** công tắc **S / L** trên thanh tiêu đề thu thẻ về cỡ **S**: đường truyền đạt và
+hài âm nằm trên **Amount**, **Dry/Wet** và **Out**.
+
+## Định tuyến
+
+| Định tuyến | Ba tầng kết hợp ra sao |
+|---|---|
+| **Serial** | 1 → 2 → 3 |
+| **Parallel** | Cả ba lấy cùng một đầu vào, rồi lấy trung bình |
+| **M/S** | Tầng 1 trên mid, tầng 2 trên side, tầng 3 trên stereo đã ghép lại |
+| **Multi** | Tầng 1 cho dải trầm (dưới 180 Hz), tầng 2 cho dải trung, tầng 3 cho dải cao (trên 2.4 kHz) — tầng nào tắt thì dải của nó đi qua sạch |
+
+## Một tầng
+
+<At id="ui:device.audio-effects.forge" /> Bên trái, mỗi tầng có chấm bật, kiểu, vai trò trong định tuyến, chỉnh mức đầu ra (kéo
+số dB), **Drive** và **Feedback** màu xanh mòng két. Bấm vào một tầng để sửa **hình dạng** của nó ở bên phải:
+**Bias** (bất đối xứng — hài âm bậc chẵn), **Tone** (độ nghiêng ±12 dB phía sau) và **Width** (độ rộng
+stereo, 0–200 %).
+
+## Phần giữa
+
+<At id="ui:device.audio-effects.forge" /> **Amount** (mức đẩy vào chuỗi), **Wet** và **Out** nằm trên đường truyền đạt — của cả thiết bị,
+từng tầng vẽ mờ, đường cong đã điều biến bằng LFO vẽ đứt nét — và hài âm của một sóng sin −6 dB kèm THD.
+Kéo điểm trên đường cong để đổi Amount.
+
+## Điều biến
+
+**LFO → Drive** (tự do hoặc theo nhịp, có **Rate**) làm drive "thở"; **Env → Tone** mở tone
+khi tín hiệu to lên. **Oversample** giảm alias khi đặt mạnh tay.
+
+## Preset
+
+32 preset có sẵn: ấm (**Cabinet Heat**, **Tape Glue**, **Tube Warmth**, **Console Bus**, **Vocal
+Silk**, **Bass Weight**, **Parallel Warmth**, **Warm Master**), drive (**Diode Crunch**, **Amp Stack**,
+**Guitar Edge**, **Snare Crack**, **Fuzz Wall**, **Digital Hard Clip**, **Broken Speaker**, **Feedback
+Scream**), gập sóng (**Fold Bells**, **Wavefolder Synth**), bus và song song (**Drum Glue**, **NY Drums**,
+**Bass Parallel Grit**), mid / side (**Wide Air**, **Mono Grit Core**, **Side Sizzle**), đa dải
+(**Multiband Drive**, **Low-End Only**, **Presence Lift**) và chuyển động (**Breathing Drive**, **Wobble
+Crunch**, **Envelope Bite**, **Slow Tide**).

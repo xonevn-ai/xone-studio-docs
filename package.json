@@ -1,0 +1,30 @@
+{
+  "name": "xone-studio-docs",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "test": "node scripts/check-slugs.mjs && node scripts/fix-vi-anchors.mjs --check",
+    "check": "node scripts/check.mjs",
+    "status": "node scripts/check.mjs --status",
+    "shots": "node shots/shoot.mjs",
+    "shortcuts": "node scripts/shortcuts.mjs"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.5",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "github-slugger": "^2.0.0",
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,180 @@
+---
+title: Mixer
+description: Cửa sổ Mixer — mỗi track một dải kênh với đầu vào, send, pan, âm lượng, mute, solo, Cue và bật sẵn thu, cùng các return, master và dải Cue.
+sidebar:
+  order: 4
+updated: "0.62.1"
+status: done
+sources:
+  - src/managed/Nota.App/MixerView.cs
+  - src/managed/Nota.App/MixerView.Compact.cs
+  - src/managed/Nota.App/MixerView.Cue.cs
+  - src/managed/Nota.App/CueKey.cs
+  - src/managed/Nota.App/MixerWindow.cs
+  - src/managed/Nota.App/MainWindow.Mixer.cs
+  - src/managed/Nota.App/MidiRoutesPanel.cs
+  - src/managed/Nota.App/GroupFold.cs
+  - src/managed/Nota.App/Controls/GroupBandsLayer.cs
+  - src/managed/Nota.App/Controls/MeterFader.cs
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import Shot from '@components/Shot.astro';
+import Kbd from '@components/Kbd.astro';
+import At from '@components/At.astro';
+
+Mở Mixer bằng **Xem ▸ Mixer** hoặc <Kbd>⌘ ⇧ M</Kbd>. Mixer gắn thành một khung ở đáy cửa sổ chính,
+dưới khung Arrangement, Session hoặc Modular. Nút tách ra chuyển nó sang cửa sổ riêng để đặt ở màn hình
+thứ hai; nút gắn lại của cửa sổ đó đưa nó về chỗ cũ.
+
+<Shot id="views/mixer" alt="Cửa sổ Mixer: mỗi track một dải kênh, cùng return và master" />
+
+## Một dải kênh
+
+<At id="ui:mixer" /> Từ trên xuống, mỗi track có:
+
+- **tên** và màu;
+- **I/O** — track nhận tín hiệu từ đâu: với track audio là đầu vào âm thanh (**In 1** …) và **Nghe trực tiếp**
+  (**Auto** hoặc **In**); với track nhạc cụ là **MIDI In** / **MIDI To**. Dải kênh của group và return
+  cho biết thứ gì đang đổ vào chúng;
+- **Send** — mỗi track return một thanh, lượng send ghi ngay trong thanh;
+- **Pan** và cần gạt **âm lượng** kèm đồng hồ mức. Kéo số gain hoặc bấm đúp vào đó để gõ giá trị;
+  bấm đúp cần gạt để đưa về mặc định;
+- các nút **Mute**, **Solo** và bật sẵn thu, cùng phím **Cue** (hình tai nghe) khi dùng
+  [Cue](#cue-bản-mix-của-riêng-bạn).
+
+Các dải kênh xếp theo thứ tự trong Arrangement — dải của group đứng trước, rồi tới các track của nó. Track
+return đứng sau các track, tiếp theo là dải **Master**, và [dải Cue](#cue-bản-mix-của-riêng-bạn) khi có dùng
+Cue. **Pan** của dải Master nằm sau các thiết bị master và trước cần gạt, theo pan law của dự án,
+ở giữa thì giữ nguyên mức; có thể ghi [automation](../../editing/automation/) cho nó từ hàng Master
+của Arrangement. Cần gạt của dải này chính là âm lượng master, giống nút **Master** trên thanh transport
+và hàng Master trong Arrangement — chỉnh một chỗ thì các chỗ kia chạy theo; giá trị được lưu cùng dự án.
+**Hiện** ở đáy bật hoặc tắt các phần **Send** và **I/O**; phần nào đang hiện thì nút của nó sáng.
+
+## Group
+
+<At id="ui:mixer" /> Mỗi group đặt một thanh mang tên và màu của nó phía trên dải kênh của chính nó và dải
+kênh của các track bên trong, phía sau phủ nhẹ một lớp màu. Group lồng trong group có thêm thanh thứ hai
+dưới thanh thứ nhất, nhờ vậy nhìn là biết mỗi dải kênh thuộc nhà nào.
+
+<Shot id="views/mixer-groups" alt="Thanh group phía trên các dải kênh: Beat chứa group Rhythm và Bass, Rhythm chứa Drums" />
+
+Bấm mũi tên trên dải kênh của group để thu gọn group: các track bên trong ẩn đi, chỉ còn dải của group,
+nên phần còn lại của bài vừa trên màn hình. Thu gọn group ở đây thì trong Arrangement cũng thu gọn, và
+ngược lại; trạng thái thu gọn được lưu cùng dự án. Thanh của group đang thu gọn cho biết nó giấu bao nhiêu
+dải (**Beat +3**), còn các chấm trên dải của nó báo khi một track đang ẩn được solo (xanh), bật sẵn thu
+(đỏ) hoặc bị clip (bấm chấm để xoá báo). Thu gọn chỉ đổi thứ hiện ra — âm thanh vẫn y như cũ.
+
+<Shot id="views/mixer-group-folded" alt="Group Beat đang thu gọn: thanh ghi +3 và dải kênh có viền vì một track đang ẩn đang được chọn" />
+
+Track được chọn ở bất cứ đâu đều có viền trong Mixer, và Mixer tự cuộn tới nó. Nếu track đó nằm trong
+một group đang thu gọn thì dải của group được viền thay; group vẫn giữ thu gọn.
+
+## Dải kênh thu gọn
+
+<At id="ui:mixer" /> **Thu gọn** ở chân Mixer thu mọi dải kênh lại còn 72 px, nên màn hình chứa được gấp
+đôi số track; bấm lần nữa để về dải thường. XONE Studio nhớ lựa chọn này.
+
+<Shot id="views/mixer-compact" alt="Dải kênh thu gọn: đồng hồ mức rộng có hình tam giác chỉ âm lượng, thanh send và pan, nút M, S và bật sẵn thu trải hết chiều ngang" />
+
+Dải thu gọn có đủ mọi thứ như dải thường, chỉ hẹp hơn:
+
+- **I/O** trên một dòng (rê chuột để xem đủ định tuyến);
+- send **A** và **B** là các thanh mảnh;
+- **Pan** là một thanh tô ra từ giữa — kéo lên hoặc xuống, bấm đúp để về giữa;
+- một **đồng hồ mức** rộng, cũng là cần gạt âm lượng. Hình tam giác ở mép phải đánh dấu âm lượng trên
+  chính thang của đồng hồ, nên tam giác ở 0 nằm đúng mức 0 dB của đồng hồ. Kéo ở bất kỳ chỗ nào trên
+  đồng hồ để chỉnh (giữ ⇧ để chỉnh tinh); bấm mà không kéo thì xoá mức peak đang giữ;
+- giá trị gain — kéo, hoặc bấm đúp để gõ;
+- **Mute**, **Solo**, **Cue** và bật sẵn thu là các nút trải hết chiều ngang dải.
+
+MIDI Learn và ghi automation chạy như trên dải thường.
+
+## Định tuyến MIDI
+
+<At id="ui:mixer" /> **Định tuyến MIDI** ở chân Mixer (hoặc **Xem ▸ Định tuyến MIDI**) mở một khung cạnh các
+dải kênh, gom MIDI của mọi track nhạc cụ vào một danh sách — tiện khi diễn live với nhiều bộ điều khiển và
+nhạc cụ mà có thứ không kêu. Mỗi hàng là một track:
+
+<Shot id="views/mixer-midi-routes" alt="Khung Định tuyến MIDI cạnh các dải kênh của Mixer: mỗi track nhạc cụ với cột Vào và Ra" />
+
+
+- **Vào** — track đang nghe gì: **Mọi đầu vào** (kèm kênh, nếu có), hoặc từng cổng với các kênh của nó,
+  như **Keys · Ch 3, 7, 11**;
+- **Từ** — track mà nó lấy MIDI, nếu có (track đã bị xoá ghi là **Track đã xoá**);
+- **Ra** — nhạc cụ của nó, hoặc với track [External MIDI](../../devices/instruments/external-midi/)
+  là cổng hoặc vai trò cùng kênh của nó.
+
+Cổng, vai trò hay track không còn sẽ được đánh dấu — **chưa kết nối**, **bị liệt kê hai lần**, **không có
+đầu ra** — và vẫn nằm trong danh sách. Chọn một nguồn hoặc một đích ở trên cùng để chỉ xem các track dùng
+nó; bấm một hàng để chọn track của hàng đó. Khung này chỉ để xem: mở, lọc hay đóng nó đều không thay đổi
+gì, và các dải kênh bên cạnh vẫn dùng được. XONE Studio nhớ khung đang mở hay đóng.
+
+## Cue: bản mix của riêng bạn
+
+<At id="ui:mixer" /> Cue là bản mix thứ hai, riêng tư, phát ra đầu ra riêng — cho tai nghe của bạn trên sân
+khấu hay trong phòng thu, trong khi khán giả hoặc cả phòng nghe Main. Chọn cặp đầu ra cho Cue trong
+[Cài đặt ▸ Đầu ra](../../preferences/outputs/#cặp-đầu-ra); việc này cần interface có
+hơn hai đầu ra.
+
+<Shot id="views/mixer-cue" alt="Keys và Lead trong Cue, Keys đang mute; dải Cue sau Master phát ra Out 3/4 và liệt kê Keys, Lead + click" />
+
+Bấm phím **Cue** (hình tai nghe) của một track để đưa nó vào Cue; bấm lần nữa để đưa ra.
+Bao nhiêu track trong Cue cùng lúc cũng được. Phím này có trên dải kênh của mọi track ở đây và trong
+[mixer của Session](../session/#mixer-dưới-lưới), trên
+[đầu track](../../basics/tracks/) và trong inspector của track.
+
+- Track được nghe trong Cue **sau các thiết bị của nó và trước fader, pan, mute và solo**. Vì vậy track
+  đã mute ở Main vẫn phát trong Cue — mute track hướng dẫn hay track click cho khán giả mà vẫn giữ
+  trong tai mình. Kéo fader không làm đổi thứ bạn nghe trong Cue.
+- Send, return, group và thiết bị của master không tác động lên Cue — bạn nghe chính nhạc cụ và hiệu
+  ứng của track. Khi bật nghe trực tiếp đầu vào, đầu vào của track audio cũng được nghe trong Cue,
+  nhờ đó bạn nghe được giọng mình trong lúc thu.
+- Group hay return cũng có thể vào Cue: nghe submix và thiết bị của chính nó, trước fader. Group đã mute
+  mà đang ở trong Cue thì chỉ nghe được trong Cue. Group và một track của nó cùng ở trong Cue thì cả hai
+  đều được nghe, nên track đó vang lên hai lần.
+- Cue không bao giờ lọt vào Main, vào bản thu hay bản xuất: đưa gì vào Cue cũng không đổi gì với
+  khán giả.
+
+### Dải Cue
+
+Dải **Cue** nằm sau Master. Từ trên xuống:
+
+- **cặp đầu ra** của nó (**Out 3/4 · Phones**) và các track đang ở trong — ghi theo tên, hoặc **3 track**
+  khi nhiều hơn hai, kèm **+ click** khi
+  [click được đưa vào Cue](../../basics/transport/#máy-đếm-nhịp-và-đếm-trước). Trên dải thu gọn, danh sách
+  track nằm trong chú thích khi rê chuột;
+- cần gạt **Mức Cue** kèm đồng hồ mức — mức nghe của bạn, từ im lặng tới +3,5 dB (mặc định 0 dB).
+  Kéo số bên dưới hoặc bấm đúp vào đó để gõ. Thao tác này không tạo bước hoàn tác và
+  không có làn automation.
+
+Dải này và các phím Cue chỉ hiện khi thiết bị âm thanh hiện tại có đặt đầu ra Cue hoặc có track đang ở
+trong Cue, nên máy laptop chạy stereo đơn giản vẫn giữ nguyên như cũ. Có track trong Cue mà chưa có đầu
+ra Cue thì dải ghi **Không có đầu ra Cue**.
+
+<Shot id="views/mixer-cue-compact" alt="Cùng bản mix Cue với dải kênh thu gọn: phím tai nghe dưới M và S, dải Cue ở cuối" />
+
+Nếu thiết bị âm thanh không có cặp đầu ra Cue — đang chọn thiết bị khác, hoặc interface bị rút ra — dải
+ghi **Out 3/4 — thiết bị này không có** bằng màu cam, và Cue im lặng: không có gì bị chuyển sang Main.
+Chọn cặp khác trong Cài đặt, hoặc cắm lại interface. Trong lúc đó cần gạt vẫn dùng được.
+
+<Shot id="views/mixer-cue-missing" alt="Dải Cue cảnh báo: Out 3/4 — thiết bị này không có" />
+
+Khi Main không phát ra đầu ra 1/2, dòng I/O của dải Master cho biết cặp của nó (**→ Out 3/4 ·
+…**). Nếu cặp của chính Main bị thiếu, Main phát ra 1/2 và dòng đó ghi **→ Out 1/2
+(dự phòng)**.
+
+## Send và return
+
+Track return là một bus hiệu ứng dùng chung. Thêm một track (bấm chuột phải vào khoảng trống dưới các track ▸
+**Thêm track return**), đặt Reverb hoặc Delay lên đó, rồi tăng send của từng track tới nó.
+Mọi track cùng đi vào một reverb, và một cần gạt trên return quyết định nghe reverb nhiều hay ít.
+
+Các send này cũng có trên đầu track của Arrangement ở chiều cao Lớn — xem
+[Send trên đầu track](../arrangement/#send-ở-đầu-track). Chỉnh send không tạo bước hoàn tác,
+và send không có làn automation.
+
+<Aside>
+Khung Session có cùng mixer này ngay dưới lưới — xem [Session](../session/#mixer-dưới-lưới).
+Âm lượng, pan, mute và solo của track cũng có ngay trên từng [đầu track](../../basics/tracks/).
+</Aside>

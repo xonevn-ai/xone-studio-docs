@@ -1,0 +1,83 @@
+---
+title: XONE Studio có gì khác
+description: XONE Studio dựa trên Nota 0.64.1. Trang này liệt kê những gì XONE đã thay đổi — thu âm an toàn hơn, khôi phục, tệp vắng mặt, tiếng Việt, bản cập nhật có chữ ký và nhiều thứ khác.
+sidebar:
+  order: 6
+since: "0.1.0"
+status: done
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+<At id="none" /> XONE Studio là một bản phân phối riêng của DAW mã nguồn mở [Nota](https://github.com/nota-daw/nota),
+do XONE ([xone.vn](https://xone.vn)) làm. Phiên bản **0.1.0** này dựa trên Nota **0.64.1**. Phần lớn tài liệu
+này đúng cho cả hai chương trình; trang này liệt kê những điểm XONE Studio khác Nota.
+
+## Một ứng dụng riêng
+
+- Có tên, biểu tượng, thư mục dữ liệu và cổng mạng riêng, nên cài song song với Nota được. Cài đặt nằm ở
+  `%APPDATA%\XONE Studio` (Windows), `~/Library/Application Support/XONE Studio` (macOS) hoặc
+  `~/.config/xone-studio` (Linux).
+- Nhạc cụ và hiệu ứng có sẵn mang tên riêng: **Volt**, **Keys**, **EQ-8** thay cho Nota Volt, Nota Keys,
+  Nota EQ-8. Track mới cũng được đặt tên như vậy. Dự án và preset làm từ trước vẫn mở ra y như cũ.
+- **Trợ giúp ▸ Giới thiệu** cho biết bản này dựa trên phiên bản Nota nào, kèm đường dẫn tới mã nguồn.
+- Bản cập nhật chỉ được cài khi bản phát hành có chữ ký XONE hợp lệ. Xem
+  [Cập nhật](../install/#cập-nhật).
+
+## Có sẵn tiếng Việt
+
+Giao diện có **Tiếng Việt** mà không cần tải thêm: **Cài đặt ▸ Ngôn ngữ ▸ Tiếng Việt**. Tên thiết bị và tên
+các núm vẫn giữ tiếng Anh. Tài liệu này cũng có bản tiếng Việt — đổi bằng menu ngôn ngữ ở đầu trang. Xem
+[Cài đặt ▸ Ngôn ngữ](../../preferences/language/).
+
+## Thu âm an toàn hơn
+
+- Bản thu được ghi xuống ổ đĩa ngay trong lúc chơi. Nếu XONE Studio hoặc máy tính tắt ngang giữa chừng, lần
+  mở sau sẽ đề nghị lấy lại bản thu và đặt nó vào một track mới; chỉ mất khoảng một phần mười giây cuối.
+- Thu hàng giờ liền không còn làm đầy bộ nhớ: lượt thu rời bộ nhớ ngay khi đã xuống ổ đĩa.
+- Thanh trạng thái báo khi ổ đĩa quá chậm hoặc đầy, khi chỉ còn chỗ cho dưới mười phút, và cho biết mất bao
+  nhiêu tiếng khi máy tính không theo kịp.
+- Rút micro giữa lượt thu thì việc thu dừng lại, giữ nguyên toàn bộ phần đã thu và báo lý do.
+- Khi plug-in gây độ trễ, lượt thu vẫn nằm đúng chỗ đã chơi — cả audio lẫn MIDI, thu thẳng hay thu loop, slot
+  Session và resample. Trên macOS, lượt thu còn được lùi lại đúng bằng độ trễ riêng của thiết bị âm thanh.
+- Bản thu trên 4 GB (khoảng 3 giờ stereo ở 48 kHz) giữ đủ mọi sample.
+
+Xem [Thu âm](../../editing/recording/).
+
+## Không mất gì khi tệp vắng mặt
+
+- Dự án có tệp âm thanh đang vắng mặt — thư mục đồng bộ đang tải dở, thư mục chép tay — vẫn giữ mọi clip, lượt
+  thu và nhạc cụ dùng tới chúng. Chúng im tiếng và được đánh dấu cho tới khi tệp trở lại.
+- Tương tự với các tệp chứa cài đặt của nhạc cụ, hiệu ứng, plug-in, và với các track đã freeze. Ứng dụng sẽ cho
+  biết thiết bị nào bị ảnh hưởng.
+- Dự án mở trên máy không có một plug-in nào đó vẫn giữ plug-in ấy, cùng cài đặt và automation của nó. Thẻ của
+  nó ghi là chưa cài, và **Thử lại** sẽ nạp nó khi đã cài xong.
+- Nếu XONE Studio tắt trong lúc một plug-in đang nạp hoặc đang chạy, lần mở sau sẽ mở dự án mà không có plug-in
+  đó và cho biết đó là plug-in nào (macOS và Linux).
+
+Xem [An toàn khi treo máy và khôi phục](../../basics/crash-safety/).
+
+## Lưu an toàn hơn
+
+- Bản lưu nằm trên ổ đĩa xong rồi mới thay dự án cũ, nên lỡ mất điện thì một trong hai bản vẫn còn nguyên.
+- Lưu dự án có tệp audio không đọc được sẽ dừng lại kèm thông báo, thay vì lặng lẽ bỏ tệp đó ra.
+- Bản sao lưu trong thư mục `backups` của dự án giữ cả những âm thanh chúng cần.
+- Dự án do người khác làm không chạm được tới tệp nằm ngoài thư mục của chính nó.
+- Đóng câu hỏi khôi phục không còn xoá bản chụp của phiên bị treo; nó vẫn nằm trong **Gần đây**.
+
+## Xuất file đúng phách
+
+File xuất ra bắt đầu đúng phách đầu tiên, kể cả khi plug-in và thiết bị gây độ trễ. **Dán audio đã bounce**
+cũng rơi đúng phách. Xem [Xuất audio](../../export/export-audio/).
+
+## Điều khiển từ xa được khoá chặt
+
+- [Máy chủ MCP](../../ai/mcp/) và [điều khiển bằng điện thoại](../../control/nota-remote/) mặc định đều tắt.
+- Máy chủ MCP đòi mã truy cập và từ chối yêu cầu đến từ trang web. Nó lắng nghe ở cổng **3910**.
+- Đoán mã ghép đôi điện thoại sẽ chậm dần sau mỗi lần bị khoá. Điện thoại kết nối qua cổng **7798**.
+
+<Aside>
+Danh sách thay đổi đầy đủ nằm trong [XONE_CHANGELOG.md](https://github.com/xonevn-ai/Xone-Studio-Desktop/blob/main/XONE_CHANGELOG.md).
+Một số tính năng được thử trên macOS trước — changelog ghi rõ nền tảng nào còn thiếu.
+</Aside>

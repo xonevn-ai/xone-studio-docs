@@ -1,0 +1,162 @@
+---
+title: "XONE Studio Remote"
+description: "Biến điện thoại hay máy tính bảng thành bộ điều khiển: quét mã QR rồi chơi pad, phím, XY pad có nghiêng máy, mixer, macro và lưới Session qua Wi-Fi hoặc USB, không cần cài gì."
+sidebar:
+  order: 4
+since: "0.50.1"
+updated: "0.61.1"
+status: done
+sources:
+  - src/web/remote/src/screens/Keys.svelte
+  - src/web/remote/src/screens/Scenes.svelte
+  - src/web/remote/src/components/Sheets.svelte
+  - src/web/remote/src/lib/theme.svelte.ts
+  - src/managed/Nota.App/MainWindow.Remote.cs
+  - src/managed/Nota.App/PreferencesWindow.Remote.cs
+  - src/managed/Nota.Remote/RemoteServer.cs
+  - src/managed/Nota.Remote/RemotePairing.cs
+---
+
+import Shot from '@components/Shot.astro';
+import ShotRow from '@components/ShotRow.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+import At from '@components/At.astro';
+
+XONE Studio Remote biến điện thoại hay máy tính bảng thành bộ điều khiển. Không cần cài gì: XONE Studio tự
+phục vụ trang này, qua Wi-Fi trong nhà hoặc cáp USB.
+
+## Kết nối
+
+<Steps>
+
+1. <At id="ui:transport.remote" /> Bấm **Remote** trên thanh transport (hoặc **Xem ▸ Kết nối điện
+   thoại…**). Lần đầu, cho phép điều khiển từ điện thoại; trên macOS, cho phép thêm XONE Studio tìm thiết
+   bị trong mạng nội bộ.
+
+2. Quét mã QR bằng camera điện thoại. Hoặc mở địa chỉ hiện trên màn hình rồi gõ mã bốn chữ số (mã đổi
+   sau mỗi hai phút).
+
+3. Vài giây sau điện thoại đã chơi được XONE Studio. Thêm trang vào Màn hình chính để có ứng dụng toàn
+   màn hình, tự kết nối lại sau khi khoá màn hình hay rớt kết nối.
+
+</Steps>
+
+<Shot id="control/nota-remote/connect-phone" alt="Bảng Kết nối điện thoại với mã QR, địa chỉ, mã số và các điện thoại đang kết nối" width={360} />
+
+Điện thoại đã ghép đôi được **tin cậy**: nó kết nối lại từ biểu tượng trên Màn hình chính mà không cần mã,
+cho tới khi bạn quên nó trong [Cài đặt ▸ Remote](../../preferences/remote/).
+
+**USB** cũng được: điện thoại cắm cáp (USB tethering trên Android, Internet Sharing trên Mac) có kết nối
+tức thì, không qua sóng. XONE Studio nhận ra cáp, đưa địa chỉ của cáp vào mã QR, và đánh dấu điện thoại
+là **USB**.
+
+## Các màn hình
+
+Màn hình nào cũng có chung một thanh đầu: chọn track, transport thu nhỏ và trạng thái kết nối. Chạm vào vị
+trí phát để mở **transport lớn** (phát, dừng, thu, loop, máy đếm nhịp, hoàn tác, tap tempo, nhảy tới các
+đoạn).
+
+| Màn hình | Làm gì |
+|---|---|
+| **Pads** | Lưới pad: pad của Drum Rack theo tên, bank, velocity tối đa, note repeat |
+| **Keys** | **Bàn phím**, lưới **Âm giai** theo tông của dự án, hoặc **Hợp âm**; **Biểu cảm** cho synth MPE |
+| **XY** | XY pad trên các điều khiển của track, có **Hold** / **Return** và **Tilt**: chuyển động của điện thoại điều khiển nó |
+| **Mixer** | Cần gạt, mute, solo và bật sẵn thu cho mọi track |
+| **Macros** | Macro của thiết bị đang chọn, hiện thành núm |
+| **Scenes** | Lưới Session: phát clip, scene và group, dừng track; nhấn giữ một ô đang chờ phát (đang nháy) để huỷ lệnh phát |
+
+Các màn hình đọc giống XONE Studio: màu cam đánh dấu thứ đang phát, đang giữ hoặc đang bật; **M** sáng màu
+hổ phách, **S** màu xanh dương và **Sẵn thu** màu đỏ, như trong Mixer.
+
+### Khi có bộ điều khiển phần cứng
+
+Khi một [bộ điều khiển MIDI](../controllers/) đang kết nối với XONE Studio, thanh đầu còn cho biết núm của
+nó đang ở đâu: track, thiết bị và trang (trên điện thoại, đây là dòng thứ hai của ô chọn track). Lưới
+**Scenes** viền ô hoặc scene đang chọn trong XONE Studio, dù bạn dời nó bằng chuột hay bằng bộ điều khiển,
+nên bạn thấy nút phát của nó sẽ rơi vào đâu. Nếu điện thoại đi theo vùng chọn của XONE Studio, **Macros**
+chuyển sang thiết bị mà bộ điều khiển đang ở.
+
+<ShotRow>
+  <Shot id="control/nota-remote/pads" alt="XONE Studio Remote trên điện thoại: màn hình Pads của một Drum Rack" width={240} />
+  <Shot id="control/nota-remote/xy" alt="XONE Studio Remote: XY pad trên Cutoff và Resonance, với Hold, Return và Tilt" width={240} />
+  <Shot id="control/nota-remote/scenes" alt="XONE Studio Remote: lưới Session với các clip đang phát và đang chờ phát" width={240} />
+</ShotRow>
+
+Trên track có synth chơi [MPE](../midi/#pitch-wheel-aftertouch-và-mpe), **Keys** có công tắc **Biểu
+cảm** ở Bàn phím và Âm giai. Khi bật, ngón tay giữ nốt nó đã đánh thay vì lướt sang phím kế bên: trượt
+ngang để bend (bề ngang một phím là một bậc cao độ của nó: một phím trắng trên bàn phím, một bậc âm giai
+trên lưới), trượt lên hoặc xuống trên phím để đổi âm sắc. Điện thoại hay máy tính bảng cảm được lực chạm
+thì gửi cả lực nhấn.
+
+## Scenes
+
+**Scenes** là lưới Session của XONE Studio trên điện thoại. Chạm một clip để phát nó, nút **Scene** để phát
+cả scene, **Dừng** dưới một track để dừng track đó, và **Tất cả** để dừng mọi clip. Các nút scene, tên
+track, mọi nút **Dừng** và **Tất cả** đứng yên ở mép màn hình khi bạn cuộn các clip, nên ở chỗ nào trong
+một set lớn cũng chỉ cách một lần chạm.
+
+Group hiện như trong XONE Studio. Chạm tên group để thu gọn hay mở các track của nó; màn hình Mixer thu gọn
+cùng các group đó. Ô của group cho biết bao nhiêu track của nó có clip trong scene đó (*2 trên 3*), kèm một
+vạch cho mỗi track: màu của track nếu có clip, xanh lá nếu đang phát. Chạm ô để phát tất cả các clip đó
+cùng lúc; **Dừng** của group dừng mọi track của nó.
+
+Để xoay lưới, mở **⋯** rồi chọn trong **Lưới Session**:
+
+| Lựa chọn | Bố cục |
+|---|---|
+| **Như trong XONE Studio** | Đúng chiều [lưới Session](../../views/session/#xoay-lưới) của XONE Studio, xoay theo nó (mặc định) |
+| **Scene theo hàng** | Mỗi hàng một scene, mỗi cột một track |
+| **Scene theo cột** | Mỗi cột một scene, mỗi hàng một track; **Dừng** của mỗi track nằm dưới tên nó, **Tất cả** ở góc |
+
+Mỗi điện thoại giữ lựa chọn riêng; dòng bên dưới cho biết điện thoại đang hiện bố cục nào. Điện thoại đã
+chọn **Scene theo cột** từ trước thì giữ nguyên. XONE Studio NX, remote trên Switch, cũng có đủ ba lựa chọn
+này trong menu **⋯**.
+
+<ShotRow>
+  <Shot id="control/nota-remote/scenes-pinned" alt="Scenes trên XONE Studio Remote cuộn tới góc xa: nút scene, tên track và Dừng đứng yên ở mép; group Pads đang mở" width={240} />
+  <Shot id="control/nota-remote/scenes-across" alt="Scenes trên XONE Studio Remote đã xoay: mỗi cột một scene, mỗi hàng một track kèm nút Dừng" width={240} />
+</ShotRow>
+
+## Màu sắc
+
+<At id="cmd:prefs.appearance" /> Điện thoại dùng giao diện màu của XONE Studio và đổi theo nó. Chọn giao diện
+màu khác trong [Cài đặt ▸ Giao diện](../../preferences/appearance/), hoặc để **Theo hệ thống** chuyển XONE
+Studio giữa tối và sáng, điện thoại đổi theo trong chốc lát: không tải lại trang, nốt đang giữ vẫn kêu.
+
+Chọn cách đổi trong menu **⋯** của điện thoại, ở mục **Giao diện màu**:
+
+| Lựa chọn | Điện thoại dùng |
+|---|---|
+| **Theo XONE Studio** | Giao diện màu XONE Studio đang dùng (mặc định) |
+| **Theo điện thoại** | Giao diện **Ở chế độ tối** của bạn khi điện thoại ở chế độ tối, giao diện **Ở chế độ sáng** khi ở chế độ sáng: hai lựa chọn trong Cài đặt ▸ Giao diện |
+
+Dòng dưới công tắc cho biết điện thoại đang dùng giao diện nào và vì sao, ví dụ *Studio Dark · theo XONE
+Studio*.
+
+<ShotRow>
+  <Shot id="control/nota-remote/theme-menu" alt="Menu ⋯ của điện thoại: Giao diện màu với Theo XONE Studio và Theo điện thoại, cùng giao diện đang dùng" width={240} />
+  <Shot id="control/nota-remote/ember" alt="XONE Studio Remote với giao diện màu Ember" width={240} />
+</ShotRow>
+
+Điện thoại đã từng kết nối mở ngay với giao diện màu lần trước, trước cả khi XONE Studio trả lời; điện
+thoại mới bắt đầu với Studio Dark cho tới khi XONE Studio gửi màu sang.
+
+## Điện thoại là thêm một bộ điều khiển
+
+Nốt từ điện thoại được thu như nốt từ bàn phím máy tính; cần gạt và macro chỉnh điều khiển của XONE Studio
+(một thao tác, một bước hoàn tác); núm và các trục XY có thể gán qua [MIDI Learn](../midi-learn/) như phần
+cứng. XY pad và nghiêng máy được gán theo từng track, nên XY của mỗi track chơi tiếng riêng của nó.
+
+Nhiều điện thoại có thể chơi cùng lúc, mỗi cái một track; danh sách track và mixer cho biết ai đang chơi
+gì.
+
+## Điện thoại được làm gì
+
+Trong [Cài đặt ▸ Remote](../../preferences/remote/): **Chỉ chơi nốt** (pad và phím; mixer, transport và
+các gán chỉ xem được) hoặc **Phát và điều khiển dự án** (thêm mixer, transport, macro, XY và Session).
+
+<Aside type="caution">
+Nếu điện thoại không kết nối được: kiểm tra chúng cùng một mạng (Wi-Fi khách thường tách các thiết bị ra,
+hãy dùng điểm phát sóng của điện thoại hoặc cáp USB), Remote đang bật, và tường lửa cho phép XONE Studio
+trên cổng hiện trong Cài đặt.
+</Aside>

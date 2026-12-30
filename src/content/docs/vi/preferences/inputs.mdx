@@ -1,0 +1,38 @@
+---
+title: "Đầu vào"
+description: "Cài đặt ▸ Đầu vào — thiết bị âm thanh XONE Studio thu vào (với ASIO là cặp đầu vào của driver), và mọi đầu vào kèm công tắc và tên riêng do bạn đặt."
+sidebar:
+  order: 3
+updated: "0.59.2"
+since: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.AudioIo.cs
+  - src/managed/Nota.App/PreferencesWindow.cs
+---
+
+import Shot from '@components/Shot.astro';
+
+<Shot id="preferences/inputs" alt="Cài đặt ▸ Đầu vào" />
+
+| Cài đặt | Tác dụng |
+|---|---|
+| **Đầu vào** | Thiết bị âm thanh XONE Studio thu vào. **Mặc định của hệ thống** theo lựa chọn của chính máy tính |
+
+## Đầu vào
+
+Dưới thiết bị là mọi đầu vào của nó, theo tên thiết bị đặt (**In 1**, **In 2** …), mỗi đầu vào
+có một công tắc và một ô để đặt tên riêng. Tiếp theo là các **Cặp stereo** (**In 1/2**,
+**In 3/4** …), cũng đặt tên được.
+
+Tắt các đầu vào không dùng: menu đầu vào của các track chỉ liệt kê những đầu vào đang
+bật, theo tên bạn đã đặt. Thay đổi áp dụng ngay và được giữ cho thiết bị này, nên card âm thanh
+khác vẫn giữ thiết lập riêng. Khi không có thiết bị đầu vào, mục này hiện **Không có thiết bị đầu vào: chọn
+ở trên, hoặc cắm một thiết bị.**
+
+## ASIO (Windows)
+
+Khi chọn **ASIO** làm hệ thống âm thanh ở [Âm thanh](../audio/#asio-windows), driver được chọn
+ở đó. Trang này ghi tên driver, kèm **Đổi ở trang Âm thanh** để chuyển sang đó, và khi driver
+đang chạy, **Đầu vào** chọn cặp kênh XONE Studio thu vào, theo tên riêng của driver. Driver
+không có đầu vào sẽ hiện **Driver này không có đầu vào**.

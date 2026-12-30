@@ -1,0 +1,46 @@
+---
+title: "Thư viện"
+description: "Cài đặt ▸ Thư viện — các thư mục sample, thư mục Dự án và công tắc lịch sử phiên bản dự án."
+sidebar:
+  order: 13
+updated: "0.59.2"
+status: done
+sources:
+  - src/managed/Nota.App/PreferencesWindow.cs
+  - src/managed/Nota.App/PreferencesWindow.SampleFolders.cs
+  - src/managed/Nota.Infrastructure/Settings/SettingsService.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+
+<Shot id="preferences/library" alt="Cài đặt ▸ Thư viện" />
+
+## Thư mục sample
+
+Các thư mục mà tab **Tệp** của Browser hiển thị và [Smart samples](../../library/smart-samples/)
+phân tích. Ban đầu có một thư mục, `~/Music/Nota Samples`.
+
+- **Thêm thư mục…** — chọn một hoặc nhiều thư mục; cũng có thể thả thư mục từ Finder / Explorer vào
+  danh sách. Thư mục đã có trong danh sách, hoặc nằm trong hay bao quanh một thư mục đã có, sẽ không được thêm (có ghi chú lý do).
+- **Đặt làm mặc định** — thư mục mặc định là nơi cài [gói sample](../../library/sample-packs/).
+  Nó được đánh dấu **mặc định**.
+- **Đổi tên…** — tên hiển thị trong Browser; thư mục trên ổ đĩa vẫn giữ tên riêng.
+- **Hiện** — mở thư mục trong Finder / Explorer.
+- **Xoá** — đưa thư mục ra khỏi Browser; không có gì trên ổ đĩa thay đổi. Thư mục cuối cùng không
+  bỏ được; bỏ thư mục mặc định thì thư mục kế tiếp thành mặc định, sau một câu hỏi xác nhận.
+
+Thư mục trên ổ chưa kết nối được đánh dấu **Không khả dụng** và vẫn ở trong danh sách. Cũng
+đổi được danh sách này từ [tab Tệp](../../library/browser/#thư-mục-sample).
+
+## Thư mục nội dung
+
+- <At id="cmd:prefs.library" /> **Dự án** — thư mục mà tab **Dự án** của Browser liệt kê. Mặc định là `~/Documents/Nota Projects`.
+  **Chọn…** chọn thư mục khác.
+
+## Lịch sử phiên bản
+
+**Lưu lịch sử phiên bản của từng dự án** — mỗi lần lưu ghi lại một phiên bản, liệt kê trong tab
+Lịch sử của Browser; các phiên bản dùng chung audio, nên mỗi phiên bản chỉ tốn phần nó thêm vào. Mặc định bật. Tắt
+đi sẽ **xoá sạch** lịch sử của dự án đang mở, sau một cảnh báo (**Tắt và xoá**). Xem
+[Lịch sử phiên bản](../../basics/version-history/).

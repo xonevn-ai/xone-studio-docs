@@ -1,0 +1,91 @@
+---
+title: "Dynamic EQ-8"
+description: "EQ tám dải, mỗi dải có thể phản ứng theo mức — tự hạ khi tín hiệu to lên, hoặc nâng khi tín hiệu nhỏ đi — theo chính nó hoặc theo một track khác, có threshold tự động, knee và lookahead."
+sidebar:
+  order: 3
+updated: "0.61.1"
+status: done
+sources:
+  - src/native/nota.engine/modules/devices/src/effects/dynamic_eq/DynamicEq.h
+  - src/native/nota.engine/modules/devices/src/common/EqFilterBank.h
+  - src/managed/Nota.App/DeviceCards/Bodies/DynamicEqDeviceBody.cs
+  - src/managed/Nota.App/Controls/DynamicEqCurve.cs
+  - src/managed/Nota.App/Controls/EqBottomDock.cs
+---
+
+import Shot from '@components/Shot.astro';
+import At from '@components/At.astro';
+import Kbd from '@components/Kbd.astro';
+
+<At id="ui:device.audio-effects.dynamic-eq" /> Dynamic EQ-8 là EQ tám dải, trong đó mỗi dải còn có thể làm việc như một compressor
+hay expander nhỏ, chỉ cho vùng tần số của riêng nó. Dẹp tiếng xì chỉ khi nó xuất hiện, hạ bass chỉ khi
+kick đánh, nâng độ thoáng chỉ khi giọng hát nhỏ đi.
+
+<Shot id="devices/audio-effects/dynamic-eq/card" alt="Dynamic EQ-8: đồ thị đáp tuyến, khay dải bên dưới và bảng dải bên phải" />
+
+**Bố cục:** giống [EQ-8](../eq-8/) — đồ thị đáp tuyến có thanh analyzer phía trên,
+khay dải hai hàng bên dưới, và bên phải là thiết lập của dải đang chọn. Công tắc **S / L** trên
+thanh tiêu đề thu thẻ về cỡ **S**: đồ thị với tám ô dải nhỏ, cùng **Freq**, **Gain** và **Q** của dải đang chọn
+và **Output**.
+
+**XL:** chọn **XL** trên cùng công tắc để mở toàn bộ trình sửa trong một bảng lớn phía trên chuỗi
+thiết bị, rộng bằng chuỗi, đồ thị kéo giãn cho vừa; ở đó các điều khiển timing và engine
+nằm luôn trong bảng bên phải thay vì ẩn sau **Timing**, cạnh nguồn **Sidechain** và
+**Đồng hồ mức**. Thẻ vẫn nằm trong chuỗi dưới dạng thẻ nhỏ ghi **Mở cỡ XL phía trên**. Mỗi track chỉ có
+một thiết bị ở cỡ XL: chọn XL trên thiết bị khác sẽ chuyển bảng sang thiết bị đó. Bảng đi theo track đang chọn
+và được giữ lại cùng dự án. **Thu nhỏ** trên thanh tiêu đề của bảng (hoặc **Esc**) đưa thiết bị về
+**L**. Kéo mép trên của bảng Devices để bảng XL cao hơn. Nút **tách cửa sổ** cạnh
+công tắc thì mở cùng trình sửa đó trong một cửa sổ riêng — xem [Thiết bị](../../../devices/).
+
+## Đồ thị và các dải
+
+Nửa tĩnh của mỗi dải làm việc như ở EQ-8: các thao tác trên đồ thị, analyzer, **Shape**,
+**Độ dốc** (6 đến 96 dB mỗi quãng tám và **Brickwall** ở các dải cắt), **Kênh** (**Stereo**, **Mid**,
+**Side**, **Trái**, **Phải**, cùng **Tách mid / side** và **Tách L / R**), nhãn, **Listen**,
+**Freq**, **Gain** (±30 dB) và **Q** (0.025 đến 40) — xem [EQ-8](../eq-8/#đồ-thị). Dải đặt ở
+**Mid**, **Side** hay một kênh đơn thì cũng nghe chính kênh đó cho phần dynamics.
+
+Trên đồ thị, đáp tuyến trực tiếp là đường màu cam, đáp tuyến tĩnh là đường đứt nét màu xám. Điểm của một dải
+dynamic có một râu kéo dài tới range của nó; kéo râu, hoặc <Kbd>⌥</Kbd>-kéo điểm
+(<Kbd>⌥</Kbd>-lăn chuột trên điểm), để đặt range. Mỗi thẻ dải trong khay có một thanh cho biết
+dynamics đang dùng bao nhiêu phần range của nó.
+
+## Dynamics
+
+| Điều khiển | Tác dụng |
+|---|---|
+| Chế độ | **Static** — một dải EQ thường; **Duck** — tác động khi mức của dải vượt lên trên threshold; **Lift** — tác động khi mức tụt xuống dưới threshold (mặc định là nâng) |
+| **Thresh** | Mức bắt đầu tác động, −60 đến +6 dB; vạch xám là mức hiện tại của dải. **Auto** cho threshold tự theo mức đi vào dải |
+| **Range** | Gain di chuyển xa cỡ nào khi tác động hết mức, ±30 dB. Mũi tên đảo cắt ↔ nâng: Duck mà nâng là giãn lên (upward expansion), Lift mà cắt là giãn xuống (downward expansion) |
+| **Attack** · **Release** | Dải di chuyển về phía range nhanh cỡ nào, và trở về gain tĩnh nhanh cỡ nào |
+| **Knee** | Từ 0 dB (vào cứng) tới 18 dB (vào mượt) |
+| **Key** | **Self** — dải nghe chính track này; **Ext** — nghe track key (bấm **Ext** lần nữa để chọn). Nút **SC** phía trên đồ thị cũng chọn được, và khi đó hiện tên track key |
+| **3 ms** | Lookahead 3 ms, để dải phản ứng trước transient thay vì sau nó. XONE Studio bù độ trễ trên các track khác |
+| **Pha** | **Zero latency** hoặc **Natural phase** (xử lý ở gấp đôi tần số lấy mẫu), như ở EQ-8 |
+
+Ở cỡ **L**, **Attack**, **Release**, **Knee**, **Key**, **Pha** và lookahead nằm sau nút
+**Timing** trong bảng bên phải.
+
+## Điều khiển của thiết bị
+
+**Dynamic** tắt mọi dynamics cùng lúc và để mọi dải ở gain tĩnh — so A/B ngay tức thì xem chúng
+làm được gì. **Output** đặt mức sau EQ, ±18 dB.
+
+## Preset
+
+33 preset có sẵn: giọng hát (**De-Ess**, **De-Ess Soft**, **De-Harsh Vox**, **Vocal Tame**, **Vocal
+Presence**, **Proximity Control**, **Air Lift Vocal**, **Podcast Voice**), mix và master (**Mix Bus
+Air**, **Mud Control**, **Harshness Guard**, **Warm Master**, **Master Glue EQ**, **Loudness
+Contour**), trống (**Punch Tighten**, **Kick Box Cut**, **Snare Ring Tamer**, **Cymbal Smoother**,
+**Room Mic Duck**), bass (**Bass Control**, **Bass Clarity**, **Sub Tamer**, **Kick Ducks Bass**) và
+các preset khác (**Vocal Pocket**, **Voiceover Space**, **Guitar Resonance**, **Piano Boom Control**, **Pad
+Smoother**, **Upward Air**, **Hiss Dip**).
+
+## Mẹo
+
+- **Chừa chỗ cho giọng hát:** trên một pad, đặt một bell Duck quanh 2–3 kHz, key **Ext** lấy từ track
+  giọng hát.
+- **Kick và bass:** trên bass, đặt một low shelf Duck với key lấy từ kick (**Kick Ducks Bass**); bật
+  **3 ms** để chỗ hõm có mặt ngay từ tiếng đánh.
+- **Không biết đặt threshold ở đâu?** **Auto** tự theo chất liệu, nên dải chỉ tác động lên
+  phần nổi trội.
