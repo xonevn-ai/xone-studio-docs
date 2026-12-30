@@ -1,25 +1,94 @@
 ---
-// <Kbd>⌘ ⇧ D</Kbd> or <Kbd keys="⌘ ⇧ D" /> — each space-separated token becomes a key cap,
-// like the app's Shortcuts screen. "/" and "·" stay plain separators.
+// <Kbd>⌘ ⇧ D</Kbd> or <Kbd keys="⌘ ⇧ D" /> — write a shortcut once, the macOS way; each
+// space-separated token becomes a key cap, like the app's Shortcuts screen.
+//
+// A shortcut with a macOS modifier or key glyph is shown twice: first as Windows and Linux press
+// it, then as macOS does — "Ctrl Shift D / ⌘ ⇧ D". The mapping is the app's own
+// (the app's Shortcut.ToKeyCaps and KeyTokens.Chord): ⌘ and ⌃
+// are Ctrl, ⌥ is Alt, ⇧ is Shift, written Ctrl · Alt · Shift · key; macOS writes ⌃ ⌥ ⌘ ⇧ · key.
+// Return / ↵ is Enter, ⌫ is Backspace, ⌦ is Delete on a PC keyboard.
+// Keys that are the same everywhere (Space, F2, ← …) are shown once. "/", "·" and "+" stay plain
+// separators; each part between them is converted on its own.
+// <Kbd mac>⌘ H</Kbd> is a macOS-only key (the system's own): shown once, as macOS writes it.
 interface Props {
   keys?: string;
+  mac?: boolean;
 }
 const slot = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
 const text = (Astro.props.keys ?? slot).replace(/<[^>]*>/g, '').trim();
-const tokens = text.split(/\s+/).filter(Boolean);
 const separators = new Set(['/', '·', '+']);
+const macMods = ['⌃', '⌥', '⌘', '⇧'];
+const pcKey: Record<string, string> = { Return: 'Enter', '↵': 'Enter', '⌫': 'Backspace', '⌦': 'Delete' };
+const macOnly = /[⌘⌥⇧⌃⌫⌦↵]|^Return$/;
+
+// "⌘⇧P" or "⌘ ⇧ P" → ["⌘", "⇧", "P"].
+const split = (token: string) => {
+  const out: string[] = [];
+  let rest = token;
+  while (rest.length > 1 && macMods.includes(rest[0])) {
+    out.push(rest[0]);
+    rest = rest.slice(1);
+  }
+  out.push(rest);
+  return out;
+};
+
+type Part = { sep: string } | { caps: string[] };
+const parts: Part[] = [];
+for (const t of text.split(/\s+/).filter(Boolean)) {
+  if (separators.has(t)) parts.push({ sep: t });
+  else {
+    const last = parts.at(-1);
+    if (last && 'caps' in last) last.caps.push(...split(t));
+    else parts.push({ caps: split(t) });
+  }
+}
+
+const differs = parts.some((p) => 'caps' in p && p.caps.some((c) => macOnly.test(c)));
+const mac = (caps: string[]) => [...macMods.filter((m) => caps.includes(m)), ...caps.filter((c) => !macMods.includes(c))];
+const pc = (caps: string[]) => {
+  const has = (...m: string[]) => m.some((x) => caps.includes(x));
+  return [
+    ...(has('⌘', '⌃') ? ['Ctrl'] : []),
+    ...(has('⌥') ? ['Alt'] : []),
+    ...(has('⇧') ? ['Shift'] : []),
+    ...caps.filter((c) => !macMods.includes(c)).map((c) => pcKey[c] ?? c),
+  ];
+};
+const render = (f: (caps: string[]) => string[]): Part[] => parts.map((p) => ('sep' in p ? p : { caps: f(p.caps) }));
+const forms = Astro.props.mac
+  ? [{ label: 'macOS', parts: render(mac) }]
+  : differs
+  ? [
+      { label: 'Windows, Linux', parts: render(pc) },
+      { label: 'macOS', parts: render(mac) },
+    ]
+  : [{ label: '', parts }];
 ---
 
-<span class="nota-kbd">
-  {tokens.map((t) => (separators.has(t) ? <span class="sep">{t}</span> : <kbd>{t}</kbd>))}
+<span class="xone-kbd">
+  {
+    forms.map((form, i) => (
+      <>
+        {i > 0 && <span class="or">/</span>}
+        <span class="form" title={form.label || undefined}>
+          {form.parts.map((p) => ('sep' in p ? <span class="sep">{p.sep}</span> : p.caps.map((c) => <kbd>{c}</kbd>)))}
+        </span>
+      </>
+    ))
+  }
 </span>
 
 <style>
-  .nota-kbd {
+  .xone-kbd,
+  .form {
     display: inline-flex;
     gap: 0.2em;
     align-items: baseline;
     white-space: nowrap;
+  }
+  .xone-kbd {
+    gap: 0.35em;
   }
   kbd {
     font-family: var(--sl-font-mono);
@@ -30,12 +99,13 @@ const separators = new Set(['/', '·', '+']);
     padding: 0.25em 0.4em;
     text-align: center;
     color: var(--sl-color-gray-1);
-    background: var(--nota-raised);
-    border: 1px solid var(--nota-seam);
+    background: var(--xone-raised);
+    border: 1px solid var(--xone-seam);
     border-radius: 3px;
-    box-shadow: var(--nota-bevel);
+    box-shadow: var(--xone-bevel);
   }
-  .sep {
+  .sep,
+  .or {
     color: var(--sl-color-gray-4);
     font-size: 0.85em;
   }
