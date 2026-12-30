@@ -41,10 +41,10 @@ chạm tới được. Nó đòi mỗi client một mã truy cập, có sẵn tr
 Mặc định, client MCP bên ngoài thấy mọi công cụ có sẵn. Muốn tập trung vào mix và plug-in, đóng XONE Studio rồi mở lại từ terminal với tuỳ chọn này:
 
 ```text
-Nota.App.exe --mcp-toolsets=mixer,plugins
+XoneStudio.exe --mcp-toolsets=mixer,plugins
 ```
 
-Trên Windows, chương trình là `Nota.App.exe` trong `C:\Program Files\XONE Studio`; trên macOS nó nằm trong `/Applications/XONE Studio.app`. Tuỳ chọn này không bật máy chủ. Việc đó vẫn do **Cài đặt ▸ AI điều khiển (MCP)** quyết định.
+Trên Windows, chương trình là `XoneStudio.exe` trong `C:\Program Files\XONE Studio`; trên macOS là `XoneStudio` nằm trong `/Applications/XONE Studio.app`, còn trên Linux là `XoneStudio` nằm trong tệp AppImage. Tuỳ chọn này không bật máy chủ. Việc đó vẫn do **Cài đặt ▸ AI điều khiển (MCP)** quyết định.
 
 Lựa chọn nào cũng kèm `core`: tổng quan dự án, transport, hoàn tác và làm lại. Chỉ muốn những công cụ đó thì dùng `--mcp-toolsets=core`. Các nhóm khác là `project`, `arrangement`, `session`, `devices`, `instruments`, `library`, `controllers`, `export`, `ai`, `settings` và `scripting`. Nhóm scripting còn cần bật tính năng này trong XONE Studio.
 
@@ -70,7 +70,12 @@ Với nút có đánh dấu `namedEdit`, gọi `set_plugin_param` với đúng t
   dự án, các đoạn của Arrangement (`list_sections` và `set_sections` có cờ `automatic`
   cho tên dạng "Section N"), và lịch sử phiên bản (liệt kê, lưu kèm ghi chú, chuyển, đặt tên
   và gắn sao).
-- **Track và mixer** — thêm và bỏ track, âm lượng, pan, mute, solo, group, send và return,
+- **Tệp dự án** — tạo dự án mới (`new_project`), mở một dự án (`open_project`), lưu dự án đang mở
+  dưới tên mới (`save_project_as`), và đặt một tệp audio lên track audio (`add_audio_clip`). Dự án
+  được mở từ thư mục Dự án (**Cài đặt ▸ Thư viện**) hoặc danh sách dự án gần đây, và được lưu thành
+  một dự án mới trong thư mục Dự án; AI không bao giờ thay thế một dự án đã có, nên nó chọn tên khác.
+  Khi còn thay đổi chưa lưu, nó từ chối mở hay tạo dự án: hãy lưu trước. Sau khi tạo hoặc mở dự án,
+  mã track đổi, nên client liệt kê lại các track. — thêm và bỏ track, âm lượng, pan, mute, solo, group, send và return,
   đồng hồ mức.
 - **Nốt và clip** — clip MIDI, nốt và đường điều khiển của chúng (pedal ngân, bánh xe, mọi
   CC), làn và điểm automation — kể cả làn bộ điều khiển MIDI; làn nào bạn đã giành điều khiển
@@ -82,7 +87,11 @@ Với nút có đánh dấu `namedEdit`, gọi `set_plugin_param` với đúng t
 - **Sample** — tìm trong thư viện theo loại, tempo, tông và tên, tìm âm thanh giống, nạp sample.
 - **Tính năng AI** — Tách stem và Chuyển sang MIDI trên một clip.
 - **Xuất** — master hoặc stem ra WAV, FLAC hay MP3 (`format`, `bitrateKbps` cho MP3,
-  `startBeat` để bắt đầu render muộn hơn trong bài).
+  `startBeat` để bắt đầu render muộn hơn trong bài). AI chỉ xuất vào thư mục Dự án hoặc thư mục
+  `Exports` bên trong dự án đang mở, luôn thành tệp mới — không bao giờ ghi đè — và tên tệp phải có
+  đuôi đúng định dạng (`.wav`, `.flac`, `.mp3`). **Lưu thành** không chép thư mục `Exports` sang dự án mới.
+- **Đường dẫn tệp** — sample, tệp audio, preset và thư mục sample mà AI nạp phải là đường dẫn đầy đủ
+  trên máy này; đường dẫn mạng bị từ chối.
 - **MIDI** — liệt kê đầu vào và làm việc với các gán MIDI Learn.
 - **Giao diện màu** — đọc, kiểm tra, xem trước, lưu và khoác giao diện màu, để trợ lý cùng bạn thiết kế
   một bộ. Xem [Thiết kế giao diện màu](#thiết-kế-giao-diện-màu).
@@ -93,7 +102,8 @@ Với nút có đánh dấu `namedEdit`, gọi `set_plugin_param` với đúng t
 
 <Aside>
 Có những việc vẫn là của bạn: AI không xoá được phiên bản hay cài model, và mọi thứ nó xin cài
-đều chờ bạn đồng ý.
+đều chờ bạn đồng ý. Nó không ghi đè được tệp hay dự án nào, và chỉ ghi vào thư mục Dự án hoặc thư
+mục `Exports` của dự án đang mở.
 </Aside>
 
 ## Cài đặt do agent yêu cầu

@@ -43,7 +43,10 @@ log("Current tempo:", bpm);
 
 If a run fails — an error, a limit, or **Stop** — everything it changed is put back and the
 editor marks the line. Scripts run in a sandbox: no files, network or timers, and limits of
-2 s, 10 million statements and 64 MB.
+2 s, 10 million statements and 64 MB. An operation that reads or writes a file — an export, a
+sample, a project — follows the same rules as the [Assistant and AI clients](../mcp/#what-an-ai-can-do):
+full local paths only, and exports go as new files into the Projects folder or the open project's
+`Exports` folder.
 
 ## Make it your own tool
 

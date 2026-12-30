@@ -42,10 +42,10 @@ again.
 By default, external MCP clients see every available tool. To focus on mixing and plug-ins, close XONE Studio and start it from a terminal with this option:
 
 ```text
-Nota.App.exe --mcp-toolsets=mixer,plugins
+XoneStudio.exe --mcp-toolsets=mixer,plugins
 ```
 
-On Windows the program is `Nota.App.exe` in `C:\Program Files\XONE Studio`; on macOS it is inside `/Applications/XONE Studio.app`. The option does not enable the server. **Settings ▸ AI control (MCP)** still controls that.
+On Windows the program is `XoneStudio.exe` in `C:\Program Files\XONE Studio`; on macOS it is `XoneStudio` inside `/Applications/XONE Studio.app`, and on Linux `XoneStudio` inside the AppImage. The option does not enable the server. **Settings ▸ AI control (MCP)** still controls that.
 
 Every selection includes `core` for project overview, transport, undo and redo. Use `--mcp-toolsets=core` for just those tools. Other groups are `project`, `arrangement`, `session`, `devices`, `instruments`, `library`, `controllers`, `export`, `ai`, `settings` and `scripting`. Scripting also needs the feature enabled in XONE Studio.
 
@@ -71,6 +71,13 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
   project, the arrangement's sections (`list_sections` and `set_sections` carry an `automatic` flag
   for "Section N" names), and its version history (list, save with a note, switch, name
   and star).
+- **Project files** — start a new project (`new_project`), open one (`open_project`), save the open
+  project under a new name (`save_project_as`), and place an audio file on an audio track
+  (`add_audio_clip`). Projects are opened from your Projects folder (**Settings ▸ Library**) or the
+  recent projects, and saved as a new project inside the Projects folder; an AI never replaces an
+  existing project, so it picks another name. With unsaved changes it refuses to open or start a
+  project: save first. After a new or opened project the track ids change, so the client lists the
+  tracks again.
 - **Tracks and mixer** — add and remove tracks, volume, pan, mute, solo, groups, sends and returns,
   meters.
 - **Notes and clips** — MIDI clips, notes and their controller curves (sustain pedal, wheels, any
@@ -83,7 +90,12 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
 - **Samples** — search the library by kind, tempo, key and name, find similar sounds, load samples.
 - **AI features** — Separate Stems and Convert to MIDI on a clip.
 - **Export** — the master or stems to WAV, FLAC or MP3 (`format`, `bitrateKbps` for MP3,
-  `startBeat` to start the render later in the song).
+  `startBeat` to start the render later in the song). An AI exports only into your Projects folder
+  or into the `Exports` folder inside the open project, always as a new file — it never overwrites —
+  and the file name ends in the format's extension (`.wav`, `.flac`, `.mp3`). **Save as** doesn't
+  copy a project's `Exports` folder to the new project.
+- **File paths** — samples, audio files, presets and sample folders an AI loads are given as a full
+  path on this computer; network paths are refused.
 - **MIDI** — list inputs and work with MIDI Learn mappings.
 - **Themes** — read, check, preview, save and wear colour themes, so an assistant can design one
   with you. See [Design a theme](#design-a-theme).
@@ -94,7 +106,8 @@ For a control marked `namedEdit`, call `set_plugin_param` with its exact name in
 
 <Aside>
 Some things stay yours: an AI can't delete versions or install models, and every install it asks
-for waits for your yes.
+for waits for your yes. It can't overwrite a file or a project, and it writes only into your
+Projects folder or the open project's `Exports` folder.
 </Aside>
 
 ## Installs an agent asks for
